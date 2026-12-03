@@ -77,6 +77,12 @@
   var APPS = "https://script.google.com/macros/s/AKfycbzyPYHMVdft-oq7060bn24Lm8H-H9dGIPA3tbBTOChEIbT-YmHzLftoQWLPojaewXh8ow/exec";
   var qs = new URLSearchParams(location.search);
   var k = qs.get("k") || "";
+  try{
+    if(k==="none"||k==="forget"){localStorage.removeItem("wk");k="";}
+    else if(k){localStorage.setItem("wk",k);}
+    else{k=localStorage.getItem("wk")||"";}
+    if(qs.has("k")&&window.history&&history.replaceState){qs.delete("k");var q2=qs.toString();history.replaceState(null,"",location.pathname+(q2?"?"+q2:""));}
+  }catch(e){}
   var v = qs.get("v") || String(Date.now());
   var f = document.getElementById("app");
   var load = document.getElementById("load");
