@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html><head><base target="_top"><meta charset="utf-8">
+<html><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#f5f5f7">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -137,6 +137,12 @@ section{animation:pageIn .32s cubic-bezier(.2,.8,.2,1)}
 .cd .ph.pz{background:#e6ebee!important}
 .cd .ph .pzh{position:absolute;right:8px;bottom:8px;background:#000000a6;color:#fff;font-size:12px;font-weight:650;padding:4px 10px;border-radius:999px;pointer-events:none}
 .thm{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.thm button{border:0;border-radius:999px;padding:8px 14px;color:#fff;font-weight:600;font-size:13px}
+
+@keyframes scIn{from{opacity:0;transform:translate3d(0,10px,0) scale(.994)}to{opacity:1;transform:none}}
+.scIn{animation:scIn .28s cubic-bezier(.32,.72,0,1) both}
+.hb2,.btn,.chip,.ha,.fb,.thm button{transition:transform .16s cubic-bezier(.32,.72,0,1),box-shadow .16s,opacity .16s}
+.hb2:active,.btn:active,.chip:active,.ha:active,.fb:active{transform:scale(.972)}
+@media (prefers-reduced-motion: reduce){.scIn{animation:none}.hb2,.btn,.chip,.ha,.fb{transition:none}}
 </style><style id="rich">
 body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--h1) 20%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--h2) 18%,transparent),transparent 55%),radial-gradient(800px 600px at 50% 110%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 60%),linear-gradient(180deg,#f6fbf9,#eef3fb 60%,#f7efe9) fixed}
 .big{background:linear-gradient(135deg,var(--h1),var(--ac) 55%,var(--h2))!important;color:#fff!important;border:0;box-shadow:0 14px 34px var(--acs2),inset 0 1px 0 #ffffff55!important;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s!important;will-change:transform}
@@ -444,14 +450,33 @@ function hbF(n){var h=document.getElementById('hbs');if(!h)return;h.children[0].
 document.addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:true});
 document.addEventListener('touchmove',function(e){if(y0==null)return;var d=e.touches[0].clientY-y0;if(Math.abs(d)>18&&h()&&!h().closest('.hide')){hbF(d<0?1:0);y0=e.touches[0].clientY}},{passive:true});
 document.addEventListener('wheel',function(e){if(h()&&!h().closest('.hide')&&Math.abs(e.deltaY)>4)hbF(e.deltaY>0?1:0)},{passive:true});})();
-function go(v){hbF(0);
+var HV='home';function go(v,noHist){hbF(0);
   ['home','check','add','admin','review'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
   $('back').classList.toggle('hide',v==='home');if(v!=='check'){$('cbar').classList.add('hide');document.body.classList.remove('cb')}
   $('title').textContent={home:'Lab Inventory',check:ALL?'All materials':'Check',add:'Add material',admin:'Pending approvals',review:'Review & register'}[v];
   if(v==='admin'){loadPending()}
   if(v==='check'){$('cbar').classList.toggle('hide',!(ALL&&v==='check'));document.body.classList.toggle('cb',!!ALL);if(ALL){syncF();syncC()}else setTimeout(function(){var q=$('q');q&&q.focus()},60)}
   window.scrollTo(0,0);
+  HV=v;
+  var sec=$(v);
+  if(sec){sec.classList.remove('scIn');void sec.offsetWidth;sec.classList.add('scIn')}
+  if(!noHist){try{history.pushState({v:v},'','#'+v)}catch(e){}}
 }
+(function(){try{history.replaceState({v:'home'},'','#'+HV)}catch(e){}})();
+(function(){
+  var SHEET=0, POPPING=0;
+  window.addEventListener('popstate',function(e){
+    if(SHEET){POPPING=1;try{closeSheet()}catch(_){}setTimeout(function(){POPPING=0},60);return}
+    var st=e.state||{}, v=st.v||'home';
+    if(v!==HV) go(v,true);
+  });
+  function scan(){
+    var has=!!document.getElementById('sheet');
+    if(has&&!SHEET){SHEET=1;try{history.pushState({v:HV,sheet:1},'','#'+HV)}catch(e){}}
+    else if(!has&&SHEET){SHEET=0;if(!POPPING){try{history.back()}catch(e){}}}
+  }
+  new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+})();
 (function(){var h=document.getElementById('hbs');if(!h)return;var a=h.querySelector('.c2');if(window.IntersectionObserver&&a){}})();
 var T0;function queue(){clearTimeout(T0);T0=setTimeout(doSearch,90)}
 document.addEventListener('DOMContentLoaded',function(){loadInv();offUi();whoUi();offHome()});window.addEventListener('online',offUi);window.addEventListener('offline',offUi);
