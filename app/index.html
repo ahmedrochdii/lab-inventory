@@ -235,7 +235,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div class="stats"><button class="chip red" onclick="quick('red')"><b id="nRed">&ndash;</b><span>Expired</span></button><button class="chip yel" style="animation-delay:.06s" onclick="quick('yel')"><b id="nYel">&ndash;</b><span>Expiring &lt; 3 mo</span></button><button class="chip grn" style="animation-delay:.12s" onclick="quick('grn')"><b id="nGrn">&ndash;</b><span>Valid</span></button></div>
   <div id="hbs"><button class="hb2 c1 big" onclick="ALL=0;FILTER='';go('check')" onpointerdown="hbF(0)"><span class="ic2">&#128269;</span><span class="tx"><b>Check</b><small>Search by name, QC or lot, or scan a label</small></span></button>
   <button class="hb2 c2" onclick="go('add')" onpointerdown="hbF(1)"><span class="ic2" style="font-size:34px;font-weight:300">+</span><span class="tx"><b>Add</b><small>Type it in or photograph the label</small></span></button></div>
-  <div data-role="admin" style="display:none"><button class="ha" onclick="go('admin')" style="color:var(--ac)">Pending approvals</button>
+  <div data-role="adminnav" style="display:none"><button class="ha" onclick="go('admin')" style="color:var(--ac)">Pending approvals</button>
   <details class="adm"><summary>Admin tools</summary>
   <div class="ha" style="font-size:14px"><button class="btn alt" onclick="loadTakes()">Pending takes</button><div id="ptk"></div></div>
   <div class="ha" id="thmBox" style="font-size:14px">Colour preview (temporary, not saved)<div class="thm"><button style="background:#0a7a5c" onclick="setTheme('green')">Green</button><button style="background:#0a63c9" onclick="setTheme('blue')">Blue</button><button style="background:#6d3fc8" onclick="setTheme('purple')">Purple</button><button style="background:#d9650a" onclick="setTheme('orange')">Orange</button><button style="background:#0c6b7d" onclick="setTheme('teal')">Teal navy</button><button style="background:#3a3f47" onclick="setTheme('graphite')">Graphite</button></div></div>
@@ -368,8 +368,9 @@ function apiCall(fn, args){
     var els = document.querySelectorAll('[data-role]');
     for(var i=0;i<els.length;i++){
       var el = els[i], w = el.getAttribute('data-role');
-      var show = (w==='owner'&&own) || (w==='admin'&&adm) || (w==='co'&&adm&&!own) || (w==='notadmin'&&!adm);
-      el.style.display = show ? (el.getAttribute('data-d') || '') : 'none';
+      var show = (w==='owner'&&own) || (w==='admin'&&adm&&!own) || (w==='adminnav'&&adm) || (w==='co'&&adm&&!own) || (w==='notadmin'&&!adm);
+      var disp = (w==='owner'||w==='admin') ? 'inline-flex' : '';
+      el.style.display = show ? disp : 'none';
     }
     if(own && $('aSend')) $('aSend').textContent = 'Register now (admin)';
     if(adm && !own){
