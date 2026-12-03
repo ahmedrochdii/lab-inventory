@@ -1,4 +1,4 @@
-var C = 'labinv-shell-v1';
+var C = 'labinv-shell-v2';
 var ROOT = '/lab-inventory/app/';
 var KEY = self.location.origin + ROOT + 'index.html';
 
@@ -11,6 +11,10 @@ self.addEventListener('activate', function (e) {
   }));
 });
 
+function timeout(ms, fallback) {
+  return new Promise(function (res) { setTimeout(function () { res(fallback); }, ms); });
+}
+
 self.addEventListener('fetch', function (e) {
   var req = e.request, u;
   try { u = new URL(req.url); } catch (err) { return; }
@@ -18,27 +22,21 @@ self.addEventListener('fetch', function (e) {
   if (u.pathname.indexOf(ROOT) !== 0) return;
   var isDoc = req.mode === 'navigate' || /\.html?$/.test(u.pathname) || /\/$/.test(u.pathname);
   if (!isDoc) return;
-  var fresh = u.search.indexOf('v=') >= 0;
 
   e.respondWith((async function () {
     var c = await caches.open(C);
-    if (fresh) {
-      try {
-        var r = await fetch(req, { cache: 'no-store' });
-        if (r && r.ok) c.put(KEY, r.clone());
-        return r;
-      } catch (err) {
-        var h = await c.match(KEY);
-        if (h) return h;
-        throw err;
-      }
-    }
     var hit = await c.match(KEY);
-    var net = fetch(req).then(function (r) {
+    var net = fetch(req, { cache: 'no-store' }).then(function (r) {
       if (r && r.ok) c.put(KEY, r.clone());
       return r;
-    }).catch(function () { return hit; });
-    e.waitUntil(net);
-    return hit || net;
+    });
+    // fresh page when the network answers quickly, saved copy when it does not
+    var race = await Promise.race([
+      net.catch(function () { return null; }),
+      timeout(1600, null)
+    ]);
+    if (race && race.ok) return race;
+    if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
+    return net;
   })());
 });
