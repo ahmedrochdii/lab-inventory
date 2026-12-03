@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#0a7a5c">
+<title>Lab Inventory</title>
+<style>
+  html,body{margin:0;padding:0;height:100%;background:#f4f7f6;overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  #wrap{position:fixed;inset:0;display:flex;flex-direction:column}
+  iframe{flex:1;width:100%;border:0;display:block;background:#f4f7f6}
+  #load{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:18px;background:linear-gradient(160deg,#0a7a5c,#0a6b52 60%,#085544);color:#fff;z-index:2;
+    transition:opacity .45s ease, visibility .45s}
+  #load.gone{opacity:0;visibility:hidden}
+  .mark{width:74px;height:74px;border-radius:22px;background:rgba(255,255,255,.14);
+    border:1px solid rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:34px}
+  .name{font-size:19px;font-weight:650;letter-spacing:.2px}
+  .sub{font-size:13px;opacity:.85;margin-top:-8px}
+  .bar{width:132px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);overflow:hidden}
+  .bar i{display:block;height:100%;width:40%;border-radius:99px;background:#fff;
+    animation:slide 1.15s cubic-bezier(.4,0,.2,1) infinite}
+  @keyframes slide{0%{transform:translateX(-110%)}100%{transform:translateX(330%)}}
+  #err{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:28px;
+    text-align:center;background:#fff;color:#1d1d1f;font-size:15px;line-height:1.5;z-index:3}
+</style>
+</head>
+<body>
+<div id="wrap"><iframe id="app" title="Lab Inventory" allow="camera; microphone; clipboard-write"></iframe></div>
+<div id="load">
+  <div class="mark">&#129514;</div>
+  <div class="name">Utopia Lab</div>
+  <div class="sub">Materials tracker</div>
+  <div class="bar"><i></i></div>
+</div>
+<div id="err"></div>
+<div id="inst" style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:none;z-index:4">
+  <button id="instBtn" style="width:100%;border:0;border-radius:16px;padding:14px 16px;font-size:15px;font-weight:600;
+    color:#fff;background:#0a7a5c;box-shadow:0 10px 30px rgba(0,0,0,.22);font-family:inherit">
+    Install Lab Inventory on this phone</button>
+</div>
+<script>
+  function icon(n){
+    var c=document.createElement("canvas");c.width=c.height=n;var x=c.getContext("2d");
+    x.fillStyle="#0a7a5c";x.fillRect(0,0,n,n);
+    x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
+    x.font="bold "+Math.round(n*0.5)+"px sans-serif";x.fillText("LAB",n/2,n*0.5);
+    return c.toDataURL("image/png");
+  }
+  try{
+    var i192=icon(192), i512=icon(512);
+    var base=location.origin+location.pathname;
+    var man={name:"Lab Inventory",short_name:"Lab",start_url:base,scope:base,display:"standalone",
+      background_color:"#0a7a5c",theme_color:"#0a7a5c",
+      icons:[{src:i192,sizes:"192x192",type:"image/png"},{src:i512,sizes:"512x512",type:"image/png"}]};
+    var ml=document.createElement("link");ml.rel="manifest";
+    ml.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));
+    document.head.appendChild(ml);
+    var al=document.createElement("link");al.rel="apple-touch-icon";al.href=i192;document.head.appendChild(al);
+    var il=document.createElement("link");il.rel="icon";il.href=i192;document.head.appendChild(il);
+  }catch(e){}
+  var APPS = "https://script.google.com/macros/s/AKfycbzyPYHMVdft-oq7060bn24Lm8H-H9dGIPA3tbBTOChEIbT-YmHzLftoQWLPojaewXh8ow/exec";
+  var qs = new URLSearchParams(location.search);
+  var k = qs.get("k") || "";
+  var v = qs.get("v") || String(Date.now());
+  var f = document.getElementById("app");
+  var load = document.getElementById("load");
+  var src = APPS + "?v=" + encodeURIComponent(v);
+  if (k) src += "&k=" + encodeURIComponent(k);
+  var done = false;
+  function reveal(){ if(done) return; done = true; load.classList.add("gone");
+    setTimeout(function(){ load.style.display = "none"; }, 500); }
+  f.addEventListener("load", function(){ setTimeout(reveal, 350); });
+  f.src = src;
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  }
+  var deferred = null, inst = document.getElementById("inst"), instBtn = document.getElementById("instBtn");
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); deferred = e;
+    try { if (localStorage.getItem("instHidden") === "1") return; } catch(err){}
+    inst.style.display = "block";
+  });
+  instBtn.addEventListener("click", function(){
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function(){ deferred = null; inst.style.display = "none"; });
+  });
+  window.addEventListener("appinstalled", function(){
+    inst.style.display = "none";
+    try { localStorage.setItem("instHidden","1"); } catch(e){}
+  });
+  setTimeout(function(){
+    if(!done && !navigator.onLine){
+      var e = document.getElementById("err");
+      e.style.display = "flex";
+      e.textContent = "You are offline. The app needs the internet the first time; after that the saved copy opens.";
+    }
+  }, 9000);
+</script>
+</body>
+</html>
