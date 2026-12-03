@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0a7a5c">
-<title>Lab Inventory</title>
+<title>WH - R&amp;D</title>
 <style>
   html,body{margin:0;padding:0;height:100%;background:#f4f7f6;overflow:hidden;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -38,22 +38,36 @@
 <div id="inst" style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:none;z-index:4">
   <button id="instBtn" style="width:100%;border:0;border-radius:16px;padding:14px 16px;font-size:15px;font-weight:600;
     color:#fff;background:#0a7a5c;box-shadow:0 10px 30px rgba(0,0,0,.22);font-family:inherit">
-    Install Lab Inventory on this phone</button>
+    Install WH - R&amp;D on this phone</button>
 </div>
 <script>
   function icon(n){
     var c=document.createElement("canvas");c.width=c.height=n;var x=c.getContext("2d");
-    x.fillStyle="#0a7a5c";x.fillRect(0,0,n,n);
-    x.fillStyle="#fff";x.textAlign="center";x.textBaseline="middle";
-    x.font="bold "+Math.round(n*0.5)+"px sans-serif";x.fillText("LAB",n/2,n*0.5);
+    var g=x.createLinearGradient(0,0,n,n);g.addColorStop(0,"#13a884");g.addColorStop(1,"#07503f");
+    x.fillStyle=g;x.fillRect(0,0,n,n);
+    var s=n*0.56,ox=(n-s)/2,oy=(n-s)/2+n*0.01;
+    function P(a,b){return [ox+a*s,oy+b*s]}
+    function mv(a,b){var p=P(a,b);x.moveTo(p[0],p[1])}
+    function ln(a,b){var p=P(a,b);x.lineTo(p[0],p[1])}
+    function qd(a,b,c2,d){var p=P(a,b),q=P(c2,d);x.quadraticCurveTo(p[0],p[1],q[0],q[1])}
+    x.save();x.shadowColor="rgba(0,0,0,.25)";x.shadowBlur=n*0.04;x.shadowOffsetY=n*0.02;
+    x.fillStyle="#fff";x.beginPath();
+    mv(0.36,0.0);ln(0.64,0.0);ln(0.64,0.08);ln(0.60,0.08);ln(0.60,0.38);ln(0.94,0.86);qd(1.0,0.96,0.9,1.0);ln(0.10,1.0);qd(0.0,0.96,0.06,0.86);ln(0.40,0.38);ln(0.40,0.08);ln(0.36,0.08);x.closePath();x.fill();x.restore();
+    x.save();x.beginPath();
+    mv(0.36,0.0);ln(0.64,0.0);ln(0.64,0.08);ln(0.60,0.08);ln(0.60,0.38);ln(0.94,0.86);qd(1.0,0.96,0.9,1.0);ln(0.10,1.0);qd(0.0,0.96,0.06,0.86);ln(0.40,0.38);ln(0.40,0.08);ln(0.36,0.08);x.closePath();x.clip();
+    var lg=x.createLinearGradient(0,oy+s*0.55,0,oy+s);lg.addColorStop(0,"#3fd1a8");lg.addColorStop(1,"#0e9c7a");
+    x.fillStyle=lg;x.beginPath();mv(-0.1,0.7);qd(0.2,0.62,0.4,0.7);qd(0.7,0.78,1.1,0.68);ln(1.1,1.1);ln(-0.1,1.1);x.closePath();x.fill();
+    x.fillStyle="rgba(255,255,255,.85)";
+    [[0.42,0.84,0.05],[0.58,0.77,0.035],[0.66,0.9,0.045]].forEach(function(b){var p=P(b[0],b[1]);x.beginPath();x.arc(p[0],p[1],b[2]*s,0,6.2832);x.fill()});
+    x.restore();
     return c.toDataURL("image/png");
   }
   try{
     var i192=icon(192), i512=icon(512);
     var base=location.origin+location.pathname;
-    var man={name:"Lab Inventory",short_name:"Lab",start_url:base,scope:base,display:"standalone",
+    var man={name:"WH - R&D",short_name:"WH - R&D",start_url:base,scope:base,display:"standalone",
       background_color:"#0a7a5c",theme_color:"#0a7a5c",
-      icons:[{src:i192,sizes:"192x192",type:"image/png"},{src:i512,sizes:"512x512",type:"image/png"}]};
+      icons:[{src:i192,sizes:"192x192",type:"image/png",purpose:"any maskable"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any maskable"}]};
     var ml=document.createElement("link");ml.rel="manifest";
     ml.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:"application/manifest+json"}));
     document.head.appendChild(ml);
