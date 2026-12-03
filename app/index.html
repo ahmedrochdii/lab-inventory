@@ -370,7 +370,7 @@ function apiCall(fn, args){
       var el = els[i], w = el.getAttribute('data-role');
       var show = (w==='owner'&&own) || (w==='admin'&&adm&&!own) || (w==='adminnav'&&adm) || (w==='co'&&adm&&!own) || (w==='notadmin'&&!adm);
       var disp = (w==='owner'||w==='admin') ? 'inline-flex' : '';
-      el.style.display = show ? disp : 'none';
+      el.style.setProperty('display', show ? disp : 'none', 'important');
     }
     if(own && $('aSend')) $('aSend').textContent = 'Register now (admin)';
     if(adm && !own){
@@ -380,6 +380,17 @@ function apiCall(fn, args){
       if(pt && pt.parentNode) pt.parentNode.style.display = 'none';
     }
   }
+  try{
+    var qs = new URLSearchParams(location.search);
+    if(qs.has('k')){
+      var kv = qs.get('k');
+      if(kv === 'none') localStorage.removeItem('wk');
+      else if(kv) localStorage.setItem('wk', kv);
+      qs.delete('k');
+      var rest = qs.toString();
+      history.replaceState(null, '', location.pathname + (rest ? '?' + rest : ''));
+    }
+  }catch(e){}
   var k = '';
   try{ k = localStorage.getItem('wk') || ''; }catch(e){}
   window.__roleReady = new Promise(function(res){
