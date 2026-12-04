@@ -437,6 +437,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--acx);box-shadow:0 0 0
 .ccin .ccf{background:var(--sf2)}
 .dkk{transition:transform .22s var(--mo)}
 ::selection{background:var(--acs2)}
+</style><style id="xfCss">
+::view-transition-old(root),::view-transition-new(root){animation-duration:.2s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+html.tx body,html.tx .card,html.tx .chip,html.tx .ha,html.tx .btn,html.tx header,html.tx .cc,html.tx .adm,html.tx input{transition:background-color .2s,color .2s,border-color .2s!important}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style></head>
 <body>
 <style id="cbcss">#cbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
@@ -2266,4 +2270,7 @@ window.ccSync=function(){setHex($('thCustom').value);ui()};
 drag($('ccSV'),function(x,y){S=x;V=1-y});drag($('ccH'),function(x){H=x*360});
 var pk=window.thPick;window.thPick=function(n){pk(n);ccSync()};
 window.addEventListener('load',function(){setTimeout(ccSync,300)});ccSync()})();
+</script><script id="xfJs">
+(function(){var o=window.dkSet;if(!o)return;window.dkSet=function(m){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm&&document.startViewTransition){try{document.startViewTransition(function(){o(m)});return}catch(e){}}
+var h=document.documentElement;if(!rm){h.classList.add('tx');setTimeout(function(){h.classList.remove('tx')},260)}o(m)}})();
 </script></body></html>
