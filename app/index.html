@@ -2297,4 +2297,6 @@ function fix(n){if(n.nodeType!==1)return;var l=n.matches&&n.matches('.msg.ok')?[
 new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,fix)})}).observe(document.body,{childList:true,subtree:true})})();
 </script><script id="skJs">
 (function(){['nRed','nYel','nGrn'].forEach(function(id){var el=document.getElementById(id);if(!el)return;function u(){var t=el.textContent.trim();el.classList.toggle('sk',!/^\d+$/.test(t))}u();new MutationObserver(u).observe(el,{childList:true,characterData:true,subtree:true})})})();
+</script><script id="hpJs">
+(function(){if(!navigator.vibrate)return;var last=0;document.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;var t=e.target.closest&&e.target.closest('button,.btn,.hb2,.chip,.ha,.fb,summary,[onclick]');if(!t||t.disabled)return;var n=Date.now();if(n-last<60)return;last=n;try{navigator.vibrate(t.matches('.btn:not(.alt),.big,.hb2')?14:8)}catch(x){}},{passive:true})})();
 </script></body></html>
