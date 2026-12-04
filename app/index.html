@@ -298,12 +298,13 @@ body.cb main{padding-bottom:110px!important}</style>
   <label>Storage</label><input id="aSto" placeholder="Room temperature">
   <label>Supplier</label><input id="aSup" placeholder="Auto-filled from the label or COA if known">
   <label>Remarks</label><textarea id="aRem" rows="2"></textarea>
+  <div id="aCoaBox"></div>
   <label>Your name</label><input id="aBy">
   <button class="btn" id="aSend" onclick="sendAdd()">Send for approval</button>
   <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
 </section>
 
-<section id="admin" class="hide"><div id="pend"></div></section>
+<section id="admin" class="hide"><div id="pend"></div><div id="coaPend"></div></section>
 
 <section id="review" class="hide">
   <div id="rvStatus"></div>
@@ -803,7 +804,7 @@ function openCard(i,el){
   var w=document.createElement('div');w.id='cdw';
   w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+
    (r.coa?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this)">&#128196; Open COA</button>':'<p class="muted">No COA on file.</p><button class="btn alt" onclick="coaSheet('+i+')">&#128172; Ask for COA</button>')+
-   '<button class="btn alt" onclick="takeCard('+i+')">&#9995; Take</button><button class="btn alt" onclick="shareCard('+i+')">&#128228; Share on WhatsApp</button><button class="btn alt" onclick="closeCard()">Close</button>'+
+   (r.rc?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this,\'retest\')">&#128196; Open retest COA</button>':'')+((!r.coa||(r.dt==='Retest'&&!r.rc))?'<button class="btn alt" onclick="coaForMat(\''+r.k+'\')">+ '+(r.coa?'Add retest COA':'Add COA')+'</button>':'')+'<button class="btn alt" onclick="takeCard('+i+')">&#9995; Take</button><button class="btn alt" onclick="shareCard('+i+')">&#128228; Share on WhatsApp</button><button class="btn alt" onclick="closeCard()">Close</button>'+
    '<div class="ph" id="cdph">'+(r.ph?'<span class="sp"></span>&nbsp;Loading label photo...':'No label photo on file')+'</div></div>';
   document.body.appendChild(w);
   var cd=w.querySelector('.cd'),bk=w.querySelector('.bk2');
@@ -910,7 +911,7 @@ function scanShoot(mode){
   c.toBlob(function(b){scanClose();var f=new File([b],'scan.jpg',{type:'image/jpeg'});var fake={files:[f],value:''};if(mode==='add')addPhoto(fake);else photoCheck(fake)},'image/jpeg',0.92);
 }
 function closeSheet(){var s=document.getElementById('sheet');if(s)s.remove()}
-function openCoa(k,btn){
+function openCoa(k,btn,which){
   var old=btn.textContent;btn.textContent='Loading COA...';btn.disabled=true;
   google.script.run.withSuccessHandler(function(f){
     btn.textContent=old;btn.disabled=false;
@@ -918,7 +919,7 @@ function openCoa(k,btn){
     var url=URL.createObjectURL(new Blob([bytes],{type:f.mime}));
     btn.style.display='none';
     btn.parentNode.insertAdjacentHTML('beforeend','<a class="btn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="'+url+'" target="_blank" download="'+esc(f.name)+'">&#128196; Tap to open COA ('+esc(f.name)+')</a>');
-  }).withFailureHandler(function(e){btn.textContent=old;btn.disabled=false;alert(e.message||e)}).getCoa(k);
+  }).withFailureHandler(function(e){btn.textContent=old;btn.disabled=false;alert(e.message||e)}).getCoa(k,which||'');
 }
 
 // ---------- auto enhance ----------
@@ -1461,6 +1462,8 @@ function prefill(t){
 }
 function sendAdd(){
   var rt=$('aDT').value==='Retest',rem0=$('aRem').value;if(rt&&!isRT(rem0))rem0='Retest date'+(rem0?'. '+rem0:'');var p={supplier:$('aSup').value,source:$('aSrc').value,name:$('aName').value,lot:$('aLot').value,mfg:$('aMfg').value,exp:$('aExp').value,qty:$('aQty').value,unit:$('aUnit').value,storage:$('aSto').value,remarks:rem0,by:$('aBy').value,photos:photos.map(function(b,i){return{b64:b,mime:PMIME[i]||'image/jpeg'}})};
+  if(coaSt('a').busy){$('aStatus').innerHTML='<div class="msg info">Wait for the certificate page to finish processing.</div>';return}
+  try{var _cp=coaPayload('a');if(_cp){if(_cp.b64.length*0.75>COAMAX){$('aStatus').innerHTML='<div class="msg err">The certificate PDF is over 20 MB.</div>';return}p.coa=_cp;p.coaRetest=$('aCoaRT').checked}}catch(e){$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';return}
   if(!p.name.trim()||!p.lot.trim()){$('aStatus').innerHTML='<div class="msg err">Material name and Lot/QC are required.</div>';return}
   if(photoBad&&(!p.mfg||!p.exp)){$('aStatus').innerHTML='<div class="msg err">The label photo was not readable. Retake the photo properly, or fill the MFG and EXP dates by hand before sending.</div>';return}
   hLog('add',p.name,p.lot);try{if(p.by)localStorage.setItem('who1',p.by)}catch(e){}
@@ -1468,11 +1471,11 @@ function sendAdd(){
   if(ADMIN_KEY&&IS_OWNER){
     google.script.run.withSuccessHandler(function(d){
       var nm=$('aName').value.trim(),lt=$('aLot').value.trim(),src=p.source;
-      $('aStatus').innerHTML='<div class="msg ok">Registered in the tracker as '+esc(d.txn)+' ('+esc(d.addSheet)+' + '+esc(d.invSheet)+').</div>'+
+      $('aStatus').innerHTML='<div class="msg ok">Registered in the tracker as '+esc(d.txn)+' ('+esc(d.addSheet)+' + '+esc(d.invSheet)+').'+(d.coaSaved?' COA saved as '+esc(d.coaSaved)+' in COAs / '+esc(d.coaFolder)+'.':'')+'</div>'+
        '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',$(\'aName2\').value,\''+esc(src)+'\')">&#128196; Search for the COA</button><div id="coaRes2"></div>'+
        '<p class="muted" style="margin:14px 2px 4px">Search for the COA in our files first. If it is not there, ask on WhatsApp:</p>'+askCoaLinks({n:nm,l:lt},src);
       $('aName2').value=nm;
-      ['aName','aLot','aMfg','aExp','aQty','aSto','aRem','aSup'].forEach(function(i){$(i).value=''});$('aDT').value='';dtChg();photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;$('thumbs').innerHTML='';$('aSend').disabled=false;dupLive();window.scrollTo(0,0);
+      ['aName','aLot','aMfg','aExp','aQty','aSto','aRem','aSup'].forEach(function(i){$(i).value=''});$('aDT').value='';dtChg();photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;$('thumbs').innerHTML='';coaReset('a');$('aSend').disabled=false;dupLive();window.scrollTo(0,0);
     }).withFailureHandler(function(e){$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).submitAdmin(ADMIN_KEY,p);
     return;
   }
@@ -1484,7 +1487,7 @@ function sendAdd(){
      '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',$(\'aName2\').value,\''+esc(src)+'\')">&#128196; Search for the COA</button><div id="coaRes2"></div>'+
      '<p class="muted" style="margin:14px 2px 4px">Search for the COA in our files first. If it is not there, ask on WhatsApp:</p>'+askCoaLinks({n:nm,l:lt},src);
     $('aName2').value=nm;
-    ['aName','aLot','aMfg','aExp','aQty','aSto','aRem','aSup'].forEach(function(i){$(i).value=''});$('aDT').value='';dtChg();photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;$('thumbs').innerHTML='';$('aSend').disabled=false;dupLive();window.scrollTo(0,0);
+    ['aName','aLot','aMfg','aExp','aQty','aSto','aRem','aSup'].forEach(function(i){$(i).value=''});$('aDT').value='';dtChg();photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;$('thumbs').innerHTML='';coaReset('a');$('aSend').disabled=false;dupLive();window.scrollTo(0,0);
   }).withFailureHandler(function(e){$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).submitPending(p);
 }
 function findDup(name,lot){
@@ -1525,11 +1528,11 @@ var PEND=null;
 function renderPend(){
   var l=PEND;if(!l)return;
   if(!l.length){$('pend').innerHTML='<div class="msg ok">Nothing pending.</div>';return}
-  $('pend').innerHTML=l.map(function(r,i){return '<div class="card in" style="animation-delay:'+(i*60)+'ms"><h3>'+esc(r.name)+'</h3>'+dupHtml(findDup(r.name,r.lot),true)+'<div class="kv">'+esc(r.id)+' &middot; '+esc(r.at)+' &middot; '+esc(r.src)+'<br>Lot/QC: <b>'+esc(r.lot)+'</b><br>MFG '+esc(r.mfg)+' / '+(isRT(r.remarks)?'Retest':'EXP')+' '+esc(r.exp)+'<br>Qty '+esc(r.qty)+' '+esc(r.unit)+(r.supplier?'<br>Supplier: '+esc(r.supplier):'')+'<br>'+esc(r.storage)+' '+esc(r.remarks)+'<br>By: '+esc(r.by)+'<br>'+r.photos.map(function(u,i){return '<a href="'+esc(u)+'" target="_blank">photo '+(i+1)+'</a> '}).join('')+'</div><div class="row"><button class="btn" onclick="review(\''+r.id+'\')">Review & register</button><button class="btn red" onclick="decide(\''+r.id+'\',\'REJECTED\')">Reject</button></div></div>'}).join('');
+  $('pend').innerHTML=l.map(function(r,i){return '<div class="card in" style="animation-delay:'+(i*60)+'ms"><h3>'+esc(r.name)+'</h3>'+dupHtml(findDup(r.name,r.lot),true)+'<div class="kv">'+esc(r.id)+' &middot; '+esc(r.at)+' &middot; '+esc(r.src)+'<br>Lot/QC: <b>'+esc(r.lot)+'</b><br>MFG '+esc(r.mfg)+' / '+(isRT(r.remarks)?'Retest':'EXP')+' '+esc(r.exp)+'<br>Qty '+esc(r.qty)+' '+esc(r.unit)+(r.supplier?'<br>Supplier: '+esc(r.supplier):'')+'<br>'+esc(r.storage)+' '+esc(r.remarks)+'<br>By: '+esc(r.by)+'<br>'+r.photos.map(function(u,i){return '<a href="'+esc(u)+'" target="_blank">photo '+(i+1)+'</a> '}).join('')+(r.coa?'<br><a href="'+esc(r.coa)+'" target="_blank">COA PDF'+(r.coaRetest?' (retest)':'')+'</a>':'')+'</div><div class="row"><button class="btn" onclick="review(\''+r.id+'\')">Review & register</button><button class="btn red" onclick="decide(\''+r.id+'\',\'REJECTED\')">Reject</button></div></div>'}).join('');
 }
 function loadPending(){
   $('pend').innerHTML='<div class="msg info"><span class="sp"></span>Loading...</div>';
-  PEND=null;loadInv(function(){renderPend()});
+  PEND=null;loadInv(function(){renderPend()});coaPendLoad();
   google.script.run.withSuccessHandler(function(l){PEND=l;renderPend()}).withFailureHandler(function(e){$('pend').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).adminList(ADMIN_KEY);
 }
 var RV=null;
@@ -1715,5 +1718,149 @@ header{transform:translateZ(0)}
     window.__man=man;
   }catch(e){}
 })();
+</script>
+<script>
+var CAMSVG='<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3a1 1 0 0 0 .8-.4l.9-1.2A1.5 1.5 0 0 1 10.7 4h2.6c.5 0 .9.2 1.2.4l.9 1.2a1 1 0 0 0 .8.4h1.3A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>',LINKSVG='<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.2 4.2 0 0 0 5.9 0l3-3a4.2 4.2 0 0 0-5.9-5.9l-1.1 1.1"/><path d="M14 10.5a4.2 4.2 0 0 0-5.9 0l-3 3a4.2 4.2 0 0 0 5.9 5.9l1.1-1.1"/></svg>';
+// ===== COA: scan or attach a certificate, save it as one PDF =====
+var COAMAX=20*1024*1024, COAS={};
+function coaSt(p){return COAS[p]||(COAS[p]={pages:[],pdf:null,busy:0})}
+function coaReset(p){COAS[p]={pages:[],pdf:null,busy:0};coaRender(p);var c=$(p+'CoaRT');if(c)c.checked=false}
+function coaPayload(p){var s=coaSt(p);if(s.pdf)return {b64:s.pdf.b64,mime:'application/pdf',pages:0};if(!s.pages.length)return null;
+  var pdf=coaBuildPdf(s.pages.map(function(g){return g.useClean?g.clean:g.orig}));return {b64:coaB64(pdf),mime:'application/pdf',pages:s.pages.length}}
+function coaB64(u8){var s='',i=0,n=u8.length;while(i<n){s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));i+=0x8000}return btoa(s)}
+function coaDataBytes(c){var d=c.toDataURL('image/jpeg',0.93).split(',')[1],b=atob(d),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+// minimal PDF writer: one full-size JPEG per page (DCTDecode), no extra compression
+function coaBuildPdf(canvases){
+  var enc=function(s){var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
+  var parts=[],len=0,offs=[];function put(x){var u=typeof x==='string'?enc(x):x;parts.push(u);len+=u.length}
+  function obj(n,fn){offs[n]=len;put(n+' 0 obj\n');fn();put('\nendobj\n')}
+  var N=canvases.length;put('%PDF-1.4\n');
+  obj(1,function(){put('<< /Type /Catalog /Pages 2 0 R >>')});
+  var kids=[];for(var i=0;i<N;i++)kids.push((3+i*3)+' 0 R');
+  obj(2,function(){put('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+N+' >>')});
+  canvases.forEach(function(c,i){
+    var jb=coaDataBytes(c),W=c.width,H=c.height,pw=Math.round(W*72/200*100)/100,ph=Math.round(H*72/200*100)/100,a=3+i*3,im=a+1,ct=a+2;
+    obj(a,function(){put('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pw+' '+ph+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+ct+' 0 R >>')});
+    obj(im,function(){put('<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jb.length+' >>\nstream\n');put(jb);put('\nendstream')});
+    var cs='q '+pw+' 0 0 '+ph+' 0 0 cm /Im0 Do Q';
+    obj(ct,function(){put('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream')});
+  });
+  var xr=len,tot=3+N*3;put('xref\n0 '+tot+'\n0000000000 65535 f \n');
+  for(var k=1;k<tot;k++)put(('0000000000'+offs[k]).slice(-10)+' 00000 n \n');
+  put('trailer\n<< /Size '+tot+' /Root 1 0 R >>\nstartxref\n'+xr+'\n%%EOF\n');
+  var out=new Uint8Array(len),o=0;parts.forEach(function(u){out.set(u,o);o+=u.length});return out}
+// ---- document scanner: find page, straighten, whiten ----
+function coaLoad(file){return new Promise(function(res,rej){
+  if(window.createImageBitmap){createImageBitmap(file,{imageOrientation:'from-image'}).then(function(b){res(b)},function(){old()})}else old();
+  function old(){var im=new Image(),u=URL.createObjectURL(file);im.onload=function(){res(im)};im.onerror=function(){rej(new Error('Cannot read this image'))};im.src=u}})}
+function coaFit(src,max){var w=src.width,h=src.height,s=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
+function coaFindQuad(c){
+  var S=Math.min(1,420/Math.max(c.width,c.height)),w=Math.max(8,Math.round(c.width*S)),h=Math.max(8,Math.round(c.height*S));
+  var t=document.createElement('canvas');t.width=w;t.height=h;var x=t.getContext('2d');x.filter='blur(2px)';x.drawImage(c,0,0,w,h);x.filter='none';
+  var d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h),hist=new Array(256).fill(0),i;
+  for(i=0;i<w*h;i++){var v=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;g[i]=v;hist[v]++}
+  var tot=w*h,sum=0;for(i=0;i<256;i++)sum+=i*hist[i];var sb=0,wb=0,mx=0,th=128;
+  for(i=0;i<256;i++){wb+=hist[i];if(!wb)continue;var wf=tot-wb;if(!wf)break;sb+=i*hist[i];var mb=sb/wb,mf=(sum-sb)/wf,bt=wb*wf*(mb-mf)*(mb-mf);if(bt>mx){mx=bt;th=i}}
+  var lab=new Int32Array(w*h),best=0,bestN=0,id=0,st=new Int32Array(w*h);
+  for(var s0=0;s0<w*h;s0++){if(lab[s0]||g[s0]<=th)continue;id++;var sp=0,n=0;st[sp++]=s0;lab[s0]=id;
+    while(sp){var p=st[--sp];n++;var px=p%w,py=(p-px)/w;
+      if(px>0&&!lab[p-1]&&g[p-1]>th){lab[p-1]=id;st[sp++]=p-1}
+      if(px<w-1&&!lab[p+1]&&g[p+1]>th){lab[p+1]=id;st[sp++]=p+1}
+      if(py>0&&!lab[p-w]&&g[p-w]>th){lab[p-w]=id;st[sp++]=p-w}
+      if(py<h-1&&!lab[p+w]&&g[p+w]>th){lab[p+w]=id;st[sp++]=p+w}}
+    if(n>bestN){bestN=n;best=id}}
+  if(!best||bestN<tot*0.15)return null;
+  var tl=null,tr=null,br=null,bl=null,a=1e9,b=-1e9,cc=-1e9,dd=1e9;
+  for(var yy=0;yy<h;yy++)for(var xx=0;xx<w;xx++){if(lab[yy*w+xx]!==best)continue;var sA=xx+yy,sD=xx-yy;
+    if(sA<a){a=sA;tl=[xx,yy]}if(sA>b){b=sA;br=[xx,yy]}if(sD>cc){cc=sD;tr=[xx,yy]}if(sD<dd){dd=sD;bl=[xx,yy]}}
+  var q=[tl,tr,br,bl],area=Math.abs((q[0][0]*q[1][1]-q[1][0]*q[0][1]+q[1][0]*q[2][1]-q[2][0]*q[1][1]+q[2][0]*q[3][1]-q[3][0]*q[2][1]+q[3][0]*q[0][1]-q[0][0]*q[3][1]))/2;
+  if(area<tot*0.15||bestN/area<0.80)return null;
+  var near=0,mx=w*0.03,my=h*0.03;[[0,0],[w,0],[w,h],[0,h]].forEach(function(cn,ci){if(Math.abs(q[ci][0]-cn[0])<mx&&Math.abs(q[ci][1]-cn[1])<my)near++});
+  if(near>=3)return null;
+  return {q:q.map(function(p){return [p[0]/S,p[1]/S]}),edgeless:false}}
+function coaSolve(A,B){var n=B.length,i,j,k;for(i=0;i<n;i++){var m=i;for(j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[m][i]))m=j;var t=A[i];A[i]=A[m];A[m]=t;t=B[i];B[i]=B[m];B[m]=t;
+  for(j=i+1;j<n;j++){var f=A[j][i]/A[i][i];for(k=i;k<n;k++)A[j][k]-=f*A[i][k];B[j]-=f*B[i]}}
+  var X=new Array(n);for(i=n-1;i>=0;i--){var s=B[i];for(j=i+1;j<n;j++)s-=A[i][j]*X[j];X[i]=s/A[i][i]}return X}
+function coaWarp(c,q,maxSide){
+  var L=function(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])};
+  var W=Math.round((L(q[0],q[1])+L(q[3],q[2]))/2),H=Math.round((L(q[0],q[3])+L(q[1],q[2]))/2),s=Math.min(1,maxSide/Math.max(W,H));W=Math.max(8,Math.round(W*s));H=Math.max(8,Math.round(H*s));
+  var dst=[[0,0],[W,0],[W,H],[0,H]],A=[],B=[];
+  for(var i=0;i<4;i++){var u=dst[i][0],v=dst[i][1],X=q[i][0],Y=q[i][1];A.push([u,v,1,0,0,0,-u*X,-v*X]);B.push(X);A.push([0,0,0,u,v,1,-u*Y,-v*Y]);B.push(Y)}
+  var h=coaSolve(A,B),sc=c.getContext('2d').getImageData(0,0,c.width,c.height),sd=sc.data,sw=c.width,sh=c.height;
+  var o=document.createElement('canvas');o.width=W;o.height=H;var ox=o.getContext('2d'),od=ox.createImageData(W,H),dd=od.data;
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){var z=h[6]*x+h[7]*y+1,sx=(h[0]*x+h[1]*y+h[2])/z,sy=(h[3]*x+h[4]*y+h[5])/z;
+    sx=Math.max(0,Math.min(sw-1.001,sx));sy=Math.max(0,Math.min(sh-1.001,sy));var x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0,i0=(y0*sw+x0)*4,i1=i0+4,i2=i0+sw*4,i3=i2+4,p=(y*W+x)*4;
+    for(var k=0;k<3;k++)dd[p+k]=sd[i0+k]*(1-fx)*(1-fy)+sd[i1+k]*fx*(1-fy)+sd[i2+k]*(1-fx)*fy+sd[i3+k]*fx*fy;dd[p+3]=255}
+  ox.putImageData(od,0,0);return o}
+// whiten the paper (divide by a smooth background estimate) and lift the contrast a little, keeping colour
+function coaClean(c){
+  var w=c.width,h=c.height,f=Math.max(6,Math.round(Math.max(w,h)/90)),sw=Math.max(4,Math.round(w/f)),sh=Math.max(4,Math.round(h/f));
+  var t=document.createElement('canvas');t.width=sw;t.height=sh;var tx=t.getContext('2d');tx.drawImage(c,0,0,sw,sh);
+  var sd=tx.getImageData(0,0,sw,sh).data,L=new Float32Array(sw*sh),i;for(i=0;i<sw*sh;i++)L[i]=sd[i*4]*0.3+sd[i*4+1]*0.59+sd[i*4+2]*0.11;
+  var M=new Float32Array(sw*sh),r=3,x,y,dx,dy;
+  for(y=0;y<sh;y++)for(x=0;x<sw;x++){var m=0;for(dy=-r;dy<=r;dy++)for(dx=-r;dx<=r;dx++){var xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=sw||yy>=sh)continue;var v=L[yy*sw+xx];if(v>m)m=v}M[y*sw+x]=m}
+  var Bl=new Float32Array(sw*sh);for(y=0;y<sh;y++)for(x=0;x<sw;x++){var a=0,n=0;for(dy=-2;dy<=2;dy++)for(dx=-2;dx<=2;dx++){var x2=x+dx,y2=y+dy;if(x2<0||y2<0||x2>=sw||y2>=sh)continue;a+=M[y2*sw+x2];n++}Bl[y*sw+x]=Math.max(40,a/n)}
+  var bc=document.createElement('canvas');bc.width=sw;bc.height=sh;var bx=bc.getContext('2d'),bi=bx.createImageData(sw,sh);for(i=0;i<sw*sh;i++){var q=Math.min(255,Bl[i]);bi.data[i*4]=bi.data[i*4+1]=bi.data[i*4+2]=q;bi.data[i*4+3]=255}bx.putImageData(bi,0,0);
+  var big=document.createElement('canvas');big.width=w;big.height=h;var gx=big.getContext('2d');gx.imageSmoothingEnabled=true;gx.imageSmoothingQuality='high';gx.drawImage(bc,0,0,w,h);
+  var bd=gx.getImageData(0,0,w,h).data,cx=c.getContext('2d'),im=cx.getImageData(0,0,w,h),d=im.data;
+  for(i=0;i<w*h;i++){var bg=bd[i*4]||1,p=i*4;for(var k=0;k<3;k++){var v2=d[p+k]*255/bg;v2=(v2-30)*(255/(228-30));d[p+k]=v2<0?0:v2>255?255:v2}}
+  var o=document.createElement('canvas');o.width=w;o.height=h;o.getContext('2d').putImageData(im,0,0);return o}
+function coaRot(c){var o=document.createElement('canvas');o.width=c.height;o.height=c.width;var x=o.getContext('2d');x.translate(o.width/2,o.height/2);x.rotate(Math.PI/2);x.drawImage(c,-c.width/2,-c.height/2);return o}
+function coaScan(file){return coaLoad(file).then(function(img){
+  var orig=coaFit(img,3200),quad=null;try{quad=coaFindQuad(orig)}catch(e){}
+  var base=quad?coaWarp(orig,quad.q,3200):coaFit(orig,3200),clean=coaClean(coaFit(base,3200));
+  return {orig:orig,clean:clean,cropped:!!quad,useClean:true}})}
+// ---- UI (p = 'a' for the Add page, 's' for the sheet on a material) ----
+function coaAdd(p,inp){
+  var fl=[].slice.call(inp.files||[]);inp.value='';if(!fl.length)return;var s=coaSt(p);
+  var pdfs=fl.filter(function(f){return /pdf/i.test(f.type)||/\.pdf$/i.test(f.name)}),imgs=fl.filter(function(f){return f.type.indexOf('image/')===0||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)});
+  if(!pdfs.length&&!imgs.length){coaMsg(p,'<div class="msg err">Choose a PDF or a photo of the certificate.</div>');return}
+  if(pdfs.length){if(imgs.length||pdfs.length>1||s.pages.length){coaMsg(p,'<div class="msg err">Add either one PDF, or photos. Not both.</div>');return}
+    var f=pdfs[0];if(f.size>COAMAX){coaMsg(p,'<div class="msg err">This PDF is over 20 MB. Send a smaller file.</div>');return}
+    var fr=new FileReader();fr.onload=function(){var b=fr.result.split(',')[1];var bin=atob(b.slice(0,8));if(bin.indexOf('%PDF')!==0){coaMsg(p,'<div class="msg err">That file is not a valid PDF.</div>');return}s.pdf={b64:b,name:f.name,size:f.size};coaRender(p)};fr.readAsDataURL(f);return}
+  if(s.pdf){coaMsg(p,'<div class="msg err">A PDF is already attached. Remove it to add photos.</div>');return}
+  s.busy++;coaRender(p);
+  imgs.reduce(function(pr,f){return pr.then(function(){return coaScan(f).then(function(g){s.pages.push(g)},function(e){coaMsg(p,'<div class="msg err">'+esc(e.message||e)+'</div>')})})},Promise.resolve()).then(function(){s.busy--;coaRender(p)})}
+function coaMsg(p,h){var e=$(p+'CoaSt');if(e)e.innerHTML=h}
+function coaRender(p){
+  var s=coaSt(p),el=$(p+'CoaTh');if(!el)return;var h='';
+  if(s.pdf)h+='<div class="msg ok" style="margin:6px 0">PDF attached: '+esc(s.pdf.name)+' ('+Math.round(s.pdf.size/1024)+' KB) <button type="button" class="del" style="position:static;display:inline-block" aria-label="Remove" onclick="coaDel(\''+p+'\',-1)">&times;</button></div>';
+  s.pages.forEach(function(g,i){var c=g.useClean?g.clean:g.orig,tn=coaFit(c,260).toDataURL('image/jpeg',0.8);
+    h+='<span class="thw" style="width:104px"><img src="'+tn+'" style="width:104px;height:140px;object-fit:contain;background:#fff"><button type="button" class="del" aria-label="Delete page" onclick="coaDel(\''+p+'\','+i+')">&times;</button>'+
+      '<span style="display:flex;gap:4px;margin-top:4px"><button type="button" class="btn alt" style="padding:5px 0;font-size:12px;flex:1" onclick="coaTog(\''+p+'\','+i+')">'+(g.useClean?'Clean':'Original')+'</button><button type="button" class="btn alt" style="padding:5px 0;font-size:12px;flex:none;width:34px" aria-label="Rotate" onclick="coaRotate(\''+p+'\','+i+')">&#8635;</button></span>'+
+      (g.cropped?'':'<span class="muted" style="font-size:11px;display:block">edges not found</span>')+'</span>'});
+  if(s.busy)h+='<span class="muted"><span class="sp"></span> Processing page...</span>';
+  el.innerHTML=h;if(!s.busy&&!$(p+'CoaSt').querySelector('.err'))coaMsg(p,s.pages.length?'<p class="muted" style="margin:6px 0">'+s.pages.length+' page'+(s.pages.length>1?'s':'')+' will be saved as one PDF. Tap Clean / Original to compare. Add another page below if needed.</p>':'')}
+function coaDel(p,i){var s=coaSt(p);if(i<0)s.pdf=null;else s.pages.splice(i,1);coaMsg(p,'');coaRender(p)}
+function coaTog(p,i){var g=coaSt(p).pages[i];g.useClean=!g.useClean;coaRender(p)}
+function coaRotate(p,i){var g=coaSt(p).pages[i];g.orig=coaRot(g.orig);g.clean=coaRot(g.clean);coaRender(p)}
+function coaBlockHtml(p,label){return '<label>'+label+'</label><div class="row" style="align-items:stretch"><button type="button" class="btn alt" style="flex:1" onclick="$(\''+p+'CoaCam\').click()"><span class="ibt">'+CAMSVG+'Scan COA</span></button><button type="button" class="btn alt" style="flex:1" onclick="$(\''+p+'CoaFile\').click()"><span class="ibt">'+LINKSVG+'Attach file</span></button></div>'+
+ '<input type="file" id="'+p+'CoaCam" accept="image/*" capture="environment" hidden onchange="coaAdd(\''+p+'\',this)"><input type="file" id="'+p+'CoaFile" accept="application/pdf,image/*" multiple hidden onchange="coaAdd(\''+p+'\',this)">'+
+ '<div class="thumbs" id="'+p+'CoaTh"></div><div id="'+p+'CoaSt"></div><label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:10px 0 14px"><input type="checkbox" id="'+p+'CoaRT" style="width:22px;height:22px;min-width:22px;padding:0;margin:0;flex:none"> This is a retest certificate (saved with " - retest")</label>'}
+// ---- certificate for a material that is already in the tracker ----
+function coaForMat(k){
+  var r=(INV||[]).filter(function(x){return x.k===k})[0];if(!r)return;closeSheet();coaReset('s');
+  var d=document.createElement('div');d.id='sheet';
+  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh" style="max-height:88vh;overflow:auto"><h3>Add COA: '+esc(r.n)+'</h3><p class="muted">'+esc(r.l)+'</p>'+coaBlockHtml('s','Certificate (COA)')+'<div id="sSt"></div><button class="btn" id="sGo" onclick="coaSendMat(\''+k+'\')">'+(IS_OWNER&&ADMIN_KEY?'Save COA':'Send for approval')+'</button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
+  document.body.appendChild(d);if(r.coa)$('sCoaRT').checked=true}
+function coaSendMat(k){
+  var rt=$('sCoaRT').checked,s=coaSt('s');if(s.busy){$('sSt').innerHTML='<div class="msg info">Wait for the page to finish processing.</div>';return}
+  var pl;try{pl=coaPayload('s')}catch(e){$('sSt').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';return}
+  if(!pl){$('sSt').innerHTML='<div class="msg err">Scan or attach the certificate first.</div>';return}
+  if(pl.b64.length*0.75>COAMAX){$('sSt').innerHTML='<div class="msg err">The PDF is over 20 MB.</div>';return}
+  var who='';try{who=localStorage.getItem('who1')||''}catch(e){}
+  $('sGo').disabled=true;$('sSt').innerHTML='<div class="msg info"><span class="sp"></span>Sending...</div>';
+  google.script.run.withSuccessHandler(function(x){
+    if(x&&x.pending){$('sSt').innerHTML='<div class="msg ok">Sent for approval ('+esc(x.id)+'). It is filed and linked after approval.</div>'}
+    else{$('sSt').innerHTML='<div class="msg ok">Saved as '+esc(x.saved)+' in COAs / '+esc(x.folder)+' and linked.</div>';INV=null;try{localStorage.removeItem('inv1t')}catch(e){}}
+    $('sGo').style.display='none'
+  }).withFailureHandler(function(e){$('sGo').disabled=false;$('sSt').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).addCoaToMaterial(ADMIN_KEY||'',k,pl,rt,'',who)}
+// ---- COA approvals (admin) ----
+function coaPendLoad(){var el=$('coaPend');if(!el)return;google.script.run.withSuccessHandler(function(l){
+  el.innerHTML=l.length?'<h3 style="margin:18px 2px 8px">COA waiting for approval</h3>'+l.map(function(r){return '<div class="card in"><h3>'+esc(r.name)+(r.retest?' <small>(retest)</small>':'')+'</h3><div class="kv">'+esc(r.id)+' &middot; '+esc(r.at)+' &middot; '+esc(r.src)+'<br>Lot/QC: <b>'+esc(r.lot)+'</b><br>By: '+esc(r.by)+'<br><a href="'+esc(r.file)+'" target="_blank">open the PDF</a></div><div class="row"><button class="btn" onclick="coaDec(\''+r.id+'\',\'APPROVED\')">Approve and file</button><button class="btn alt" onclick="coaDec(\''+r.id+'\',\'REJECTED\')">Reject</button></div></div>'}).join(''):''
+ }).withFailureHandler(function(){}).coaPendList(ADMIN_KEY)}
+function coaDec(id,d){google.script.run.withSuccessHandler(function(){coaPendLoad();INV=null}).withFailureHandler(function(e){alert(e.message||e)}).coaDecide(ADMIN_KEY,id,d)}
+
+document.getElementById('aCoaBox').innerHTML=coaBlockHtml('a','Certificate (COA), optional');
 </script>
 </body></html>
