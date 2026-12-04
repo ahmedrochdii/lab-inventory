@@ -7,7 +7,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ac:#0a7a5c;--g1:#e3f4ee;--h1:#10a37f;--h2:#0a6b52;--acs:#0a7a5c26;--acs2:#0a7a5c40;--ink:#1d1d1f;--sub:#6e6e73;--bg:#f5f5f7;--line:#e5e5ea}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:linear-gradient(180deg,var(--g1) 0%,#eef3fb 55%,#f6efe6 100%) fixed;min-height:100vh;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em}
-header{background:rgba(255,255,255,.55);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);color:var(--ink);padding:14px 16px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+header{background:rgba(250,250,252,.96);color:var(--ink);padding:14px 16px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
 header h1{font-size:19px;font-weight:650;margin:0;flex:1;text-align:center}
 header button{background:none;border:0;color:var(--ac);font-size:26px;padding:0 6px;width:40px;text-align:left}
 header button.hide{display:block;visibility:hidden}
@@ -225,6 +225,20 @@ main{padding-bottom:110px!important}
 </style>
 <style id="nodock">#dock{display:none!important}main{padding-bottom:28px!important}#back{font-size:16px!important;font-weight:650;width:auto!important;min-width:76px;padding:8px 4px!important}#hbs{height:calc(100vh - 250px)!important}header::after{content:"";min-width:76px}</style>
 
+<style id="smooth6">
+#hbs{position:relative;display:block;contain:layout}
+#hbs .hb2{position:absolute;left:0;right:0;margin:0;display:block;padding:0;height:calc((100% - 14px)*2/3);transition:none;will-change:transform;transform-origin:50% 0;overflow:hidden;backface-visibility:hidden}
+#hbs .hb2.c1{top:0}#hbs .hb2.c2{bottom:0;transform-origin:50% 100%}
+#hbs .hb2 .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:20px 22px;transform-origin:50% 50%;will-change:transform}
+#hbs .hb2 .ic2,#hbs .hb2.big .ic2{width:72px;height:72px;font-size:38px;border-radius:22px}
+#hbs .hb2 b,#hbs .hb2.big b{font-size:28px}#hbs .hb2 small,#hbs .hb2.big small{font-size:16px}
+#hbs .hb2:active{transform:none}#home .ha{animation:none}
+#hbs .hb2.c2{transform:scaleY(.5)}#hbs .hb2.c2 .in{transform:scaleY(2)}
+@keyframes hbA{to{transform:scaleY(.5)}}@keyframes hbB{from{transform:scaleY(.5)}to{transform:scaleY(1)}}@keyframes hbAi{0%{transform:scaleY(1.0000)}5%{transform:scaleY(1.0256)}10%{transform:scaleY(1.0526)}15%{transform:scaleY(1.0811)}20%{transform:scaleY(1.1111)}25%{transform:scaleY(1.1429)}30%{transform:scaleY(1.1765)}35%{transform:scaleY(1.2121)}40%{transform:scaleY(1.2500)}45%{transform:scaleY(1.2903)}50%{transform:scaleY(1.3333)}55%{transform:scaleY(1.3793)}60%{transform:scaleY(1.4286)}65%{transform:scaleY(1.4815)}70%{transform:scaleY(1.5385)}75%{transform:scaleY(1.6000)}80%{transform:scaleY(1.6667)}85%{transform:scaleY(1.7391)}90%{transform:scaleY(1.8182)}95%{transform:scaleY(1.9048)}100%{transform:scaleY(2.0000)}}@keyframes hbBi{0%{transform:scaleY(2.0000)}5%{transform:scaleY(1.9048)}10%{transform:scaleY(1.8182)}15%{transform:scaleY(1.7391)}20%{transform:scaleY(1.6667)}25%{transform:scaleY(1.6000)}30%{transform:scaleY(1.5385)}35%{transform:scaleY(1.4815)}40%{transform:scaleY(1.4286)}45%{transform:scaleY(1.3793)}50%{transform:scaleY(1.3333)}55%{transform:scaleY(1.2903)}60%{transform:scaleY(1.2500)}65%{transform:scaleY(1.2121)}70%{transform:scaleY(1.1765)}75%{transform:scaleY(1.1429)}80%{transform:scaleY(1.1111)}85%{transform:scaleY(1.0811)}90%{transform:scaleY(1.0526)}95%{transform:scaleY(1.0256)}100%{transform:scaleY(1.0000)}}
+@supports (animation-timeline:scroll()){html.hbcss #hbs .hb2{animation-timeline:scroll(root block);animation-range:0 150px;animation-fill-mode:both;animation-timing-function:linear;animation-duration:1s}
+html.hbcss #hbs .hb2.c1{animation-name:hbA}html.hbcss #hbs .hb2.c1 .in{animation:hbAi 1s both linear;animation-timeline:scroll(root block);animation-range:0 150px}
+html.hbcss #hbs .hb2.c2{animation-name:hbB}html.hbcss #hbs .hb2.c2 .in{animation:hbBi 1s both linear;animation-timeline:scroll(root block);animation-range:0 150px}}
+</style>
 </head>
 <body>
 <style id="cbcss">#cbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
@@ -238,12 +252,11 @@ body.cb main{padding-bottom:110px!important}</style>
 <main>
 <section id="home">
   <div class="hello"><b>Utopia Lab</b><span id="sum">Materials tracker</span></div>
-  <div data-role="owner" data-d="inline-flex" style="display:none;align-items:center;gap:6px;margin:2px 0 6px;padding:5px 12px;border-radius:999px;background:var(--ac);color:#fff;font-size:12.5px;font-weight:650">&#9679; Owner mode &middot; admin tools on</div><div data-role="admin" data-d="inline-flex" style="display:none;align-items:center;gap:6px;margin:2px 0 6px;padding:5px 12px;border-radius:999px;background:var(--acs);color:var(--ac);font-size:12.5px;font-weight:650">&#9679; Co-admin</div>
-
-  <div id="whoLine" class="muted" style="margin:0 0 8px;font-size:13px"></div>
+  <div id="banSlot" style="min-height:34px"><div data-role="owner" data-d="inline-flex" style="display:none;align-items:center;gap:6px;margin:2px 0 6px;padding:5px 12px;border-radius:999px;background:var(--ac);color:#fff;font-size:12.5px;font-weight:650">&#9679; Owner mode &middot; admin tools on</div><div data-role="admin" data-d="inline-flex" style="display:none;align-items:center;gap:6px;margin:2px 0 6px;padding:5px 12px;border-radius:999px;background:var(--acs);color:var(--ac);font-size:12.5px;font-weight:650">&#9679; Co-admin</div></div>
+  <div id="whoLine" class="muted" style="margin:0 0 8px;font-size:13px;min-height:20px"></div>
   <div class="stats"><button class="chip red" onclick="quick('red')"><b id="nRed">&ndash;</b><span>Expired</span></button><button class="chip yel" style="animation-delay:.06s" onclick="quick('yel')"><b id="nYel">&ndash;</b><span>Expiring &lt; 3 mo</span></button><button class="chip grn" style="animation-delay:.12s" onclick="quick('grn')"><b id="nGrn">&ndash;</b><span>Valid</span></button></div>
-  <div id="hbs"><button class="hb2 c1 big" onclick="ALL=0;FILTER='';go('check')" onpointerdown="hbF(0)"><span class="ic2">&#128269;</span><span class="tx"><b>Check</b><small>Search by name, QC or lot, or scan a label</small></span></button>
-  <button class="hb2 c2" onclick="go('add')" onpointerdown="hbF(1)"><span class="ic2" style="font-size:34px;font-weight:300">+</span><span class="tx"><b>Add</b><small>Type it in or photograph the label</small></span></button></div>
+  <div id="hbs"><button class="hb2 c1 big" onclick="ALL=0;FILTER='';go('check')" onpointerdown="hbF(0)"><span class="in"><span class="ic2">&#128269;</span><span class="tx"><b>Check</b><small>Search by name, QC or lot, or scan a label</small></span></span></button>
+  <button class="hb2 c2" onclick="go('add')" onpointerdown="hbF(1)"><span class="in"><span class="ic2" style="font-size:34px;font-weight:300">+</span><span class="tx"><b>Add</b><small>Type it in or photograph the label</small></span></span></button></div>
   <div data-role="adminnav" style="display:none"><button class="ha" onclick="go('admin')" style="color:var(--ac)">Pending approvals</button>
   <details class="adm"><summary>Admin tools</summary>
   <div class="ha" style="font-size:14px"><button class="btn alt" onclick="loadTakes()">Pending takes</button><div id="ptk"></div></div>
@@ -450,23 +463,19 @@ var ADMIN_KEY = '', IS_OWNER = false, ADMIN_NAME = '';
 if(ADMIN_KEY&&IS_OWNER)window.addEventListener('load',function(){$('aSend').textContent='Register now (admin)'});
 window.__t0=performance.now();var INV = null, photos = [], ocrReady = null, photoBad = false, AUTOF = {};
 function $(i){return document.getElementById(i)}
-function hbFlip(el,o,reduce){var r=el.getBoundingClientRect();var dy=(o.top+o.height/2)-(r.top+r.height/2),sy=o.height/Math.max(1,r.height);if(Math.abs(dy)<1&&Math.abs(sy-1)<.01)return;
-  var cy=r.top+r.height/2,d=420,e='cubic-bezier(.22,1,.36,1)';
-  var ks=Array.prototype.map.call(el.children,function(k){return [k,cy-k.getBoundingClientRect().top]});
-  el.animate([{transform:'translate3d(0,'+dy+'px,0) scaleY('+sy+')'},{transform:'none'}],{duration:d,easing:e});
-  ks.forEach(function(p){var k=p[0];k.style.transformOrigin='50% '+p[1]+'px';
-    var a=k.animate([{transform:'scaleY('+(1/sy)+')'},{transform:'none'}],{duration:d,easing:e});a.onfinish=a.oncancel=function(){k.style.transformOrigin=''}})}
-function hbF(n){var h=document.getElementById('hbs');if(!h)return;var a=h.children[0],b=h.children[1],wa=!n;
-  if(a.classList.contains('big')===wa&&b.classList.contains('big')===!wa)return;
-  var fl=!h.closest('.hide')&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches),oa,ob;
-  if(fl){oa=a.getBoundingClientRect();ob=b.getBoundingClientRect();[a,b].forEach(function(c){c.getAnimations().forEach(function(x){x.cancel()});Array.prototype.forEach.call(c.children,function(k){k.getAnimations().forEach(function(x){x.cancel()})})})}
-  a.classList.toggle('big',wa);b.classList.toggle('big',!wa);
-  if(fl){hbFlip(a,oa);hbFlip(b,ob)}}
-(function(){var y0=null,h=function(){return document.getElementById('hbs')};
-document.addEventListener('touchstart',function(e){y0=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchmove',function(e){if(y0==null)return;var d=e.touches[0].clientY-y0;if(Math.abs(d)>18&&h()&&!h().closest('.hide')){hbF(d<0?1:0);y0=e.touches[0].clientY}},{passive:true});
-document.addEventListener('wheel',function(e){if(h()&&!h().closest('.hide')&&Math.abs(e.deltaY)>4)hbF(e.deltaY>0?1:0)},{passive:true});})();
-var HV='home';function go(v,noHist){hbF(0);
+var HBP=0,HBT=0,HBR=0,HBL=0,HBM=150,HBCSS=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline','scroll()'));
+function hbApply(){var h=document.getElementById('hbs');if(!h||HBCSS)return;var a=h.children[0],b=h.children[1],sa=(2-HBP)/2,sb=(1+HBP)/2;
+  a.style.transform='scaleY('+sa.toFixed(4)+')';a.firstChild.style.transform='scaleY('+(1/sa).toFixed(4)+')';
+  b.style.transform='scaleY('+sb.toFixed(4)+')';b.firstChild.style.transform='scaleY('+(1/sb).toFixed(4)+')'}
+function hbTick(t){HBR=0;var dt=HBL?Math.min(50,t-HBL):16;HBL=t;var d=HBT-HBP;if(Math.abs(d)<.002)HBP=HBT;else HBP+=d*(1-Math.exp(-dt/75));hbApply();if(HBP!==HBT)HBR=requestAnimationFrame(hbTick);else HBL=0}
+function hbTo(t){HBT=t;if(!HBR&&!HBCSS)HBR=requestAnimationFrame(hbTick)}
+function hbF(n){hbTo(n?1:0)}
+function hbM(){var m=document.documentElement.scrollHeight-window.innerHeight;HBM=Math.min(150,Math.max(40,m))}
+(function(){var h=function(){return document.getElementById('hbs')};
+if(HBCSS)document.documentElement.classList.add('hbcss');
+window.addEventListener('scroll',function(){if(HBCSS)return;var e=h();if(!e||e.closest('.hide'))return;hbTo(Math.max(0,Math.min(1,(window.scrollY||0)/HBM)))},{passive:true});
+window.addEventListener('resize',hbM);window.addEventListener('load',function(){hbM();setTimeout(hbM,1500)});})();
+var HV='home';function go(v,noHist){HBP=HBT=0;hbApply();
   ['home','check','add','admin','review'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
   $('back').classList.toggle('hide',v==='home');if(v!=='check'){$('cbar').classList.add('hide');document.body.classList.remove('cb')}
   $('title').textContent={home:'WH - R&D',check:ALL?'All materials':'Check',add:'Add material',admin:'Pending approvals',review:'Review & register'}[v];
@@ -1820,21 +1829,24 @@ function coaAdd(p,inp){
     var fr=new FileReader();fr.onload=function(){var b=fr.result.split(',')[1];var bin=atob(b.slice(0,8));if(bin.indexOf('%PDF')!==0){coaMsg(p,'<div class="msg err">That file is not a valid PDF.</div>');return}s.pdf={b64:b,name:f.name,size:f.size};coaRender(p)};fr.readAsDataURL(f);return}
   if(s.pdf){coaMsg(p,'<div class="msg err">A PDF is already attached. Remove it to add photos.</div>');return}
   s.busy++;coaRender(p);
-  imgs.reduce(function(pr,f){return pr.then(function(){return coaScan(f).then(function(g){s.pages.push(g)},function(e){coaMsg(p,'<div class="msg err">'+esc(e.message||e)+'</div>')})})},Promise.resolve()).then(function(){s.busy--;coaRender(p)})}
+  imgs.reduce(function(pr,f){return pr.then(function(){return coaScan(f).then(function(g){(s.at!=null?(s.pages.splice(s.at,0,g),s.at++):s.pages.push(g))},function(e){coaMsg(p,'<div class="msg err">'+esc(e.message||e)+'</div>')})})},Promise.resolve()).then(function(){s.busy--;s.at=null;coaRender(p)})}
 function coaMsg(p,h){var e=$(p+'CoaSt');if(e)e.innerHTML=h}
 function coaRender(p){
   var s=coaSt(p),el=$(p+'CoaTh');if(!el)return;var h='';
   if(s.pdf)h+='<div class="msg ok" style="margin:6px 0">PDF attached: '+esc(s.pdf.name)+' ('+Math.round(s.pdf.size/1024)+' KB) <button type="button" class="del" style="position:static;display:inline-block" aria-label="Remove" onclick="coaDel(\''+p+'\',-1)">&times;</button></div>';
-  s.pages.forEach(function(g,i){var c=g.useClean?g.clean:g.orig,tn=coaFit(c,260).toDataURL('image/jpeg',0.8);
-    h+='<span class="thw" style="width:104px"><img src="'+tn+'" style="width:104px;height:140px;object-fit:contain;background:#fff"><button type="button" class="del" aria-label="Delete page" onclick="coaDel(\''+p+'\','+i+')">&times;</button>'+
-      '<span style="display:flex;gap:4px;margin-top:4px"><button type="button" class="btn alt" style="padding:5px 0;font-size:12px;flex:1" onclick="coaTog(\''+p+'\','+i+')">'+(g.useClean?'Clean':'Original')+'</button><button type="button" class="btn alt" style="padding:5px 0;font-size:12px;flex:none;width:34px" aria-label="Rotate" onclick="coaRotate(\''+p+'\','+i+')">&#8635;</button></span>'+
-      (g.cropped?'':'<span class="muted" style="font-size:11px;display:block">edges not found</span>')+'</span>'});
+  s.pages.forEach(function(g,i){var c=g.useClean?g.clean:g.orig,tn=coaFit(c,320).toDataURL('image/jpeg',0.82),q="'"+p+"',"+i,bs='padding:7px 0;font-size:12.5px;flex:1';
+    h+='<div class="coapg" style="display:inline-block;vertical-align:top;width:150px;margin:6px 10px 6px 0"><div style="position:relative"><img src="'+tn+'" onclick="coaPrev('+q+')" style="width:150px;height:200px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line);display:block"><span style="position:absolute;left:6px;top:6px;background:#0009;color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px">Page '+(i+1)+'</span></div>'+
+      '<div style="display:flex;gap:5px;margin-top:6px"><button type="button" class="btn alt" style="'+bs+'" onclick="coaTog('+q+')">'+(g.useClean?'Clean':'Original')+'</button><button type="button" class="btn alt" style="padding:7px 0;font-size:12.5px;flex:none;width:38px" aria-label="Rotate" onclick="coaRotate('+q+')">&#8635;</button></div>'+
+      '<div style="display:flex;gap:5px;margin-top:5px"><button type="button" class="btn alt" style="'+bs+'" onclick="coaRetake('+q+')">Retake</button><button type="button" class="btn alt" style="'+bs+';color:#d92d20;border-color:#f3c3be" onclick="coaDel('+q+')">Remove</button></div>'+
+      (g.cropped?'':'<span class="muted" style="font-size:11px;display:block;margin-top:3px">edges not found</span>')+'</div>'});
   if(s.busy)h+='<span class="muted"><span class="sp"></span> Processing page...</span>';
-  el.innerHTML=h;if(!s.busy&&!$(p+'CoaSt').querySelector('.err'))coaMsg(p,s.pages.length?'<p class="muted" style="margin:6px 0">'+s.pages.length+' page'+(s.pages.length>1?'s':'')+' will be saved as one PDF. Tap Clean / Original to compare. Add another page below if needed.</p>':'')}
+  el.innerHTML=h;if(!s.busy&&!$(p+'CoaSt').querySelector('.err'))coaMsg(p,s.pages.length?'<p class="muted" style="margin:6px 0">'+s.pages.length+' page'+(s.pages.length>1?'s':'')+' will be saved as one PDF. Tap a page to view it larger. Remove or Retake any page. Add another page below if needed.</p>':'')}
 function coaDel(p,i){var s=coaSt(p);if(i<0)s.pdf=null;else s.pages.splice(i,1);coaMsg(p,'');coaRender(p)}
+function coaRetake(p,i){var s=coaSt(p);s.pages.splice(i,1);s.at=i;coaMsg(p,'');coaRender(p);$(p+'CoaCam').click()}
+function coaPrev(p,i){var g=coaSt(p).pages[i];if(!g)return;var c=g.useClean?g.clean:g.orig,u=coaFit(c,1400).toDataURL('image/jpeg',0.85),d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:99;background:#000d;display:flex;align-items:center;justify-content:center;padding:14px';d.onclick=function(){d.remove()};d.innerHTML='<img src="'+u+'" style="max-width:100%;max-height:100%;object-fit:contain;border-radius:8px">';document.body.appendChild(d)}
 function coaTog(p,i){var g=coaSt(p).pages[i];g.useClean=!g.useClean;coaRender(p)}
 function coaRotate(p,i){var g=coaSt(p).pages[i];g.orig=coaRot(g.orig);g.clean=coaRot(g.clean);coaRender(p)}
-function coaBlockHtml(p,label){return '<label>'+label+'</label><div class="row" style="align-items:stretch"><button type="button" class="btn alt" style="flex:1" onclick="$(\''+p+'CoaCam\').click()"><span class="ibt">'+CAMSVG+'Scan COA</span></button><button type="button" class="btn alt" style="flex:1" onclick="$(\''+p+'CoaFile\').click()"><span class="ibt">'+LINKSVG+'Attach file</span></button></div>'+
+function coaBlockHtml(p,label){return '<label>'+label+'</label><div class="row" style="align-items:stretch"><button type="button" class="btn alt" style="flex:1" onclick="coaSt(\''+p+'\').at=null;$(\''+p+'CoaCam\').click()"><span class="ibt">'+CAMSVG+'Scan COA</span></button><button type="button" class="btn alt" style="flex:1" onclick="$(\''+p+'CoaFile\').click()"><span class="ibt">'+LINKSVG+'Attach file</span></button></div>'+
  '<input type="file" id="'+p+'CoaCam" accept="image/*" capture="environment" hidden onchange="coaAdd(\''+p+'\',this)"><input type="file" id="'+p+'CoaFile" accept="application/pdf,image/*" multiple hidden onchange="coaAdd(\''+p+'\',this)">'+
  '<div class="thumbs" id="'+p+'CoaTh"></div><div id="'+p+'CoaSt"></div><label style="display:flex;gap:10px;align-items:center;font-weight:500;margin:10px 0 14px"><input type="checkbox" id="'+p+'CoaRT" style="width:22px;height:22px;min-width:22px;padding:0;margin:0;flex:none"> This is a retest certificate (saved with " - retest")</label>'}
 // ---- certificate for a material that is already in the tracker ----
