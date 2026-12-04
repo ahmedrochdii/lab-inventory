@@ -325,7 +325,8 @@ body.cb main{padding-bottom:110px!important}</style>
 
 <section id="add" class="hide">
   <input id="smIn" type="file" accept="image/*" capture="environment" class="hide" onchange="smartScan(this)">
-  <button type="button" class="btn" id="smBtn" onclick="document.getElementById('smIn').click()"><span class="ibt">Scan label or certificate</span></button>
+  <input id="smInF" type="file" accept="application/pdf,image/*" multiple class="hide" onchange="smartScan(this)">
+  <div class="row" style="align-items:stretch"><button type="button" class="btn" id="smBtn" style="flex:2" onclick="document.getElementById('smIn').click()"><span class="ibt">Scan label or certificate</span></button><button type="button" class="btn alt" id="smBtnF" style="flex:1" onclick="document.getElementById('smInF').click()"><span class="ibt">Choose file</span></button></div>
   <div id="smSt"></div>
   <div class="seg" id="aSeg"><button type="button" id="aSegM" class="on" onclick="addMode('m')">Add material</button><button type="button" id="aSegC" onclick="addMode('c')">Add certificate</button></div>
 <div id="aMat">
@@ -2011,16 +2012,28 @@ function certWaitLoad(){var el=$('cWait');if(!el)return;if(!(IS_OWNER&&ADMIN_KEY
   }).withFailureHandler(function(){}).coaWaitList(ADMIN_KEY)}
 function certAct(id,a){if(a==='REMOVE'&&!confirm('Remove this waiting certificate?'))return;
   google.script.run.withSuccessHandler(function(r){if(a==='RETEST'||a==='RETRY')certMsg(r==='linked'?'<div class="msg ok">Linked.</div>':'<div class="msg info">Still waiting for the material.</div>');INV=null;certWaitLoad()}).withFailureHandler(function(e){alert(e.message||e)}).coaWaitDecide(ADMIN_KEY,id,a)}
-document.getElementById('cCoaBox').innerHTML=coaBlockHtml('c','Certificate (COA)');document.getElementById('smBtn').querySelector('.ibt').innerHTML=CAMSVG+'Scan label or certificate';
+document.getElementById('cCoaBox').innerHTML=coaBlockHtml('c','Certificate (COA)');document.getElementById('smBtn').querySelector('.ibt').innerHTML=CAMSVG+'Scan label or certificate';document.getElementById('smBtnF').querySelector('.ibt').innerHTML=LINKSVG+'Choose file';
 var SMART_F=[],SMART_K='';
 function smartMsg(h){$('smSt').innerHTML=h}
 function smartScan(inp){
   var fl=[].slice.call(inp.files||[]);inp.value='';if(!fl.length)return;
-  var imgs=fl.filter(function(f){return f.type.indexOf('image/')===0||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)});
-  if(!imgs.length){smartMsg('<div class="msg err">Take a photo of the label or the certificate.</div>');return}
-  SMART_F=imgs;SMART_K='';smartMsg('<div class="msg info"><span class="sp"></span>Checking what this is...</div>');
-  var done=false;function fail(why){if(done)return;done=true;smartAsk(null,why)}
-  var to=setTimeout(function(){fail('slow')},25000);
+  var isPdf=function(f){return /pdf/i.test(f.type)||/\.pdf$/i.test(f.name)},isImg=function(f){return f.type.indexOf('image/')===0||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)};
+  var pdfs=fl.filter(isPdf),imgs=fl.filter(isImg);
+  if(!pdfs.length&&!imgs.length){smartMsg('<div class="msg err">Choose a PDF or a photo of the label or the certificate.</div>');return}
+  if(pdfs.length&&(imgs.length||pdfs.length>1)){smartMsg('<div class="msg err">Choose either one PDF, or photos. Not both.</div>');return}
+  SMART_K='';
+  var done=false,to=null;function fail(why){if(done)return;done=true;smartAsk(null,why)}
+  smartMsg('<div class="msg info"><span class="sp"></span>Checking what this is...</div>');
+  if(pdfs.length){
+    SMART_F=pdfs;var f=pdfs[0];
+    if(f.size>COAMAX){smartMsg('<div class="msg err">This PDF is over 20 MB. Send a smaller file.</div>');return}
+    if(f.size>8*1048576){smartRoute('coa',null);return}
+    var fr=new FileReader();fr.onload=function(){var b=String(fr.result).split(',')[1]||'';
+      to=setTimeout(function(){if(done)return;done=true;smartRoute('coa',null)},25000);
+      google.script.run.withSuccessHandler(function(r){clearTimeout(to);if(done)return;done=true;smartRoute('coa',r&&r.ok?r:null)}).withFailureHandler(function(){clearTimeout(to);if(done)return;done=true;smartRoute('coa',null)}).geminiKind(b,'application/pdf')};
+    fr.onerror=function(){smartRoute('coa',null)};fr.readAsDataURL(f);return}
+  SMART_F=imgs;
+  to=setTimeout(function(){fail('slow')},25000);
   shrink(imgs[0],1100).then(function(c){
     var b=c.toDataURL('image/jpeg',0.8).split(',')[1];
     google.script.run.withSuccessHandler(function(r){clearTimeout(to);if(done)return;done=true;if(r&&r.ok)smartAsk(r,'');else smartAsk(null,(r&&r.error)||'fail')}).withFailureHandler(function(){clearTimeout(to);fail('fail')}).geminiKind(b,'image/jpeg')
@@ -2030,9 +2043,9 @@ function smartAsk(r,why){
   smartMsg('<div class="msg info">'+(r?'I could not tell what this is.':'I could not check it.')+' This photo is a:</div><div class="row"><button class="btn" onclick="smartRoute(\'label\')">Label</button><button class="btn" onclick="smartRoute(\'coa\')">Certificate</button></div>')}
 function smartClearMat(){photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;$('thumbs').innerHTML='';['aName','aLot','aMfg','aExp','aQty','aSup'].forEach(function(i){$(i).value=''});$('aStatus').innerHTML=''}
 function smartRoute(kind,r){
-  var fl=SMART_F.slice();if(!fl.length)return;var prev=SMART_K;SMART_K=kind;
+  var fl=SMART_F.slice();if(!fl.length)return;if(kind==='label'&&/pdf/i.test(fl[0].type+fl[0].name))kind='coa';var prev=SMART_K;SMART_K=kind;
   var other=kind==='coa'?'label':'coa';
-  smartMsg('<div class="msg ok">'+(r?'Looks like a '+(kind==='coa'?'certificate':'label')+'.':'Using it as a '+(kind==='coa'?'certificate':'label')+'.')+' <a href="#" onclick="smartRoute(\''+other+'\');return false">Wrong? Use it as a '+(other==='coa'?'certificate':'label')+'</a></div>');
+  smartMsg('<div class="msg ok">'+(r?'Looks like a '+(kind==='coa'?'certificate':'label')+'.':'Using it as a '+(kind==='coa'?'certificate':'label')+'.')+(/pdf/i.test(fl[0].type+fl[0].name)?'':' <a href="#" onclick="smartRoute(\''+other+'\');return false">Wrong? Use it as a '+(other==='coa'?'certificate':'label')+'</a>')+'</div>');
   if(prev==='coa')coaReset('c');if(prev==='label')smartClearMat();
   if(kind==='coa'){
     addMode('c');
