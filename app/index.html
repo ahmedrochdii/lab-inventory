@@ -145,6 +145,7 @@ section{animation:pageIn .32s cubic-bezier(.2,.8,.2,1)}
 .hb2,.btn,.chip,.ha,.fb,.thm button{transition:transform .16s cubic-bezier(.32,.72,0,1),box-shadow .16s,opacity .16s}
 .hb2:active,.btn:active,.chip:active,.ha:active,.fb:active{transform:scale(.972)}
 @media (prefers-reduced-motion: reduce){.scIn{animation:none}.hb2,.btn,.chip,.ha,.fb{transition:none}}
+.dropOn{outline:2px dashed #0a8f6a;outline-offset:-6px;border-radius:18px;background:rgba(10,143,106,.06)}
 </style><style id="rich">
 body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--h1) 20%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--h2) 18%,transparent),transparent 55%),radial-gradient(800px 600px at 50% 110%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 60%),linear-gradient(180deg,#f6fbf9,#eef3fb 60%,#f7efe9) fixed}
 .big{background:linear-gradient(135deg,var(--h1),var(--ac) 55%,var(--h2))!important;color:#fff!important;border:0;box-shadow:0 14px 34px var(--acs2),inset 0 1px 0 #ffffff55!important;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s!important;will-change:transform}
@@ -2055,5 +2056,12 @@ function smartRoute(kind,r){
   else{addMode('m');addPhoto({files:fl,value:''})}}
 
 
+(function(){var dc=0;function hasF(e){var t=e.dataTransfer&&e.dataTransfer.types;return !!t&&[].indexOf.call(t,'Files')>-1}
+function onAdd(){return !$('add').classList.contains('hide')}
+function off(){dc=0;$('add').classList.remove('dropOn')}
+document.addEventListener('dragenter',function(e){if(!hasF(e))return;e.preventDefault();if(onAdd()){dc++;$('add').classList.add('dropOn')}});
+document.addEventListener('dragover',function(e){if(!hasF(e))return;e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=onAdd()?'copy':'none'});
+document.addEventListener('dragleave',function(e){if(!hasF(e))return;if(onAdd()){dc--;if(dc<=0)off()}});
+document.addEventListener('drop',function(e){if(!hasF(e))return;e.preventDefault();off();if(!onAdd())return;var fl=[].slice.call(e.dataTransfer.files||[]);if(fl.length)smartScan({files:fl,value:''})})})();
 </script>
 </body></html>
