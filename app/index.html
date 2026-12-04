@@ -387,10 +387,6 @@ html.dk .cc{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
 .ccsv u,.cch u{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45);pointer-events:none;box-sizing:border-box}
 .cch u{top:50%}
 .ccf{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:12px;background:rgba(128,128,128,.14);font-family:ui-monospace,Menlo,monospace}
-html.dk .card,html.dk .stats .chip,html.dk .chip,html.dk .ha,html.dk .adm,html.dk .fb,html.dk #cbar button,html.dk .btn.alt,html.dk .cam.gal{background:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.06))!important;border:1px solid rgba(255,255,255,.26)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(255,255,255,.05),0 4px 14px rgba(0,0,0,.6)!important}
-html.dk .cc{background:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,255,255,.06));border-color:rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.34)}
-html.dk .hb2{border:1px solid rgba(255,255,255,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
-html:not(.dk) .stats .chip,html:not(.dk) .card{border:1px solid rgba(0,0,0,.07)}
 .ccf input{all:unset;flex:1;font-size:15px;text-transform:uppercase;letter-spacing:1px}
 </style><style id="moCss">
 :root{--mo:cubic-bezier(.32,1.25,.5,1);--mo-out:cubic-bezier(.2,.8,.2,1);--mo-d:.22s}
@@ -409,30 +405,37 @@ details>summary{transition:transform .15s var(--mo)}details>summary:active{trans
 :where(button,.ha,.chip,.fb,.hb2,[onclick]):active{transform:scale(.97)}
 .msg,.pv,.thumbs img{animation-duration:.2s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
-</style><style id="dirCss">
-html.dk .card,html.dk .stats .chip,html.dk .chip,html.dk .ha,html.dk .adm,html.dk .fb,html.dk #cbar button,html.dk .btn.alt,html.dk .cam.gal,html.dk .cc,html.dk .dkb{border:1px solid rgba(255,255,255,.07)!important;background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.045))!important;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.52),inset 8px 8px 16px -10px rgba(255,255,255,.2),inset -1px -1px 0 rgba(255,255,255,.05),0 6px 16px rgba(0,0,0,.55)!important}
-html.dk .hb2{border:0!important;outline:none!important;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.5),inset 10px 10px 22px -14px rgba(255,255,255,.28),inset -1px -1px 0 rgba(255,255,255,.05)!important}
-html.dk .hb2.c1{background:linear-gradient(135deg,color-mix(in srgb,var(--h1) 52%,#000),color-mix(in srgb,var(--ac) 52%,#000))!important}
-html:not(.dk) .card,html:not(.dk) .stats .chip,html:not(.dk) .chip,html:not(.dk) .ha,html:not(.dk) .adm,html:not(.dk) .fb,html:not(.dk) #cbar button,html:not(.dk) .btn.alt,html:not(.dk) .cc,html:not(.dk) .dkb{border:1px solid rgba(0,0,0,.035)!important;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.05),0 8px 20px rgba(20,40,60,.07)!important}
-html:not(.dk) .hb2{outline:none!important;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.6),inset 10px 10px 22px -14px rgba(255,255,255,.35),inset -1px -1px 0 rgba(0,0,0,.14),0 10px 26px var(--acs2)!important}
-</style><style id="premCss">
+</style><style id="chicCss">
+:root{--sf:#fff;--sf2:#f3f4f6;--bd:#e5e7eb;--rad:16px}
+html.dk{--sf:#0f1211;--sf2:#171b19;--bd:#242a27}
 html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-body{font-feature-settings:"kern","liga","calt";letter-spacing:-.003em}
-header h1{letter-spacing:-.015em;font-weight:680}
+body{letter-spacing:-.003em;background:#f6f7f8!important}
+html.dk body{background:#000!important}
+body::before,html.dk body::before{background:none!important;display:none}
+header,html.dk header{background:var(--sf)!important;-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom:1px solid var(--bd)!important}
+header h1{letter-spacing:-.015em;font-weight:650}
+.card,.chip,.stats .chip,.ha,.adm,.fb,#cbar button,.btn.alt,.cam.gal,.cc,.dkb,html.dk .card,html.dk .chip,html.dk .stats .chip,html.dk .ha,html.dk .adm,html.dk .fb,html.dk #cbar button,html.dk .btn.alt,html.dk .cam.gal,html.dk .cc,html.dk .dkb{background:var(--sf)!important;border:1px solid var(--bd)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:var(--rad)}
+.dkb,html.dk .dkb{border-radius:12px}
 .chip b,.hb2 b,h2,h3{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.hb2 small,.muted{letter-spacing:0}
-input,select,textarea{border-radius:14px;transition:border-color .18s var(--mo-out),box-shadow .2s var(--mo-out),background .18s}
-input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--acs),0 4px 14px var(--acs)}
-html.dk input:focus,html.dk select:focus,html.dk textarea:focus{background:#ffffff14}
-#hbs .hb2::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 70% at 12% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)}
-html.dk #hbs .hb2::after{background:radial-gradient(120% 70% at 12% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 55%)}
-.hb2 .ic2{box-shadow:inset 1px 1px 0 rgba(255,255,255,.4),inset -1px -1px 0 rgba(0,0,0,.08)}
+#cbar,html.dk #cbar{background:var(--sf)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-top:1px solid var(--bd)!important;box-shadow:none!important}
+.bk2{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,0,0,.4)!important}
+.cd,html.dk .cd{background:var(--sf)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--bd)!important;box-shadow:0 16px 40px rgba(0,0,0,.18)!important}
+.sh,html.dk .sh{background:var(--sf)!important;box-shadow:none!important;border-top:1px solid var(--bd)}
+html #hbs .hb2,html.dk #hbs .hb2{border:0!important;outline:none!important;box-shadow:none!important}
+html #hbs .hb2.c1,html #hbs .hb2.c1.big{background:var(--ac)!important}
+html #hbs .hb2.c2{background:var(--h1)!important}
+html.dk #hbs .hb2.c1,html.dk #hbs .hb2.c1.big{background:color-mix(in srgb,var(--ac) 52%,#000)!important}
+html.dk #hbs .hb2.c2{background:color-mix(in srgb,var(--h1) 52%,#000)!important}
+.hb2 .ic2{box-shadow:none!important;background:color-mix(in srgb,var(--on) 16%,transparent)}
 .hb2 .ic2{transition:transform .22s var(--mo)}.hb2:active .ic2{transform:scale(.94)}
-.btn{font-weight:650;letter-spacing:-.005em}
-.btn:not(.alt):not(.red){box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),0 6px 16px var(--acs2)}
-html.dk .btn:not(.alt):not(.red){box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 4px 14px rgba(0,0,0,.55)}
+.btn{font-weight:600;letter-spacing:-.005em;border-radius:14px}
+.btn:not(.alt):not(.red),html.dk .btn:not(.alt):not(.red){box-shadow:none!important}
+html.dk .btn:not(.alt):not(.red){background:color-mix(in srgb,var(--ac) 52%,#000)}
+input,select,textarea{border-radius:14px;background:var(--sf)!important;border:1px solid var(--bd);transition:border-color .18s var(--mo-out),box-shadow .2s var(--mo-out)}
+input:focus,select:focus,textarea:focus{border-color:var(--acx);box-shadow:0 0 0 3px var(--acs)}
+.cc{overflow:hidden}
+.ccin .ccf{background:var(--sf2)}
 .dkk{transition:transform .22s var(--mo)}
-.stats .chip b{font-size:24px}
 ::selection{background:var(--acs2)}
 </style></head>
 <body>
