@@ -325,8 +325,9 @@ body.cb main{padding-bottom:110px!important}</style>
 
 <section id="add" class="hide">
   <input id="smIn" type="file" accept="image/*" capture="environment" class="hide" onchange="smartScan(this)">
+  <input id="smInG" type="file" accept="image/*" multiple class="hide" onchange="smartScan(this)">
   <input id="smInF" type="file" accept="application/pdf,image/*" multiple class="hide" onchange="smartScan(this)">
-  <div class="row" style="align-items:stretch"><button type="button" class="btn" id="smBtn" style="flex:2" onclick="document.getElementById('smIn').click()"><span class="ibt">Scan label or certificate</span></button><button type="button" class="btn alt" id="smBtnF" style="flex:1" onclick="document.getElementById('smInF').click()"><span class="ibt">Choose file</span></button></div>
+  <div class="row" style="align-items:stretch"><button type="button" class="btn" id="smBtn" style="flex:2" onclick="document.getElementById('smIn').click()"><span class="ibt">Scan label or certificate</span></button><button type="button" class="btn alt" id="smBtnG" style="flex:1" onclick="document.getElementById('smInG').click()"><span class="ibt">Gallery</span></button><button type="button" class="btn alt" id="smBtnF" style="flex:1" onclick="document.getElementById('smInF').click()"><span class="ibt">Choose file</span></button></div>
   <div id="smSt"></div>
   <div class="seg" id="aSeg"><button type="button" id="aSegM" class="on" onclick="addMode('m')">Add material</button><button type="button" id="aSegC" onclick="addMode('c')">Add certificate</button></div>
 <div id="aMat">
@@ -2012,7 +2013,7 @@ function certWaitLoad(){var el=$('cWait');if(!el)return;if(!(IS_OWNER&&ADMIN_KEY
   }).withFailureHandler(function(){}).coaWaitList(ADMIN_KEY)}
 function certAct(id,a){if(a==='REMOVE'&&!confirm('Remove this waiting certificate?'))return;
   google.script.run.withSuccessHandler(function(r){if(a==='RETEST'||a==='RETRY')certMsg(r==='linked'?'<div class="msg ok">Linked.</div>':'<div class="msg info">Still waiting for the material.</div>');INV=null;certWaitLoad()}).withFailureHandler(function(e){alert(e.message||e)}).coaWaitDecide(ADMIN_KEY,id,a)}
-document.getElementById('cCoaBox').innerHTML=coaBlockHtml('c','Certificate (COA)');document.getElementById('smBtn').querySelector('.ibt').innerHTML=CAMSVG+'Scan label or certificate';document.getElementById('smBtnF').querySelector('.ibt').innerHTML=LINKSVG+'Choose file';
+document.getElementById('cCoaBox').innerHTML=coaBlockHtml('c','Certificate (COA)');document.getElementById('smBtn').querySelector('.ibt').innerHTML=CAMSVG+'Scan label or certificate';document.getElementById('smBtnF').querySelector('.ibt').innerHTML=LINKSVG+'Choose file';document.getElementById('smBtnG').querySelector('.ibt').innerHTML='<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>Gallery';
 var SMART_F=[],SMART_K='';
 function smartMsg(h){$('smSt').innerHTML=h}
 function smartScan(inp){
