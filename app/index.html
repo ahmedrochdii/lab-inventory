@@ -1108,7 +1108,7 @@ function openCard(i,el){
   var r=LAST[i];if(!r||$('cdw'))return;var c=cls(r),src=el||$('rc'+i);hLog('search',r.n,r.l);
   var w=document.createElement('div');w.id='cdw';
   w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+
-   (r.coa?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this)">&#128196; Open COA</button>':'<p class="muted">No COA on file.</p><button class="btn alt" onclick="coaSheet('+i+')">&#128172; Ask for COA</button>')+
+   (r.coa?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this)">&#128196; Open COA</button>':'<p class="muted">No COA on file.</p>')+(needsCoa(r,c)?'<button class="btn alt" onclick="coaSheet('+i+')">&#128172; '+(r.coa?'Ask for new COA':'Ask for COA')+'</button>':'')+
    (r.rc?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this,\'retest\')">&#128196; Open retest COA</button>':'')+((!r.coa||(r.dt==='Retest'&&!r.rc))?'<button class="btn alt" onclick="coaForMat(\''+r.k+'\')">+ '+(r.coa?'Add retest COA':'Add COA')+'</button>':'')+'<button class="btn alt" onclick="takeCard('+i+')">&#9995; Take</button><button class="btn alt" onclick="shareCard('+i+')">&#128228; Share on WhatsApp</button><button class="btn alt" onclick="closeCard()">Close</button>'+
    '<div class="ph" id="cdph">'+(r.ph?'<span class="sp"></span>&nbsp;Loading label photo...':'No label photo on file')+'</div></div>';
   document.body.appendChild(w);
@@ -1157,9 +1157,12 @@ function splitLotQc(l){
   var rest=m?String(s.replace(m[0],'')).replace(/^[\s\/|,;()-]+|[\s\/|,;()-]+$/g,''):s;
   return {qc:qc,lot:rest};
 }
+function needsCoa(r,c){return !r.coa||c==='red'||(r.dt==='Retest'&&c==='yel')}
+function copyAsk(i){var r=LAST[i],t=msgFor({greet:''},r).replace(/^\n/,''),b=$('cpBtn');function ok(){if(b){b.textContent='Copied \u2713'}}try{navigator.clipboard.writeText(t).then(ok,function(){cpOld(t,ok)})}catch(e){cpOld(t,ok)}}
+function cpOld(t,ok){var a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()}
 function msgFor(c,r){
   var p=splitLotQc(r.l);
-  var t=c.greet+'\nكنت محتاج الشهادة دي\nProduct name: '+r.n;
+  var t=c.greet+(r.coa?'\nكنت محتاج الشهادة المحدثة (retest) دي':'\nكنت محتاج الشهادة دي')+'\nProduct name: '+r.n;
   if(p.qc)t+='\nQC num.: '+p.qc;
   if(p.lot&&p.lot!==r.n)t+='\nLot: '+p.lot;
   return t;
@@ -1186,7 +1189,7 @@ function coaSheet(i){
   var share=canShareFile();
   var links=waLinks(r,i);
   var noC=(r.src==='Purchased'&&!P_CONTACT.number)?'<p class="muted">The COA contact for purchased materials is not set yet. Ahmed will add the doctor\'s number.</p>':'';
-  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Ask for COA</h3>'+(r.src==='Purchased'?'<div class="msg info">Search for the COA in our files first. Ask only if it is not there.</div>':'')+'<p class="muted">'+esc(r.n)+' &middot; '+esc(r.l)+'<br>'+(share?'Pick a doctor, then choose WhatsApp and his chat. Your label photo goes with the message.':'Pick who to message on WhatsApp:')+'</p>'+links+noC+(PHOTO&&!share&&links?'<p class="muted">This phone/browser cannot attach the photo from here. Attach it from your gallery in the chat.</p>':'')+'<button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
+  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Ask for COA</h3>'+(r.src==='Purchased'?'<div class="msg info">Search for the COA in our files first. Ask only if it is not there.</div>':'')+'<p class="muted">'+esc(r.n)+' &middot; '+esc(r.l)+'<br>'+(share?'Pick a doctor, then choose WhatsApp and his chat. Your label photo goes with the message.':'Pick who to message on WhatsApp:')+'</p>'+links+noC+(PHOTO&&!share&&links?'<p class="muted">This phone/browser cannot attach the photo from here. Attach it from your gallery in the chat.</p>':'')+'<button class="btn alt" id="cpBtn" onclick="copyAsk('+i+')">&#128203; Copy message</button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
   document.body.appendChild(d);
 }
 
