@@ -2273,4 +2273,11 @@ window.addEventListener('load',function(){setTimeout(ccSync,300)});ccSync()})();
 </script><script id="xfJs">
 (function(){var o=window.dkSet;if(!o)return;window.dkSet=function(m){var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(!rm&&document.startViewTransition){try{document.startViewTransition(function(){o(m)});return}catch(e){}}
 var h=document.documentElement;if(!rm){h.classList.add('tx');setTimeout(function(){h.classList.remove('tx')},260)}o(m)}})();
+</script><script id="cuJs">
+(function(){var rm=function(){return matchMedia('(prefers-reduced-motion: reduce)').matches};
+['nRed','nYel','nGrn'].forEach(function(id){var el=document.getElementById(id);if(!el)return;var busy=0,mo;
+function run(){if(busy)return;var t=el.textContent.trim();if(!/^\d+$/.test(t))return;var n=parseInt(t,10);if(n<1||rm())return;busy=1;mo.disconnect();var t0=performance.now(),D=420;
+function f(now){var k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(n*e);if(k<1)requestAnimationFrame(f);else{el.textContent=n;busy=0;mo.observe(el,{childList:true,characterData:true,subtree:true})}}
+el.textContent='0';requestAnimationFrame(f)}
+mo=new MutationObserver(run);mo.observe(el,{childList:true,characterData:true,subtree:true})})})();
 </script></body></html>
