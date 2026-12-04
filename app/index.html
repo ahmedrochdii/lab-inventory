@@ -261,6 +261,11 @@ button,.btn,.chip,.ha,.fb,.card,.thm button{-webkit-tap-highlight-color:transpar
 .mgh .ic2{width:72px;height:72px;font-size:38px;border-radius:22px;background:#ffffff33;display:flex;align-items:center;justify-content:center;line-height:1}
 .mgh b{display:block;font-size:28px;font-weight:700;line-height:1.2}.mgh small{display:block;font-size:16px;line-height:1.35;opacity:.92;font-weight:400}
 </style>
+<style id="cert1">
+.seg{display:flex;gap:4px;background:#e8efe9;border-radius:14px;padding:4px;margin:0 0 14px}
+.seg button{flex:1;border:0;background:transparent;color:#4b5a52;font-size:15px;font-weight:600;font-family:inherit;padding:11px 8px;border-radius:11px;transition:background .25s cubic-bezier(.32,.72,0,1),color .25s,box-shadow .25s}
+.seg button.on{background:#fff;color:var(--ac);box-shadow:0 2px 8px #0000001a}
+</style>
 </head>
 <body>
 <style id="cbcss">#cbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
@@ -318,6 +323,8 @@ body.cb main{padding-bottom:110px!important}</style>
 </section>
 
 <section id="add" class="hide">
+  <div class="seg" id="aSeg"><button type="button" id="aSegM" class="on" onclick="addMode('m')">Add material</button><button type="button" id="aSegC" onclick="addMode('c')">Add certificate</button></div>
+<div id="aMat">
   <input id="aName2" class="hide">
   <input id="aPhotoIn" type="file" accept="image/*" capture="environment" class="hide" onchange="addPhoto(this)">
   <input id="aPhotoInG" type="file" accept="image/*" multiple class="hide" onchange="addPhoto(this)">
@@ -336,6 +343,18 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="aCoaBox"></div>
   <label>Your name</label><input id="aBy">
   <button class="btn" id="aSend" onclick="sendAdd()">Send for approval</button>
+</div>
+<div id="aCert" class="hide">
+  <p class="muted" style="margin:4px 2px 10px">Add a certificate on its own. It is linked by RM code, or by lot number for purchased material. If the material is not in the tracker yet, the certificate waits and is linked by itself when the material is added.</p>
+  <label>RM code</label><input id="cRm" placeholder="RM250447" autocapitalize="characters" autocomplete="off">
+  <label>Lot No. (only if there is no RM code)</label><input id="cLot" autocomplete="off">
+  <label>Material name (optional)</label><input id="cName" autocomplete="off">
+  <div id="cCoaBox"></div>
+  <label>Your name</label><input id="cBy">
+  <div id="cSt"></div>
+  <button class="btn" id="cGo" onclick="sendCert()">Save certificate</button>
+  <div id="cWait"></div>
+</div>
   <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
 </section>
 
@@ -526,7 +545,7 @@ function go(v,noHist){mFin();
   if(m!==1){HBP=HBT=0;hbApply()}
   ['home','check','add','admin','review'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
   $('back').classList.toggle('hide',v==='home');if(v!=='check'){$('cbar').classList.add('hide');document.body.classList.remove('cb')}
-  $('title').textContent={home:'WH - R&D',check:ALL?'All materials':'Check',add:'Add material',admin:'Pending approvals',review:'Review & register'}[v];
+  $('title').textContent={home:'WH - R&D',check:ALL?'All materials':'Check',add:'Add',admin:'Pending approvals',review:'Review & register'}[v];
   if(v==='admin'){loadPending()}
   if(v==='check'){$('cbar').classList.toggle('hide',!(ALL&&v==='check'));document.body.classList.toggle('cb',!!ALL);if(ALL){syncF();syncC()}else setTimeout(function(){var q=$('q');q&&q.focus()},60)}
   if(m!==1)window.scrollTo(0,0);
@@ -1538,7 +1557,7 @@ function sendAdd(){
   if(ADMIN_KEY&&IS_OWNER){
     google.script.run.withSuccessHandler(function(d){
       var nm=$('aName').value.trim(),lt=$('aLot').value.trim(),src=p.source;
-      $('aStatus').innerHTML='<div class="msg ok">Registered in the tracker as '+esc(d.txn)+' ('+esc(d.addSheet)+' + '+esc(d.invSheet)+').'+(d.coaSaved?' COA saved as '+esc(d.coaSaved)+' in COAs / '+esc(d.coaFolder)+'.':'')+'</div>'+
+      $('aStatus').innerHTML='<div class="msg ok">Registered in the tracker as '+esc(d.txn)+' ('+esc(d.addSheet)+' + '+esc(d.invSheet)+').'+(d.coaSaved?' COA saved as '+esc(d.coaSaved)+' in COAs / '+esc(d.coaFolder)+'.':'')+(d.autoLinked&&d.autoLinked.length?' Waiting certificate linked: '+esc(d.autoLinked.join(', '))+'.':'')+'</div>'+
        '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',$(\'aName2\').value,\''+esc(src)+'\')">&#128196; Search for the COA</button><div id="coaRes2"></div>'+
        '<p class="muted" style="margin:14px 2px 4px">Search for the COA in our files first. If it is not there, ask on WhatsApp:</p>'+askCoaLinks({n:nm,l:lt},src);
       $('aName2').value=nm;
@@ -1645,7 +1664,7 @@ function registerNow(){
   $('rvGo').disabled=true;$('rvGo').textContent='Registering...';
   google.script.run.withSuccessHandler(function(d){
     $('rvGo').disabled=false;$('rvGo').textContent='Register in tracker';
-    $('rvDry').innerHTML='<div class="msg ok">Registered as '+esc(d.txn)+' in '+esc(d.addSheet)+' and '+esc(d.invSheet)+'.</div>';
+    $('rvDry').innerHTML='<div class="msg ok">Registered as '+esc(d.txn)+' in '+esc(d.addSheet)+' and '+esc(d.invSheet)+'.'+(d.autoLinked&&d.autoLinked.length?' Waiting certificate linked: '+esc(d.autoLinked.join(', '))+'.':'')+'</div>';
     $('rvGo').classList.add('hide');RV=null;INV=null;
   }).withFailureHandler(function(e){$('rvGo').disabled=false;$('rvGo').textContent='Register in tracker';$('rvDry').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).adminRegister(ADMIN_KEY,RV.id,rvFields(),false);
 }
@@ -1951,10 +1970,44 @@ function coaSendMat(k){
   }).withFailureHandler(function(e){$('sGo').disabled=false;$('sSt').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).addCoaToMaterial(ADMIN_KEY||'',k,pl,rt,'',who)}
 // ---- COA approvals (admin) ----
 function coaPendLoad(){var el=$('coaPend');if(!el)return;google.script.run.withSuccessHandler(function(l){
-  el.innerHTML=l.length?'<h3 style="margin:18px 2px 8px">COA waiting for approval</h3>'+l.map(function(r){return '<div class="card in"><h3>'+esc(r.name)+(r.retest?' <small>(retest)</small>':'')+'</h3><div class="kv">'+esc(r.id)+' &middot; '+esc(r.at)+' &middot; '+esc(r.src)+'<br>Lot/QC: <b>'+esc(r.lot)+'</b><br>By: '+esc(r.by)+'<br><a href="'+esc(r.file)+'" target="_blank">open the PDF</a></div><div class="row"><button class="btn" onclick="coaDec(\''+r.id+'\',\'APPROVED\')">Approve and file</button><button class="btn alt" onclick="coaDec(\''+r.id+'\',\'REJECTED\')">Reject</button></div></div>'}).join(''):''
+  el.innerHTML=l.length?'<h3 style="margin:18px 2px 8px">COA waiting for approval</h3>'+l.map(function(r){return '<div class="card in"><h3>'+esc(r.name||r.rm||r.lot||'Certificate')+(r.retest?' <small>(retest)</small>':'')+'</h3><div class="kv">'+esc(r.id)+' &middot; '+esc(r.at)+' &middot; '+(r.src==='CERT'?'Certificate only, linked by code':esc(r.src))+(r.rm?'<br>RM: <b>'+esc(r.rm)+'</b>':'')+'<br>Lot/QC: <b>'+esc(r.lot)+'</b><br>By: '+esc(r.by)+'<br><a href="'+esc(r.file)+'" target="_blank">open the PDF</a></div><div class="row"><button class="btn" onclick="coaDec(\''+r.id+'\',\'APPROVED\')">Approve</button><button class="btn alt" onclick="coaDec(\''+r.id+'\',\'REJECTED\')">Reject</button></div></div>'}).join(''):''
  }).withFailureHandler(function(){}).coaPendList(ADMIN_KEY)}
 function coaDec(id,d){google.script.run.withSuccessHandler(function(){coaPendLoad();INV=null}).withFailureHandler(function(e){alert(e.message||e)}).coaDecide(ADMIN_KEY,id,d)}
 
 document.getElementById('aCoaBox').innerHTML=coaBlockHtml('a','Certificate (COA), optional');
+function addMode(m){var c=m==='c';$('aMat').classList.toggle('hide',c);$('aCert').classList.toggle('hide',!c);$('aSegM').classList.toggle('on',!c);$('aSegC').classList.toggle('on',c);
+ if(c){$('cGo').textContent=(IS_OWNER&&ADMIN_KEY)?'Save certificate':'Send for approval';try{if(!$('cBy').value)$('cBy').value=localStorage.getItem('who1')||''}catch(e){}certWaitLoad()}}
+function certMsg(h){$('cSt').innerHTML=h}
+function sendCert(key,rt){
+  var s=coaSt('c');if(s.busy){certMsg('<div class="msg info">Wait for the page to finish processing.</div>');return}
+  var rm=$('cRm').value.trim(),lot=$('cLot').value.trim();
+  if(!rm&&!lot){certMsg('<div class="msg err">Type the RM code, or the lot number if there is no RM code.</div>');return}
+  var pl;try{pl=coaPayload('c')}catch(e){certMsg('<div class="msg err">'+esc(e.message||e)+'</div>');return}
+  if(!pl){certMsg('<div class="msg err">Scan or attach the certificate first.</div>');return}
+  if(pl.b64.length*0.75>COAMAX){certMsg('<div class="msg err">The PDF is over 20 MB.</div>');return}
+  var by=$('cBy').value.trim();try{if(by)localStorage.setItem('who1',by)}catch(e){}
+  var p={rm:rm,lot:lot,name:$('cName').value.trim(),coa:pl,by:by,key:key||''};
+  if(rt===true||(rt===undefined&&$('cCoaRT').checked))p.retest=true;
+  $('cGo').disabled=true;certMsg('<div class="msg info"><span class="sp"></span>Sending...</div>');
+  google.script.run.withSuccessHandler(function(x){$('cGo').disabled=false;certDone(x)}).withFailureHandler(function(e){$('cGo').disabled=false;certMsg('<div class="msg err">'+esc(e.message||e)+'</div>')}).submitCertificate(ADMIN_KEY||'',p)}
+function certDone(x){
+  if(!x){certMsg('<div class="msg err">No answer. Try again.</div>');return}
+  if(x.state==='ask_retest'){certMsg('<div class="msg info">'+esc(x.name)+' ('+esc(x.lot)+') already has a COA. Is this a retest certificate?</div><div class="row"><button class="btn" onclick="sendCert(\''+esc(x.key)+'\',true)">Yes, retest</button><button class="btn alt" onclick="certMsg(\'\')">No, cancel</button></div>');return}
+  if(x.state==='ambiguous'){certMsg('<div class="msg info">More than one material matches. Which one?</div>'+x.matches.map(function(m){return '<button class="btn alt" onclick="sendCert(\''+esc(m.key)+'\')">'+esc(m.name)+' &middot; '+esc(m.lot)+'</button>'}).join(''));return}
+  var h='';
+  if(x.state==='linked')h='Linked to <b>'+esc(x.name)+'</b> ('+esc(x.lot)+'). Saved as '+esc(x.saved)+' in COAs / '+esc(x.folder)+'.';
+  else if(x.state==='waiting')h='No material with this code in the tracker yet. The certificate is saved and waiting. It links by itself when the material is added.';
+  else h='Sent for approval ('+esc(x.id)+'). After approval it is linked to the material, or waits until the material is added.';
+  certMsg('<div class="msg ok">'+h+'</div>');
+  coaReset('c');['cRm','cLot','cName'].forEach(function(i){$(i).value=''});INV=null;try{localStorage.removeItem('inv1t')}catch(e){}certWaitLoad()}
+function certWaitLoad(){var el=$('cWait');if(!el)return;if(!(IS_OWNER&&ADMIN_KEY)){el.innerHTML='';return}
+  google.script.run.withSuccessHandler(function(l){el.innerHTML=l.length?'<h3 style="margin:22px 2px 8px">Waiting for their material ('+l.length+')</h3>'+l.map(function(r){
+    var b=r.status==='CHECK'?'<button class="btn" onclick="certAct(\''+r.id+'\',\'RETEST\')">Add as retest</button>':'<button class="btn alt" onclick="certAct(\''+r.id+'\',\'RETRY\')">Check again</button>';
+    return '<div class="card in"><h3>'+esc(r.name||r.rm||r.lot)+(r.retest?' <small>(retest)</small>':'')+'</h3><div class="kv">'+(r.rm?'RM: <b>'+esc(r.rm)+'</b><br>':'')+(r.lot?'Lot: <b>'+esc(r.lot)+'</b><br>':'')+esc(r.at)+(r.by?' &middot; '+esc(r.by):'')+(r.note?'<br>'+esc(r.note):'')+'<br><a href="'+esc(r.file)+'" target="_blank">open the PDF</a></div><div class="row">'+b+'<button class="btn alt" onclick="certAct(\''+r.id+'\',\'REMOVE\')">Remove</button></div></div>'}).join(''):''
+  }).withFailureHandler(function(){}).coaWaitList(ADMIN_KEY)}
+function certAct(id,a){if(a==='REMOVE'&&!confirm('Remove this waiting certificate?'))return;
+  google.script.run.withSuccessHandler(function(r){if(a==='RETEST'||a==='RETRY')certMsg(r==='linked'?'<div class="msg ok">Linked.</div>':'<div class="msg info">Still waiting for the material.</div>');INV=null;certWaitLoad()}).withFailureHandler(function(e){alert(e.message||e)}).coaWaitDecide(ADMIN_KEY,id,a)}
+document.getElementById('cCoaBox').innerHTML=coaBlockHtml('c','Certificate (COA)');
+
 </script>
 </body></html>
