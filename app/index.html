@@ -392,6 +392,23 @@ html.dk .cc{background:linear-gradient(180deg,rgba(255,255,255,.115),rgba(255,25
 html.dk .hb2{border:1px solid rgba(255,255,255,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
 html:not(.dk) .stats .chip,html:not(.dk) .card{border:1px solid rgba(0,0,0,.07)}
 .ccf input{all:unset;flex:1;font-size:15px;text-transform:uppercase;letter-spacing:1px}
+</style><style id="moCss">
+:root{--mo:cubic-bezier(.32,1.25,.5,1);--mo-out:cubic-bezier(.2,.8,.2,1);--mo-d:.22s}
+@keyframes moIn{from{opacity:0;transform:translate3d(0,8px,0) scale(.985)}to{opacity:1;transform:none}}
+@keyframes moPress{0%{transform:scale(1)}40%{transform:scale(.96)}100%{transform:scale(1)}}
+.btn,.chip,.ha,.fb,.thm button,.card{transition:transform .2s var(--mo),box-shadow .2s var(--mo-out),opacity .18s var(--mo-out),background .18s}
+.card{animation-duration:.24s!important;animation-name:moIn!important}
+.card:nth-child(2){animation-delay:.03s}.card:nth-child(3){animation-delay:.06s}.card:nth-child(4){animation-delay:.09s}.card:nth-child(5){animation-delay:.12s}.card:nth-child(6){animation-delay:.15s}.card:nth-child(n+7){animation-delay:.18s}
+section{animation-duration:.22s}
+.hello{animation-duration:.22s}.hb{animation-duration:.24s;animation-delay:.04s}#home .ha{animation-duration:.24s;animation-delay:.08s}
+.sh{animation-duration:.22s;animation-timing-function:var(--mo)}
+.bk,.bk2{animation-duration:.15s}
+details.adm[open]>:not(summary){animation:moIn .22s var(--mo-out) both!important}
+details.adm[open]>:nth-child(2){animation-delay:.02s}details.adm[open]>:nth-child(3){animation-delay:.05s}details.adm[open]>:nth-child(4){animation-delay:.08s}details.adm[open]>:nth-child(5){animation-delay:.11s}details.adm[open]>:nth-child(n+6){animation-delay:.14s}
+details>summary{transition:transform .15s var(--mo)}details>summary:active{transform:scale(.98)}
+:where(button,.ha,.chip,.fb,.hb2,[onclick]):active{transform:scale(.97)}
+.msg,.pv,.thumbs img{animation-duration:.2s}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style></head>
 <body>
 <style id="cbcss">#cbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
