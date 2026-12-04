@@ -415,6 +415,25 @@ html.dk .hb2{border:0!important;outline:none!important;box-shadow:inset 1.5px 1.
 html.dk .hb2.c1{background:linear-gradient(135deg,color-mix(in srgb,var(--h1) 52%,#000),color-mix(in srgb,var(--ac) 52%,#000))!important}
 html:not(.dk) .card,html:not(.dk) .stats .chip,html:not(.dk) .chip,html:not(.dk) .ha,html:not(.dk) .adm,html:not(.dk) .fb,html:not(.dk) #cbar button,html:not(.dk) .btn.alt,html:not(.dk) .cc,html:not(.dk) .dkb{border:1px solid rgba(0,0,0,.035)!important;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.05),0 8px 20px rgba(20,40,60,.07)!important}
 html:not(.dk) .hb2{outline:none!important;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.6),inset 10px 10px 22px -14px rgba(255,255,255,.35),inset -1px -1px 0 rgba(0,0,0,.14),0 10px 26px var(--acs2)!important}
+</style><style id="premCss">
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{font-feature-settings:"kern","liga","calt";letter-spacing:-.003em}
+header h1{letter-spacing:-.015em;font-weight:680}
+.chip b,.hb2 b,h2,h3{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hb2 small,.muted{letter-spacing:0}
+input,select,textarea{border-radius:14px;transition:border-color .18s var(--mo-out),box-shadow .2s var(--mo-out),background .18s}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 4px var(--acs),0 4px 14px var(--acs)}
+html.dk input:focus,html.dk select:focus,html.dk textarea:focus{background:#ffffff14}
+#hbs .hb2::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 70% at 12% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)}
+html.dk #hbs .hb2::after{background:radial-gradient(120% 70% at 12% 0%,rgba(255,255,255,.14),rgba(255,255,255,0) 55%)}
+.hb2 .ic2{box-shadow:inset 1px 1px 0 rgba(255,255,255,.4),inset -1px -1px 0 rgba(0,0,0,.08)}
+.hb2 .ic2{transition:transform .22s var(--mo)}.hb2:active .ic2{transform:scale(.94)}
+.btn{font-weight:650;letter-spacing:-.005em}
+.btn:not(.alt):not(.red){box-shadow:inset 1px 1px 0 rgba(255,255,255,.35),0 6px 16px var(--acs2)}
+html.dk .btn:not(.alt):not(.red){box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 4px 14px rgba(0,0,0,.55)}
+.dkk{transition:transform .22s var(--mo)}
+.stats .chip b{font-size:24px}
+::selection{background:var(--acs2)}
 </style></head>
 <body>
 <style id="cbcss">#cbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
