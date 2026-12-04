@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#0a7a5c">
+<title>WH - R&amp;D</title>
+<meta name="apple-mobile-web-app-title" content="WH - R&amp;D">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ac:#0a7a5c;--g1:#e3f4ee;--h1:#10a37f;--h2:#0a6b52;--acs:#0a7a5c26;--acs2:#0a7a5c40;--ink:#1d1d1f;--sub:#6e6e73;--bg:#f5f5f7;--line:#e5e5ea}
@@ -249,7 +251,7 @@ main{padding-bottom:110px!important}
 #cbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 body.cb main{padding-bottom:110px!important}</style>
 
-<header><button id="back" class="hide" onclick="go('home')">&#8592; Home</button><h1 id="title">Lab Inventory</h1></header>
+<header><button id="back" class="hide" onclick="go('home')">&#8592; Home</button><h1 id="title">WH - R&amp;D</h1></header>
 <main>
 <section id="home">
   <div class="hello"><b>Utopia Lab</b><span id="sum">Materials tracker</span></div>
@@ -472,7 +474,7 @@ document.addEventListener('wheel',function(e){if(h()&&!h().closest('.hide')&&Mat
 var HV='home';function go(v,noHist){hbF(0);
   ['home','check','add','admin','review'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
   $('back').classList.toggle('hide',v==='home');if(v!=='check'){$('cbar').classList.add('hide');document.body.classList.remove('cb')}
-  $('title').textContent={home:'Lab Inventory',check:ALL?'All materials':'Check',add:'Add material',admin:'Pending approvals',review:'Review & register'}[v];
+  $('title').textContent={home:'WH - R&D',check:ALL?'All materials':'Check',add:'Add material',admin:'Pending approvals',review:'Review & register'}[v];
   if(v==='admin'){loadPending()}
   if(v==='check'){$('cbar').classList.toggle('hide',!(ALL&&v==='check'));document.body.classList.toggle('cb',!!ALL);if(ALL){syncF();syncC()}else setTimeout(function(){var q=$('q');q&&q.focus()},60)}
   window.scrollTo(0,0);
