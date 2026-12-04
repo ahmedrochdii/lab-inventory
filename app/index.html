@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<meta name="theme-color" content="#0a7a5c">
+<meta name="theme-color" content="#0a7a5c"><script>(function(){try{var m=localStorage.getItem("dk")||"l";var d=m==="d"||(m==="a"&&matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dk");var t=document.querySelector("meta[name=theme-color]");if(t)t.setAttribute("content","#0b100e")}}catch(e){}})()</script>
 <title>WH - R&amp;D</title>
 <meta name="apple-mobile-web-app-title" content="WH - R&amp;D">
 <style>
@@ -171,6 +171,38 @@ section{animation:pageIn .32s cubic-bezier(.2,.8,.2,1)}
 .atw.on .atp+.atp{transition-delay:.06s}
 .atp:active{transform:scale(.95)!important}
 .gtile .ico{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}.atw.on .gtile .ico{transform:rotate(-30deg) scale(1.1)}
+html.dk{color-scheme:dark;--ink:#eef2f0;--sub:#aab5af;--bg:#0b100e;--line:#ffffff1f;--act:color-mix(in srgb,var(--h1) 62%,#fff);background:#0b100e}
+html.dk body{background:#0b100e!important;color:var(--ink)}
+html.dk body::before{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--h1) 26%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--h2) 24%,transparent),transparent 55%),linear-gradient(180deg,#0e1512,#0b1014 60%,#0f0d12)}
+html.dk header{background:linear-gradient(180deg,#0e1512ee,#0e151299)!important;border-color:#ffffff14}
+html.dk .mov{background:linear-gradient(180deg,#0e1512,#0b1014 60%,#0f0d12) fixed}
+html.dk .card,html.dk .stats .chip,html.dk .chip{background:rgba(32,42,38,.62);border-color:#ffffff1a;box-shadow:0 8px 28px #0006,inset 0 1px 0 #ffffff1f}
+html.dk .cd{background:rgba(22,30,27,.94);border-color:#ffffff1a;box-shadow:0 24px 60px #0009,inset 0 1px 0 #ffffff1a}
+html.dk .sh{background:#161e1b}
+html.dk input,html.dk select,html.dk textarea{background:#ffffff0f;color:var(--ink);border-color:var(--line)}
+html.dk input::placeholder,html.dk textarea::placeholder{color:#7b8782}
+html.dk .btn.alt,html.dk .cam.gal,html.dk .ha,html.dk .fb,html.dk #cbar button,html.dk .adm{background:#ffffff12!important;color:var(--act);border-color:var(--line)}
+html.dk .ha,html.dk .fb,html.dk #cbar button{color:var(--ink)}
+html.dk .fb.on,html.dk #cbar button.on{background:var(--ink)!important;color:#0b100e!important;border-color:var(--ink)}
+html.dk #cbar{background:rgba(14,20,18,.88);border-top-color:#ffffff14;box-shadow:0 -6px 24px #0007}
+html.dk #dock{background:rgba(26,34,31,.74);border-color:#ffffff22;box-shadow:0 10px 30px #0008,inset 0 1px 0 #ffffff22}
+html.dk .ok{background:#12301f;color:#a6e3bf}
+html.dk .err{background:#3a1717;color:#ffb4ae}
+html.dk .info{background:#14283f;color:#a9c8ee}
+html.dk .dup{background:#3a2a0e;border-color:#7a5a1a;color:#ffdca0}
+html.dk .dupr{background:#ffffff14}
+html.dk #aMat,html.dk #aCert,html.dk .gl{background:linear-gradient(150deg,rgba(40,52,47,.7),rgba(24,32,29,.55));border-color:#ffffff1c;box-shadow:0 10px 28px #0006,inset 0 1px 0 #ffffff1f}
+html.dk .gtile,html.dk .gmini,html.dk .atp{background:linear-gradient(150deg,rgba(60,74,68,.9),rgba(36,46,42,.85));border-color:#ffffff24;color:var(--act);box-shadow:0 4px 14px #0007,inset 0 1px 0 #ffffff26}
+html.dk .gtile small{color:var(--sub)}
+html.dk .seg{background:rgba(255,255,255,.06);border-color:#ffffff14;box-shadow:inset 0 1px 2px #0006}
+html.dk .seg button{color:#9ba7a1}
+html.dk .seg button.on{background:linear-gradient(150deg,rgba(70,86,79,.95),rgba(48,60,55,.95));color:var(--act);box-shadow:0 3px 10px #0006,inset 0 1px 0 #ffffff26}
+html.dk .dropOn{background:rgba(16,163,127,.12)}
+html.dk .cd .ph.pz{background:#1b2420!important}
+html.dk hr{border-color:var(--line)}
+html.dk .kv{color:#cfd8d4}
+html.dk #offCard{background:rgba(255,255,255,.06)!important}
+html.dk [style*="0b57d0"]{color:var(--act)!important}
 </style><style id="rich">
 body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--h1) 20%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--h2) 18%,transparent),transparent 55%),radial-gradient(800px 600px at 50% 110%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 60%),linear-gradient(180deg,#f6fbf9,#eef3fb 60%,#f7efe9) fixed}
 .big{background:linear-gradient(135deg,var(--h1),var(--ac) 55%,var(--h2))!important;color:#fff!important;border:0;box-shadow:0 14px 34px var(--acs2),inset 0 1px 0 #ffffff55!important;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s!important;will-change:transform}
@@ -311,6 +343,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div class="stats"><button class="chip red" onclick="quick('red')"><b id="nRed">&ndash;</b><span>Expired</span></button><button class="chip yel" style="animation-delay:.06s" onclick="quick('yel')"><b id="nYel">&ndash;</b><span>Expiring &lt; 3 mo</span></button><button class="chip grn" style="animation-delay:.12s" onclick="quick('grn')"><b id="nGrn">&ndash;</b><span>Valid</span></button></div>
   <div id="hbs"><button class="hb2 c1 big" onclick="ALL=0;FILTER='';go('check')" onpointerdown="hbF(0)"><span class="in"><span class="ic2">&#128269;</span><span class="tx"><b>Check</b><small>Search by name, QC or lot, or scan a label</small></span></span></button>
   <button class="hb2 c2" onclick="go('add')" onpointerdown="hbF(1)"><span class="in"><span class="ic2" style="font-size:34px;font-weight:300">+</span><span class="tx"><b>Add</b><small>Type it in or photograph the label</small></span></span></button></div>
+  <div class="gl smp" id="dkBox"><div class="smh">Appearance <span>Saved on this phone. Auto follows the phone setting.</span></div><div class="seg" id="dkSeg" style="margin:0"><button type="button" data-m="l" onclick="dkSet('l')">Light</button><button type="button" data-m="d" onclick="dkSet('d')">Dark</button><button type="button" data-m="a" onclick="dkSet('a')">Auto</button></div></div>
   <div data-role="adminnav" style="display:none"><button class="ha" onclick="go('admin')" style="color:var(--ac)">Pending approvals</button>
   <details class="adm"><summary>Admin tools</summary>
   <div class="ha" style="font-size:14px"><button class="btn alt" onclick="loadTakes()">Pending takes</button><div id="ptk"></div></div>
@@ -929,7 +962,7 @@ function openCard(i,el){
 var THEMES={green:['#0a7a5c','#e3f4ee','#10a37f','#0a6b52'],blue:['#0a63c9','#e3eefb','#3b8eea','#0a56b3'],purple:['#6d3fc8','#eee6fb','#8f63e6','#5a2fb0'],orange:['#d9650a','#fdeedd','#f58a2f','#c2570a'],teal:['#0c6b7d','#dff0f3','#18a0b5','#12395e'],graphite:['#3a3f47','#eceef0','#5b616b','#2a2e35']};
 function setTheme(n){var t=THEMES[n];if(!t)return;var st=document.documentElement.style;st.setProperty('--ac',t[0]);st.setProperty('--g1',t[1]);st.setProperty('--h1',t[2]);st.setProperty('--h2',t[3]);st.setProperty('--acs',t[0]+'26');st.setProperty('--acs2',t[0]+'40')}
 function thMix(h,t,a){var c=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)});var o=c.map(function(v){return Math.round(v+(t-v)*a)});return '#'+o.map(function(v){return ('0'+v.toString(16)).slice(-2)}).join('')}
-function thApply(t){if(!t||t.length<4)return;var st=document.documentElement.style;st.setProperty('--ac',t[0]);st.setProperty('--g1',t[1]);st.setProperty('--h1',t[2]);st.setProperty('--h2',t[3]);st.setProperty('--acs',t[0]+'26');st.setProperty('--acs2',t[0]+'40');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',t[0])}
+function thApply(t){if(!t||t.length<4)return;var st=document.documentElement.style;st.setProperty('--ac',t[0]);st.setProperty('--g1',t[1]);st.setProperty('--h1',t[2]);st.setProperty('--h2',t[3]);st.setProperty('--acs',t[0]+'26');st.setProperty('--acs2',t[0]+'40');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',document.documentElement.classList.contains('dk')?'#0b100e':t[0])}
 var TH_SEL=null;
 function thPick(n){TH_SEL=THEMES[n];thApply(TH_SEL);$('thCustom').value=TH_SEL[0];$('thSt').textContent='Preview only. Tap Save to keep it.'}
 function thCustom(h){TH_SEL=[h,thMix(h,255,.88),thMix(h,255,.14),thMix(h,0,.14)];thApply(TH_SEL);$('thSt').textContent='Preview only. Tap Save to keep it.'}
@@ -2091,5 +2124,10 @@ document.addEventListener('drop',function(e){if(!hasF(e))return;e.preventDefault
 function atTog(f){var w=$('atw'),on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);$('atBtn').setAttribute('aria-expanded',on)}
 function atPick(id){atTog(false);document.getElementById(id).click()}
 document.addEventListener('click',function(e){if(!e.target.closest('#atw'))atTog(false)});
+function dkMode(){try{return localStorage.getItem('dk')||'l'}catch(e){return 'l'}}
+function dkApply(){var m=dkMode(),d=m==='d'||(m==='a'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dk',d);var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',d?'#0b100e':(getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#0a7a5c'));[].forEach.call(document.querySelectorAll('#dkSeg button'),function(b){b.classList.toggle('on',b.getAttribute('data-m')===m)})}
+function dkSet(m){try{localStorage.setItem('dk',m)}catch(e){}dkApply()}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(dkMode()==='a')dkApply()})}catch(e){}
+dkApply();
 </script>
 </body></html>
