@@ -348,9 +348,9 @@ button,.btn,.chip,.ha,.fb,.card,.thm button{-webkit-tap-highlight-color:transpar
 #hbs .hb2:active .in{scale:.955;transition-duration:.11s;transition-timing-function:ease-out}
 #hbs .hb2{transition:box-shadow .3s var(--ease),filter .3s var(--ease)}
 #hbs .hb2:active{filter:brightness(.94)}
-@keyframes scIn{from{opacity:0;transform:translate3d(34px,0,0)}to{opacity:1;transform:none}}
-@keyframes scBk{from{opacity:0;transform:translate3d(-34px,0,0)}to{opacity:1;transform:none}}
-.scIn{animation:scIn .36s var(--ease) both}.scBk{animation:scBk .36s var(--ease) both}
+@keyframes scIn{from{opacity:0;transform:translate3d(22px,0,0)}to{opacity:1;transform:none}}
+@keyframes scBk{from{opacity:0;transform:translate3d(-22px,0,0)}to{opacity:1;transform:none}}
+.scIn{animation:scIn .28s cubic-bezier(.22,.8,.3,1) both}.scBk{animation:scBk .28s cubic-bezier(.22,.8,.3,1) both}
 .card.in,.chip{animation-timing-function:var(--spring)}
 @media (prefers-reduced-motion:reduce){.scIn,.scBk{animation:none}}
 </style>
@@ -358,7 +358,7 @@ button,.btn,.chip,.ha,.fb,.card,.thm button{-webkit-tap-highlight-color:transpar
 .nomo,.nomo *{animation:none!important}.mov{position:fixed!important;top:var(--hh,60px);left:0;right:0;bottom:0;overflow:hidden;z-index:55;padding:16px max(16px,calc((100vw - 560px)/2 + 16px)) 28px;background:linear-gradient(180deg,var(--g1) 0%,#eef3fb 55%,#f6efe6 100%) fixed;animation:none!important}
 .mgh{position:fixed;z-index:56;overflow:hidden;color:var(--on);pointer-events:none;will-change:transform,opacity;contain:layout paint}
 .mgh .mgi{will-change:transform}
-html.mvg *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.mvg header,html.mvg #cbar,html.mvg .card,html.mvg .gl,html.mvg .cc{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.mvg header,html.mvg #cbar{background:var(--sf)!important}
 .mgh .mgi{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:20px 22px;box-sizing:border-box}
 .mgh .ic2{width:72px;height:72px;font-size:38px;border-radius:22px;background:color-mix(in srgb,var(--on) 22%,transparent);display:flex;align-items:center;justify-content:center;line-height:1}
@@ -774,8 +774,7 @@ function mMorph(from,v,r0){
 function go(v,noHist){mFin();
   var from=HV,m=null,r0=null;
   if(from!==v&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)&&!document.querySelector('.mgh')){
-    if(from==='home'&&(v==='check'||v==='add')&&mCard(v)&&!$('home').closest('.hide'))m=1;
-    else if(v==='home'&&(from==='check'||from==='add')&&window.scrollY<=2&&mCard(from))m=2;
+    /* card morph disabled: layout-heavy on phones */
     if(m===1)r0=mCard(v).getBoundingClientRect()}
   if(m!==1){HBP=HBT=0;hbApply()}
   ['home','check','add','admin','review'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
@@ -787,7 +786,7 @@ function go(v,noHist){mFin();
   HV=v;
   var sec=$(v);
   if(m){mMorph(from,v,r0)}
-  else if(sec){sec.classList.remove('scIn','scBk');void sec.offsetWidth;sec.classList.add(v==='home'?'scBk':'scIn');if(from!==v){var H=document.documentElement;H.classList.add('mvg');clearTimeout(window.__mvt);window.__mvt=setTimeout(function(){H.classList.remove('mvg')},460)}}
+  else if(sec){sec.classList.remove('scIn','scBk');void sec.offsetWidth;sec.classList.add(v==='home'?'scBk':'scIn');if(from!==v){var H=document.documentElement;H.classList.add('mvg');clearTimeout(window.__mvt);window.__mvt=setTimeout(function(){H.classList.remove('mvg')},340)}}
   if(!noHist){try{history.pushState({v:v},'','#'+v)}catch(e){}}
 }
 (function(){try{history.replaceState({v:'home'},'','#'+HV)}catch(e){}})();
