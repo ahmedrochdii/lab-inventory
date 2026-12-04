@@ -445,7 +445,7 @@ function apiCall(fn, args){
     buildId().then(function(id){
       var prev = null; try{ prev = localStorage.getItem(KEY); }catch(e){}
       if(!prev){ try{ localStorage.setItem(KEY, id); }catch(e){} return; }
-      if(prev !== id) show();
+      if(prev !== id){ try{ localStorage.setItem(KEY, id); }catch(e){} show(); }
     }, function(){});
   }
   window.__checkBuild = check;
