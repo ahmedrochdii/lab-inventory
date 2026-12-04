@@ -262,6 +262,7 @@ button,.btn,.chip,.ha,.fb,.card,.thm button{-webkit-tap-highlight-color:transpar
 .mgh b{display:block;font-size:28px;font-weight:700;line-height:1.2}.mgh small{display:block;font-size:16px;line-height:1.35;opacity:.92;font-weight:400}
 </style>
 <style id="cert1">
+#smSt a,#cSt a{color:var(--ac);font-weight:600}
 .seg{display:flex;gap:4px;background:#e8efe9;border-radius:14px;padding:4px;margin:0 0 14px}
 .seg button{flex:1;border:0;background:transparent;color:#4b5a52;font-size:15px;font-weight:600;font-family:inherit;padding:11px 8px;border-radius:11px;transition:background .25s cubic-bezier(.32,.72,0,1),color .25s,box-shadow .25s}
 .seg button.on{background:#fff;color:var(--ac);box-shadow:0 2px 8px #0000001a}
@@ -323,6 +324,9 @@ body.cb main{padding-bottom:110px!important}</style>
 </section>
 
 <section id="add" class="hide">
+  <input id="smIn" type="file" accept="image/*" capture="environment" class="hide" onchange="smartScan(this)">
+  <button type="button" class="btn" id="smBtn" onclick="document.getElementById('smIn').click()"><span class="ibt">Scan label or certificate</span></button>
+  <div id="smSt"></div>
   <div class="seg" id="aSeg"><button type="button" id="aSegM" class="on" onclick="addMode('m')">Add material</button><button type="button" id="aSegC" onclick="addMode('c')">Add certificate</button></div>
 <div id="aMat">
   <input id="aName2" class="hide">
@@ -2007,7 +2011,35 @@ function certWaitLoad(){var el=$('cWait');if(!el)return;if(!(IS_OWNER&&ADMIN_KEY
   }).withFailureHandler(function(){}).coaWaitList(ADMIN_KEY)}
 function certAct(id,a){if(a==='REMOVE'&&!confirm('Remove this waiting certificate?'))return;
   google.script.run.withSuccessHandler(function(r){if(a==='RETEST'||a==='RETRY')certMsg(r==='linked'?'<div class="msg ok">Linked.</div>':'<div class="msg info">Still waiting for the material.</div>');INV=null;certWaitLoad()}).withFailureHandler(function(e){alert(e.message||e)}).coaWaitDecide(ADMIN_KEY,id,a)}
-document.getElementById('cCoaBox').innerHTML=coaBlockHtml('c','Certificate (COA)');
+document.getElementById('cCoaBox').innerHTML=coaBlockHtml('c','Certificate (COA)');document.getElementById('smBtn').querySelector('.ibt').innerHTML=CAMSVG+'Scan label or certificate';
+var SMART_F=[],SMART_K='';
+function smartMsg(h){$('smSt').innerHTML=h}
+function smartScan(inp){
+  var fl=[].slice.call(inp.files||[]);inp.value='';if(!fl.length)return;
+  var imgs=fl.filter(function(f){return f.type.indexOf('image/')===0||/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)});
+  if(!imgs.length){smartMsg('<div class="msg err">Take a photo of the label or the certificate.</div>');return}
+  SMART_F=imgs;SMART_K='';smartMsg('<div class="msg info"><span class="sp"></span>Checking what this is...</div>');
+  var done=false;function fail(why){if(done)return;done=true;smartAsk(null,why)}
+  var to=setTimeout(function(){fail('slow')},25000);
+  shrink(imgs[0],1100).then(function(c){
+    var b=c.toDataURL('image/jpeg',0.8).split(',')[1];
+    google.script.run.withSuccessHandler(function(r){clearTimeout(to);if(done)return;done=true;if(r&&r.ok)smartAsk(r,'');else smartAsk(null,(r&&r.error)||'fail')}).withFailureHandler(function(){clearTimeout(to);fail('fail')}).geminiKind(b,'image/jpeg')
+  },function(){clearTimeout(to);fail('img')})}
+function smartAsk(r,why){
+  if(r&&(r.kind==='label'||r.kind==='coa')){smartRoute(r.kind,r);return}
+  smartMsg('<div class="msg info">'+(r?'I could not tell what this is.':'I could not check it.')+' This photo is a:</div><div class="row"><button class="btn" onclick="smartRoute(\'label\')">Label</button><button class="btn" onclick="smartRoute(\'coa\')">Certificate</button></div>')}
+function smartClearMat(){photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;$('thumbs').innerHTML='';['aName','aLot','aMfg','aExp','aQty','aSup'].forEach(function(i){$(i).value=''});$('aStatus').innerHTML=''}
+function smartRoute(kind,r){
+  var fl=SMART_F.slice();if(!fl.length)return;var prev=SMART_K;SMART_K=kind;
+  var other=kind==='coa'?'label':'coa';
+  smartMsg('<div class="msg ok">'+(r?'Looks like a '+(kind==='coa'?'certificate':'label')+'.':'Using it as a '+(kind==='coa'?'certificate':'label')+'.')+' <a href="#" onclick="smartRoute(\''+other+'\');return false">Wrong? Use it as a '+(other==='coa'?'certificate':'label')+'</a></div>');
+  if(prev==='coa')coaReset('c');if(prev==='label')smartClearMat();
+  if(kind==='coa'){
+    addMode('c');
+    if(r){if(r.rm&&!$('cRm').value)$('cRm').value=r.rm;if(r.lot&&!$('cLot').value&&!r.rm)$('cLot').value=r.lot;if(r.name&&!$('cName').value)$('cName').value=r.name}
+    coaAdd('c',{files:fl,value:''});certMsg('<div class="msg info">Check the RM code, then save.</div>')}
+  else{addMode('m');addPhoto({files:fl,value:''})}}
+
 
 </script>
 </body></html>
