@@ -1618,15 +1618,26 @@ function offSig(r){return [r.k,r.n,r.l,r.e,r.q,r.m,r.c,r.ph?'1':'0',r.coa?'1':'0
 function offMan(){try{return JSON.parse(localStorage.getItem('offMan')||'null')}catch(e){return null}}
 function offChanged(r,man){return !(man&&man.sig&&man.sig[r.k]===offSig(r))}
 function offNewCount(){var man=offMan();if(!man)return 0;var n=0;(INV||[]).forEach(function(r){if(offChanged(r,man))n++});return n}
+function offWhen(ts){try{var d=new Date(ts);return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+function offCatSaved(k){var mt=offMeta();return (mt&&mt.cats&&mt.cats[k])||null}
+function offCatNew(k,man){var n=0;(INV||[]).forEach(function(r){if((r.c||'Other')!==k)return;if(offChanged(r,man))n++});return n}
+function offAllSaved(){var mt=offMeta();return !!(mt&&mt.cats&&Object.keys(mt.cats).length)}
 function offOpen(){if($('sheet'))return;if(!INV){loadInv(offOpen);return}
  var m=offCats(),ks=Object.keys(m).sort(),mt=offMeta();OFF_PICK={};OFF_PH=true;ks.forEach(function(k){OFF_PICK[k]=true});
  var nw=offNewCount();OFF_MODE=!mt?'all':(nw?'update':'none');OFF_PH=mt?(mt.ph!==false):true;
- var head=!mt?'Materials and details are already saved on this phone. Choose what else to keep so it opens instantly without internet.'
-  :(nw?'<b style="color:var(--ac)">'+nw+' new or changed</b> since your last download. Only those get added; everything already saved stays.':'Everything on this phone is updated. Nothing new since your last download.');
+ var anySaved=offAllSaved();
+ if(!anySaved)OFF_MODE='all';else OFF_MODE=nw?'update':'none';
+ var head=!anySaved?'Nothing is saved for offline use on this phone yet. Choose what to keep so the app opens without internet.'
+  :(nw?'<b style="color:var(--ac)">'+nw+' new or changed</b> since your last download. Only those get added; everything already saved stays.'
+      :'<b style="color:var(--ac)">All up to date.</b> Nothing has changed since your last download.');
  var d=document.createElement('div');d.id='sheet';
  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>'+(OFF_MODE==='update'?'Update offline copy':'Download offline')+'</h3>'+
  '<p class="muted" style="font-size:13px;margin:0 0 8px">'+head+'</p>'+
- '<div id="offCatList">'+ks.map(function(k,ix){return '<label style="display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--acs)"><input type="checkbox" checked data-c="'+esc(k)+'" onchange="offTog(this)" style="width:20px;height:20px;flex:none;margin:0;padding:0;background:transparent;-webkit-appearance:auto;appearance:auto;accent-color:var(--ac)"><span style="flex:1;font-size:14px">'+esc(k)+'<br><span class="muted" style="font-size:12px">'+m[k].n+' materials &middot; '+m[k].ph+' label photos</span></span><span id="offSz'+ix+'" class="muted" style="font-size:12px;white-space:nowrap">'+mb(offSize(m[k]))+'</span></label>'}).join('')+'</div>'+
+ '<div id="offCatList">'+ks.map(function(k,ix){var sv=offCatSaved(k),cn=offCatNew(k,offMan()),line='';
+   if(!sv) line='<span style="color:var(--sub)">Not saved yet</span>';
+   else if(cn) line='<span style="color:var(--ac);font-weight:650">'+cn+' new or changed</span> <span style="color:var(--sub)">&middot; updated '+offWhen(sv.ts)+'</span>';
+   else line='<span style="color:var(--ac);font-weight:650">Updated</span> <span style="color:var(--sub)">&middot; '+sv.n+' materials'+(sv.ph?' &middot; '+sv.ph+' photos':'')+' &middot; '+offWhen(sv.ts)+'</span>';
+   return '<label style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--acs)"><input type="checkbox" checked data-c="'+esc(k)+'" onchange="offTog(this)" style="width:20px;height:20px;flex:none;margin:2px 0 0;padding:0;background:transparent;-webkit-appearance:auto;appearance:auto;accent-color:var(--ac)"><span style="flex:1;min-width:0;font-size:14px"><b>'+esc(k)+'</b><br><span class="muted" style="font-size:12px">'+m[k].n+' materials &middot; '+m[k].ph+' label photos</span><br><span style="font-size:12px">'+line+'</span></span><span id="offSz'+ix+'" class="muted" style="font-size:12px;white-space:nowrap;padding-top:2px">'+mb(offSize(m[k]))+'</span></label>'}).join('')+'</div>'+
  '<div style="display:flex;gap:8px;margin:10px 0 2px">'+
  '<button id="offM1" class="btn alt" onclick="offMode(0)" style="margin:0;font-size:13px;padding:10px 6px;line-height:1.35">Data only<br><span style="font-size:11px;font-weight:400">tiny, no photos</span></button>'+
  '<button id="offM2" class="btn" onclick="offMode(1)" style="margin:0;font-size:13px;padding:10px 6px;line-height:1.35">Data + label photos<br><span id="offM2s" style="font-size:11px;font-weight:400;opacity:.9">loading size</span></button>'+
@@ -1657,7 +1668,9 @@ function offGo(){var keys=Object.keys(OFF_PICK).filter(function(k){return OFF_PI
  try{localStorage.setItem('offData',JSON.stringify(Object.keys(map).map(function(k){return map[k]})))}catch(e){}
  function fin(){var sig={};if(man&&man.sig)Object.keys(man.sig).forEach(function(k){sig[k]=man.sig[k]});all.forEach(function(r){sig[r.k]=offSig(r)});
   var total=Object.keys(map).length;var photos=(upd&&prev?prev.photos:0)+i;
-  var meta={ts:Date.now(),cats:keys,items:total,photos:photos,bytes:bytes+JSON.stringify(map).length,ph:OFF_PH};
+  var percat={};var prevM=offMeta();if(prevM&&prevM.cats)Object.keys(prevM.cats).forEach(function(k){percat[k]=prevM.cats[k]});
+  keys.forEach(function(k){var cn2=0,cp2=0;(INV||[]).forEach(function(r){if((r.c||'Other')!==k)return;cn2++;if(r.ph&&OFF_PH)cp2++});percat[k]={n:cn2,ph:cp2,ts:Date.now()}});
+  var meta={ts:Date.now(),cats:percat,items:total,photos:photos,bytes:bytes+JSON.stringify(map).length,ph:OFF_PH};
   try{localStorage.setItem('offMeta',JSON.stringify(meta));localStorage.setItem('offMan',JSON.stringify({ts:meta.ts,sig:sig}))}catch(e){}
   if($('offBar'))$('offBar').style.width='100%';
   if($('offProg'))$('offProg').textContent=(upd?'Updated ':'Saved ')+items.length+' materials'+(i?' + '+i+' photos':'')+' &middot; '+mb(meta.bytes);
