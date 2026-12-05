@@ -880,10 +880,19 @@ function shDo(i,mode,v){var r=LAST[i];if(!r)return;var txt=shText(r,v&&v.link);
  if(v&&v.link&&v.link.open===false)shToast('This COA is private in Drive. People you send it to may need access.');
  var fb=function(){if(mode==='wa')shareCard(i);else shCopy(txt)};
  if(shFiles(v)){
-  try{navigator.clipboard.writeText(txt).catch(function(){})}catch(e){}
-  navigator.share({files:[v.file],title:r.n,text:txt}).then(function(){shToast('PDF shared. WhatsApp often drops the caption on a PDF, so the details are copied - paste them in the chat if they did not arrive.')},function(e){if(e&&e.name==='AbortError')return;fb()});return}
+  navigator.share({files:[v.file],title:r.n}).then(function(){shStep2(r,txt)},function(e){if(e&&e.name==='AbortError')return;fb()});return}
  if(mode==='wa'){shareCard(i);return}
  if(navigator.share){navigator.share({title:r.n,text:txt}).catch(function(e){if(e&&e.name==='AbortError')return;shCopy(txt)})}else shCopy(txt)}
+function shStep2(r,txt){
+ var o=$('sheet');if(o)o.remove();
+ var d=document.createElement('div');d.id='sheet';
+ d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>PDF sent</h3><div class="msg ok">Now send the details in the same chat.</div><button class="btn" id="sh2Go">Send the details</button><button class="btn alt" onclick="closeSheet()">Done</button></div>';
+ document.body.appendChild(d);
+ var g=document.getElementById('sh2Go');
+ g.onclick=function(){
+  if(navigator.share){navigator.share({title:r.n,text:txt}).then(function(){closeSheet()},function(e){if(e&&e.name==='AbortError')return;shCopy(txt);closeSheet()})}
+  else{shCopy(txt);closeSheet()}};
+}
 function shCopy(txt){var b=$('atBtn3');var done=function(){shToast('Copied. Paste it in any chat.')};try{navigator.clipboard.writeText(txt).then(done,function(){cpOld(txt,done)})}catch(e){cpOld(txt,done)}}
 function shCanFiles(){try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'p.pdf',{type:'application/pdf'})]}))}catch(e){return false}}
 function shareFull(i,mode){var r=LAST[i];if(!r)return;
