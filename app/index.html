@@ -598,7 +598,7 @@ html.dk #sy .p{background:rgba(22,24,26,.94);border-color:rgba(255,255,255,.14);
 html.dk #sy.sy-err .p{background:#e0564f!important;border-color:#e0564f!important;color:#fff!important}
 #sy .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75;animation:syB 1.05s ease-in-out infinite}
 @keyframes syB{0%{opacity:.2}50%{opacity:.95}100%{opacity:.2}}
-.cot{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(10,122,92,.14);color:var(--acx,#0a7a5c);vertical-align:middle}.ucd{cursor:pointer}.finBox{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(217,69,69,.1);border:1px solid rgba(217,69,69,.3)}.finBox .hs{font-size:13px;margin-top:3px}b.fin{color:#d94545}.tkfin,.btn.alt.tkfin{color:#d94545!important;border-color:rgba(217,69,69,.45)!important;font-size:13px;padding:9px;margin-top:2px}
+.cot{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(10,122,92,.14);color:var(--acx,#0a7a5c);vertical-align:middle}.ucd{cursor:pointer;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .2s}.ucd:active{transform:scale(.985)}.hRow .btn:active{transform:scale(.97)}header,#cbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--sf)!important}@media (pointer:coarse){.sh,.cd,.atp,.dkb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.sh,.cd{background:var(--sf)!important}}@media (prefers-reduced-motion:reduce){.ucd{transition:none}.ucd:active{transform:none}}.finBox{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(217,69,69,.1);border:1px solid rgba(217,69,69,.3)}.finBox .hs{font-size:13px;margin-top:3px}b.fin{color:#d94545}.tkfin,.btn.alt.tkfin{color:#d94545!important;border-color:rgba(217,69,69,.45)!important;font-size:13px;padding:9px;margin-top:2px}
 .tkrow{display:flex;gap:8px}.tkrow input{flex:1;min-width:0}.tkrow select{width:84px;border-radius:12px;border:1px solid var(--bd,rgba(128,128,128,.35));background:var(--card,transparent);color:inherit;font:inherit;padding:0 10px}.hRow{padding:10px 0;border-top:1px solid rgba(128,128,128,.22)}.hRow:first-child{border-top:0}.hRow .hh{display:flex;justify-content:space-between;gap:8px}.hRow small,.hRow .hp{color:var(--sub,#7a8591);font-size:12px}.hRow .hs{font-size:13px;margin-top:2px}
 .tkb{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.2px;background:rgba(47,174,116,.14);color:#1f8f56;border:1px solid rgba(47,174,116,.28)}
 html.dk .tkb{background:rgba(47,174,116,.16);color:#5fd39a;border-color:rgba(47,174,116,.34)}
@@ -1446,7 +1446,6 @@ function ctRender(){
       (c.title?'':'<span class="ctBadge">'+(c.kind==='purchasing'?'PURCHASING':'QC')+'</span>')+'</div>'+
       (c.title?'<div class="ctRole">'+esc(c.title)+'</div>':'')+
       '<div class="ctNum">'+esc(fmtPhone(c.number))+'</div>'+
-      '<button class="btn alt ctToggle'+(on?' on':'')+'" type="button" onclick="ctAsk('+i+')">'+(on?'&#10003; Asked for COA':'Ask for COA off')+'</button>'+
       '<div class="ctActs"><button class="btn alt" type="button" onclick="ctEdit('+i+')">Edit</button>'+
       '<button class="btn alt" type="button" onclick="ctDel('+i+')">Delete</button></div>'+
       '</div>';
@@ -1462,10 +1461,8 @@ function ctEdit(i){
   d.innerHTML='<div class="bk" onclick="ctClose()"></div><div class="sh">'+
    '<h3>'+(i>=0?'Edit contact':'Add contact')+'</h3>'+
    '<label>Name *</label><input id="ctName" value="'+esc(c.name)+'" autocomplete="off" placeholder="Dr ...">'+
-   '<label>Title / role</label><input id="ctTitle" value="'+esc(c.title||'')+'" autocomplete="off" placeholder="QC raw material, Purchasing ...">'+
+   '<label>Title</label><input id="ctTitle" list="ctTitles" value="'+esc(c.title||'')+'" autocomplete="off" placeholder="Type any title, e.g. QC raw material"><datalist id="ctTitles"><option value="QC raw material"><option value="Purchasing"><option value="QA"><option value="Warehouse"></datalist>'+
    '<label>Phone (with country code)</label><input id="ctNum" value="'+esc(c.number||'')+'" inputmode="tel" autocomplete="off" placeholder="20 101 037 0291">'+
-   '<label>Type</label><select id="ctKind"><option value="qc"'+(c.kind!=='purchasing'?' selected':'')+'>QC raw material</option><option value="purchasing"'+(c.kind==='purchasing'?' selected':'')+'>Purchasing</option></select>'+
-   '<label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="ctAskBox" style="width:auto;margin:0"'+(c.ask!==false?' checked':'')+'> <span>Ask this person for a COA</span></label>'+
    '<div id="ctSt"></div>'+
    '<button class="btn" type="button" id="ctGo" onclick="ctSaveEdit('+i+')">Save</button>'+
    '<button class="btn alt" type="button" onclick="ctClose()">Cancel</button></div>';
@@ -1473,7 +1470,7 @@ function ctEdit(i){
 }
 function ctClose(){var d=document.getElementById('ctSheet');if(d)d.remove()}
 function ctSaveEdit(i){
-  var name=$('ctName').value.trim(),num=normPhone($('ctNum').value),title=$('ctTitle').value.trim(),kind=$('ctKind').value,ask=$('ctAskBox').checked;
+  var name=$('ctName').value.trim(),num=normPhone($('ctNum').value),title=$('ctTitle').value.trim(),kind=/purchas|procure|buy/i.test(title)?'purchasing':'qc',ask=true;
   if(!name){$('ctSt').innerHTML='<div class="msg err">Name is required.</div>';return}
   if(num.length<8){$('ctSt').innerHTML='<div class="msg err">Add a phone number with the country code.</div>';return}
   var c=i>=0?CONTACTS[i]:{id:'c'+Date.now().toString(36)};
