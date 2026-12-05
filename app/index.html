@@ -971,7 +971,7 @@ function registerNotFound(){
     photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;
     applyParsed(m);
     if(!$('aName').value&&q&&!looksLot(q)&&!/RM\s?\d{6}/i.test(q))$('aName').value=q;
-    if(!$('aLot').value&&q&&(looksLot(q)||/RM\s?\d{6}/i.test(q))){var rq=/RM\s?(\d{6})/i.exec(q);$('aLot').value=rq?'RM'+rq[1]:q}
+    if(!$('aLot').value&&q&&(looksLot(q)||/RM\s?\d{6}/i.test(q))){var rq=/RM\s?(\d{6})/i.exec(q);$('aLot').value=rq?'RM'+rq[1]:q;if(rq)utoSrc()}
     var fl=CKF.slice(),got=0;
     fl.forEach(function(f,i){var fr=new FileReader();fr.onload=function(){
       var idx=photos.length;photos.push(String(fr.result).split(',')[1]||'');PMIME[idx]=(f.type&&/^image\//.test(f.type))?f.type.toLowerCase():'image/jpeg';
@@ -1168,6 +1168,8 @@ var COA_CONTACTS = [
 ];
 var LAST=[];
 var PHOTO=null;
+function utoSrc(){var e=$('aSrc');if(!e||e.getAttribute('data-u'))return;if(e.value!=='Dispensed (from warehouse)')e.value='Dispensed (from warehouse)'}
+document.addEventListener('change',function(ev){if(ev.target&&ev.target.id==='aSrc')ev.target.setAttribute('data-u','1')});
 function splitLotQc(l){
   var s=String(l||'').trim(),m=/RM\s?\d{6}/i.exec(s);
   var qc=m?m[0].replace(/\s/g,'').toUpperCase():'';
@@ -1524,6 +1526,7 @@ function applyParsed(o){
   function setf(id,v,label){if(v&&can(id)){$(id).value=v;AUTOF[id]=v;got.push(label)}}
   setf('aName',o.name,'name');
   if(o.lot&&($('aLot').value===''||$('aLot').value===AUTOF.aLot)){$('aLot').value=o.lot;AUTOF.aLot=o.lot;got.push(/^RM/.test(o.lot)?'QC '+o.lot:'Batch '+o.lot)}
+  if(/^RM\d{6}$/.test($('aLot').value.trim()))utoSrc();
   setf('aSup',o.supplier,'supplier');setf('aMfg',o.mfg,'MFG');setf('aExp',o.exp,o.dtype==='retest'?'Retest':'EXP');if(o.exp&&o.dtype)setDT(o.dtype);
   if(o.qty&&($('aQty').value===''||$('aQty').value===AUTOF.aQty)){$('aQty').value=o.qty;AUTOF.aQty=o.qty;got.push('qty '+o.qty+' '+o.unit)}
   if(o.unit){var s=$('aUnit');for(var i=0;i<s.options.length;i++)if(s.options[i].value===o.unit){s.value=o.unit;break}}
@@ -1678,6 +1681,7 @@ function summary(){
   if(m&&m.low&&m.low.length){var nm={name:'name',lot:'batch/lot',wrr:'WRR',qty:'quantity'};extra+=' <b>Please double-check: '+m.low.map(function(k){return nm[k]||k}).join(', ')+'</b> (the photos disagree or the text was partly hidden).'}
   var h='<div class="msg '+(ok?'info':'err')+'">'+(rd?'Reading '+rd+' of '+n+' photo(s) in parallel... ':'')+n+' photo(s), '+ok+' readable. ';
   if(f.length)h+='Filled from the photos: '+esc(f.join(', '))+'. Please check every field before sending. ';
+  if($('aSrc').value!=='Purchased'&&!$('aSrc').getAttribute('data-u')&&/^RM\d{6}$/.test($('aLot').value.trim()))h+='Utopia RM label, so Source is set to Dispensed (from warehouse). ';
   h+=extra;
   if(bad.length)h+='Photo '+bad.join(', ')+' could not be read (bad angle, blur or glare): retake it or add another photo of the label from a different angle. ';
   if(ADDQ.length||ADDBUSY)h+='<span class="sp"></span>';
