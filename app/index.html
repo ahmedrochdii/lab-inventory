@@ -967,10 +967,12 @@ function go(v,noHist){mFin();
 (function(){
   var SHEET=0, CARD=0, BACK=0;
   function drop(){BACK++;try{history.back()}catch(e){BACK--}}
+  window.BACK_SKIP=function(){BACK++};
   window.addEventListener('popstate',function(e){
     if(BACK>0){BACK--;return}
     if(SHEET){SHEET=0;try{closeSheet()}catch(_){}return}
     if(CARD){CARD=0;try{closeCard()}catch(_){}return}
+    if(window.PD>0){window.PD--;try{panelBack()}catch(_){}return}
     var st=e.state||{}, v=st.v||'home';
     if(v!==HV) go(v,true);
   });
@@ -1462,7 +1464,7 @@ function ctRender(){
   function card(c,i){
     return '<div class="card ct">'+
       '<div class="ctTop"><b class="ctName">'+esc(c.name)+'</b></div>'+
-      '<div class="ctRole">'+esc((c.title?c.title+' \u00b7 ':'')+(c.kind==='purchasing'?'Purchasing':'QC raw material'))+'</div>'+
+      '<div class="ctRole">'+esc(((c.title&&c.title.toLowerCase()!==(c.kind==='purchasing'?'purchasing':'qc raw material'))?c.title+' \u00b7 ':'')+(c.kind==='purchasing'?'Purchasing':'QC raw material'))+'</div>'+
       '<div class="ctNum">'+esc(fmtPhone(c.number))+'</div>'+
       '<div class="ctActs"><button class="btn alt" type="button" onclick="ctEdit('+i+')">Edit</button>'+
       '<button class="btn alt" type="button" onclick="ctDel('+i+')">Delete</button></div>'+
@@ -1480,9 +1482,9 @@ function ctAsk(i){var c=CONTACTS[i];if(!c)return;c.ask=c.ask===false;ctRender();
 function ctDel(i){var c=CONTACTS[i];if(!c)return;if(!confirm('Remove '+c.name+' from the contacts?'))return;CONTACTS.splice(i,1);ctRender();ctSave(true)}
 function ctEdit(i){
   var c=i>=0?CONTACTS[i]:{id:'c'+Date.now().toString(36),name:'',number:'',title:'',kind:'qc',ask:true,greet:''};
-  if(document.getElementById('ctSheet'))return;
-  var d=document.createElement('div');d.id='ctSheet';
-  d.innerHTML='<div class="bk" onclick="ctClose()"></div><div class="sh">'+
+  if(document.querySelector('#sheet.ctS'))return;
+  var d=document.createElement('div');d.id='sheet';d.className='ctS';
+  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh">'+
    '<h3>'+(i>=0?'Edit contact':'Add contact')+'</h3>'+
    '<label class="ctl">Name *</label><input id="ctName" value="'+esc(c.name)+'" autocomplete="off" placeholder="Dr ...">'+
    '<label class="ctl">Section</label><input type="hidden" id="ctKind" value="'+(c.kind==='purchasing'?'purchasing':'qc')+'"><div class="ctseg"><button type="button" data-k="qc" class="'+(c.kind!=='purchasing'?'on':'')+'" onclick="ctSeg(this)">QC raw material</button><button type="button" data-k="purchasing" class="'+(c.kind==='purchasing'?'on':'')+'" onclick="ctSeg(this)">Purchasing</button></div>'+
@@ -1494,7 +1496,7 @@ function ctEdit(i){
   document.body.appendChild(d);
 }
 function ctSeg(b){var p=b.parentNode;[].forEach.call(p.children,function(x){x.classList.toggle('on',x===b)});$('ctKind').value=b.getAttribute('data-k')}
-function ctClose(){var d=document.getElementById('ctSheet');if(d)d.remove()}
+function ctClose(){if(document.querySelector('#sheet.ctS'))closeSheet()}
 function ctSaveEdit(i){
   var name=$('ctName').value.trim(),num=normPhone($('ctNum').value),title=$('ctTitle').value.trim(),kind=$('ctKind').value==='purchasing'?'purchasing':'qc',ask=true;
   if(!name){$('ctSt').innerHTML='<div class="msg err">Name is required.</div>';return}
@@ -2127,14 +2129,14 @@ function readCoas(){
     }).withFailureHandler(function(e){st.textContent='Error: '+(e.message||e)}).adminCoaSuppliers(ADMIN_KEY,8);
   })();
 }
-function gkClose(){var e=document.getElementById('gkSheet');if(e)e.remove()}
+function gkClose(){if(document.querySelector('#sheet.gkS'))closeSheet()}
 function gkLamp(c,t){window.GK={c:c,t:t};var h='<i class="lamp '+c+'"></i>'+t;var e=document.getElementById('gkSt');if(e)e.innerHTML=h;var r=document.getElementById('stRk');if(r)r.innerHTML=h;var g=document.getElementById('gkState');if(g){g.className='msg '+(c==='g'?'ok':(c==='r'?'err':'info'));g.innerHTML=h}}
 function gkSetState(on){gkLamp(on?'g':'r',on?'Active':'No key yet')}
 function gkCheck(){google.script.run.withSuccessHandler(function(r){gkSetState(!!r)}).withFailureHandler(function(){gkLamp('y','Could not check')}).adminGeminiStatus(ADMIN_KEY)}
 function gkOpen(){
-  if(document.getElementById('gkSheet'))return;
-  var d=document.createElement('div');d.id='gkSheet';
-  d.innerHTML='<div class="bk" onclick="gkClose()"></div><div class="sh"><h3>Gemini label reader</h3>'+
+  if(document.querySelector('#sheet.gkS'))return;
+  var d=document.createElement('div');d.id='sheet';d.className='gkS';
+  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Gemini label reader</h3>'+
    '<div id="gkState" class="msg info">Checking the key...</div>'+
    '<p class="muted" style="font-size:12.5px;margin:10px 0 4px">Paste a key from Google AI Studio. The free tier is enough for normal use. It stays on the server and is never shown again.</p>'+
    '<input id="gkIn" type="password" placeholder="Gemini API key (AIza...)" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin:6px 0">'+
@@ -2819,28 +2821,29 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
 
 var SETP={root:['Settings',['setRows']],acc:['Access and approvals',['usrBox','ptkBox']],ua:['Users and admin',['uaBox','coBox']],ct:['Contacts for COAs request',['.ctsec']],rk:['Reader and keys',['gkBox','coaBox']],ap:['Appearance',['thmBox']]};
 var SETKEY='',ROOTFROM=0;
-function setOpen(k){
+var PD=0;
+function panelRemove(){var p=$('setPanel');if(!p)return;var pool=$('admPool');[].slice.call($('spB').children).forEach(function(e){pool.appendChild(e)});p.remove();document.body.style.overflow='';SETKEY='';setRefresh()}
+function panelBack(){var was=SETKEY;panelRemove();if(was!=='root'&&ROOTFROM){ROOTFROM=0;setOpen('root',1)}else ROOTFROM=0}
+function setOpen(k,noPush){
   var cur=$('setPanel');
-  if(cur){if(SETKEY==='root'&&k!=='root'){setClose(1);ROOTFROM=1}else return}
+  if(cur){if(SETKEY==='root'&&k!=='root'){panelRemove();ROOTFROM=1}else return}
   var d=SETP[k];if(!d)return;SETKEY=k;
   var p=document.createElement('div');p.id='setPanel';
-  p.innerHTML='<div class="spH"><button type="button" onclick="setClose()">&#8249; '+(k==='root'?'Home':'Settings')+'</button><b>'+d[0]+'</b></div><div class="spB" id="spB"></div>';
+  p.innerHTML='<div class="spH"><button type="button" onclick="setBack()">&#8249; '+(k==='root'?'Home':'Settings')+'</button><b>'+d[0]+'</b></div><div class="spB" id="spB"></div>';
   document.body.appendChild(p);
-  var mk=document.createElement('div');mk.id='sheet';mk.setAttribute('data-mk','1');mk.style.display='none';p.appendChild(mk);
   d[1].forEach(function(q){var e=q.charAt(0)==='.'?document.querySelector(q):$(q);if(e)$('spB').appendChild(e)});
   document.body.style.overflow='hidden';
+  if(!noPush){PD++;try{history.pushState({v:HV,ov:1},'','#'+HV)}catch(e){}}
   if(k==='root')setRefresh();
   if(k==='acc'){loadTakes();if(window.usrLoad)usrLoad()}
   if(k==='ua'){if(window.usrLoad)usrLoad();coLoad()}
   if(k==='ct')ctRender();if(k==='rk')gkCheck();
 }
+function setBack(){if(PD>0)history.back();else setClose()}
 function setClose(keep){
-  var p=$('setPanel');if(!p)return;var pool=$('admPool'),was=SETKEY;
-  [].slice.call($('spB').children).forEach(function(e){pool.appendChild(e)});
-  p.remove();document.body.style.overflow='';SETKEY='';setRefresh();
-  if(!keep){if(was!=='root'&&ROOTFROM){ROOTFROM=0;setOpen('root')}else ROOTFROM=0}
+  if(!$('setPanel'))return;panelRemove();if(keep)return;ROOTFROM=0;
+  var n=PD;PD=0;if(n){BACK_SKIP();try{history.go(-n)}catch(e){}}
 }
-(function(){var o=window.closeSheet;window.closeSheet=function(){var p=document.getElementById('setPanel');if(p){var mk=p.querySelector('[data-mk]'),others=[].slice.call(document.querySelectorAll('#sheet')).filter(function(x){return x!==mk});if(others.length){if(mk)mk.id='';try{o()}finally{if(mk)mk.id='sheet'}return}setClose();return}o()}})();
 var CNAMES={'#0a7a5c':'Green','#0a63c9':'Blue','#6d3fc8':'Purple','#d9650a':'Orange','#0c6b7d':'Teal navy','#3a3f47':'Graphite'};
 function setRefresh(){
   function st(i,t){var e=$(i);if(e)e.textContent=t}
