@@ -1058,7 +1058,9 @@ function qRun(force){
    else syChip('Saved','ok');
    setTimeout(function(){var e=document.getElementById('sy');if(!qGet().length&&e&&e.className.indexOf('sy-err')<0)syChip('','')},1700);
    qDot();qRun();
- },function(e){QRUN=0;syChip('Not saved · Tap to retry','err')});
+ },function(e){QRUN=0;var m=String((e&&e.message)||e||'');
+   if(/^(Bad material|Name is required|ACCESS:|Unknown call|Admin only|Not found)/.test(m)){qPut(qGet().filter(function(o){return o.id!==op.id}));qDot();syChip('Not saved · '+m.slice(0,30),'err');setTimeout(function(){var el=document.getElementById('sy');if(el&&el.className.indexOf('sy-err')>=0)syChip('','')},4500)}
+   else syChip('Not saved · Tap to retry','err')});
 }
 function markTaken(r,who){try{var cs=document.querySelectorAll('#results .card'),hit=null;for(var j=0;j<cs.length;j++){var c=cs[j];if(c.querySelector('.tkb'))continue;var t=c.textContent||'';if(t.indexOf(r.n)<0)continue;if(r.l&&t.indexOf(r.l)>=0){hit=c;break}if(!hit)hit=c}if(!hit)return;var b=document.createElement('span');b.className='tkb';b.textContent='Taken · '+who;hit.appendChild(b)}catch(e){}}
 window.addEventListener('online',function(){if(qGet().length)qRun(1)});
