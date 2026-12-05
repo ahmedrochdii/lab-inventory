@@ -582,6 +582,14 @@ html.dk #check .sbox{background:linear-gradient(180deg,#000 0%,#000 74%,rgba(0,0
 html.dk #results .card.yel::before{box-shadow:0 0 12px rgba(216,161,42,.62)}
 @media (prefers-reduced-motion:reduce){html.vtg::view-transition-old(root),html.vtg::view-transition-new(root){animation:none!important}}
 </style>
+<style id="pc">
+body.cdl{overflow:hidden;position:fixed;left:0;right:0;width:100%}
+#qd{position:fixed;top:11px;right:12px;z-index:8;min-width:21px;height:21px;border-radius:999px;background:var(--ac);color:var(--on);font-family:inherit;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;border:0;padding:0 6px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+#qd.on{display:inline-flex}
+#qd::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:1px solid var(--ac);opacity:.35}
+#moreB{display:block;width:100%;margin:12px 0 6px}
+@media (prefers-reduced-motion:reduce){#qd::after{display:none}}
+</style>
 </head>
 <body>
 <style id="cbcss">#cbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
@@ -1033,8 +1041,9 @@ function syChip(msg,kind){var e=syEl(),p=document.getElementById('syP');if(!p)re
  p.innerHTML=(kind==='busy'?'<span class="dot"></span>':'')+'<span>'+esc(msg)+'</span>';
  p.onclick=(kind==='err')?function(){qRun(1)}:null}
 function qGet(){try{return JSON.parse(localStorage.getItem('q1')||'[]')||[]}catch(e){return[]}}
-function qPut(a){try{localStorage.setItem('q1',JSON.stringify(a))}catch(e){}}
+function qPut(a){try{localStorage.setItem('q1',JSON.stringify(a))}catch(e){}try{qDot()}catch(e){}}
 function rid1(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID().replace(/-/g,'').slice(0,20)}catch(e){}return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function qDot(){try{var n=qGet().length,e=document.getElementById('qd');if(!e){if(!n)return;e=document.createElement('button');e.id='qd';e.type='button';e.setAttribute('aria-label','Takes waiting to sync');e.onclick=function(){qRun(1)};document.body.appendChild(e)}e.textContent=n;e.className=n?'on':''}catch(e){}}
 function qAdd(op){op.id=op.id||rid1();op.ts=Date.now();var a=qGet();a.push(op);qPut(a);setTimeout(function(){qRun()},0);return op.id}
 var QRUN=0;
 function qRun(force){
@@ -1048,11 +1057,12 @@ function qRun(force){
    if(x&&x.mode==='pending')syChip('Sent. Waiting for Ahmed to approve.','ok');
    else syChip('Saved','ok');
    setTimeout(function(){var e=document.getElementById('sy');if(!qGet().length&&e&&e.className.indexOf('sy-err')<0)syChip('','')},1700);
-   qRun();
+   qDot();qRun();
  },function(e){QRUN=0;syChip('Not saved · Tap to retry','err')});
 }
 function markTaken(r,who){try{var cs=document.querySelectorAll('#results .card'),hit=null;for(var j=0;j<cs.length;j++){var c=cs[j];if(c.querySelector('.tkb'))continue;var t=c.textContent||'';if(t.indexOf(r.n)<0)continue;if(r.l&&t.indexOf(r.l)>=0){hit=c;break}if(!hit)hit=c}if(!hit)return;var b=document.createElement('span');b.className='tkb';b.textContent='Taken · '+who;hit.appendChild(b)}catch(e){}}
 window.addEventListener('online',function(){if(qGet().length)qRun(1)});
+window.addEventListener('load',function(){qDot()});
 
 function takeCard(i){var r=LAST[i];if(!r||$('sheet'))return;var w=whoGet();
  var d=document.createElement('div');d.id='sheet';
@@ -1115,6 +1125,9 @@ var ALL=0;function quick(f){ALL=1;CAT='';FILTER=f;go('check');$('q').value='';sy
 function stats(){var c={red:0,yel:0,grn:0};INV.forEach(function(r){var k=cls(r);if(c[k]!=null)c[k]++});
   ['red:nRed','yel:nYel','grn:nGrn'].forEach(function(x){var p=x.split(':'),el=$(p[1]),n=c[p[0]],i=0,st=Math.max(1,Math.ceil(n/20));
     var t=setInterval(function(){i=Math.min(n,i+st);el.textContent=i;if(i>=n)clearInterval(t)},25)})}
+var PG=[],PGN=0,PGAL=0;
+function paintHits(hits,aliasN){PG=hits||[];PGAL=aliasN||0;PGN=(ALL?120:40);pgDraw()}
+function pgDraw(){var lim=PGN,tot=PG.length,note=tot>lim?'Showing first '+lim+' of '+tot:tot+' result'+(tot===1?'':'s')+(PGAL?' (incl. '+PGAL+' by name/meaning)':'');render(PG.slice(0,lim),note);if(tot>lim){var b=document.createElement('button');b.className='btn alt';b.id='moreB';b.textContent='Show more ('+(tot-lim)+' left)';b.onclick=function(){PGN+=40;pgDraw();try{var y=window.scrollY;requestAnimationFrame(function(){window.scrollTo(0,y)})}catch(e){}};document.getElementById('results').appendChild(b)}}
 function doSearch(nof){
   if(!INV)return;
   var q=$('q').value.trim();
@@ -1136,7 +1149,7 @@ function doSearch(nof){
   if(CAT){hits=hits.filter(catPass);aliasN=0}
   if(CAT&&!hits.length&&q.length<2){var cl={Flavor:'flavour',Color:'colour'}[CAT]||CAT;$('results').innerHTML='<div class="empty"><div>&#128269;</div><b>No '+esc(cl)+' materials yet</b><span>They will show here as soon as they are added.</span></div>';return}
   if(!hits.length&&q.length>=2){notFound(q);var sg=suggest(q);if(sg.length){SUG=sg;$('results').insertAdjacentHTML('afterbegin','<div class="card in"><h3>Did you mean</h3><div class="kv">'+sg.map(function(x,i){return '<button class="btn alt" style="display:block;text-align:left" onclick="sugGo('+i+')">'+esc(x.t)+(x.n&&x.n!==x.t?' <span class="muted" style="font-size:12px">'+esc(x.n)+'</span>':'')+'</button>'}).join('')+'</div></div>')}return}
-  render(hits.slice(0,ALL?120:40),hits.length>(ALL?120:40)?'Showing first '+(ALL?120:40)+' of '+hits.length:hits.length+' result'+(hits.length==1?'':'s')+(aliasN?' (incl. '+aliasN+' by name/meaning)':''));
+  paintHits(hits,aliasN);
 }
 function lotFrom(q){var m=/RM\s?\d{6}/i.exec(q);if(m)return m[0];return /\d/.test(q)?q:''}
 function notFound(q){
@@ -1244,11 +1257,13 @@ function detailHtml(r,c){
   return '<div class="kv"><span class="tag '+c+'">'+esc(c?(r.dt==='Retest'&&c==='red'?'Retest overdue':(r.dt==='Retest'&&c==='yel'?'Retest due soon':CLBL[c])):'No date')+'</span><span class="tag" style="background:#44625a">'+esc(r.src)+'</span><br>'+
    lotQcHtml(r.l)+'MFG: '+esc(r.m)+' &nbsp; '+dl(r)+': <b class="c-'+c+'">'+esc(r.e)+'</b><br>Quantity: <b>'+esc(r.q)+' '+esc(r.u)+'</b>'+sup+'</div>';
 }
+function lockScroll(){try{if(document.body.classList.contains('cdl'))return;var y=window.scrollY||window.pageYOffset||0;window.__lky=y;document.body.style.top=(-y)+'px';document.body.classList.add('cdl')}catch(e){}}
+function unlockScroll(){try{if(!document.body.classList.contains('cdl'))return;document.body.classList.remove('cdl');document.body.style.top='';var y=window.__lky||0;requestAnimationFrame(function(){window.scrollTo(0,y);setTimeout(function(){window.scrollTo(0,y)},60)})}catch(e){}}
 function closeCard(){
   var w=$('cdw');if(!w||w.getAttribute('data-cl'))return;w.setAttribute('data-cl','1');var cd=w.querySelector('.cd'),bk=w.querySelector('.bk2');
   var a=cd.animate([{opacity:1,transform:'none'},{opacity:0,transform:(cd._from||'scale(.9)')}],{duration:260,easing:'cubic-bezier(.4,0,.6,1)',fill:'forwards'});
   
-  a.onfinish=function(){if(w.parentNode)w.parentNode.removeChild(w);if(LAST_SAVED!==null){LAST=LAST_SAVED;LAST_SAVED=null}};
+  a.onfinish=function(){if(w.parentNode)w.parentNode.removeChild(w);unlockScroll();if(LAST_SAVED!==null){LAST=LAST_SAVED;LAST_SAVED=null}};
 }
 
 function phInit(e,im,hn){
@@ -1325,7 +1340,7 @@ function openCard(i,el){
     
   }catch(e){}
   if(r.ph)offPhoto(r.k);
-}
+lockScroll();}
 var THEMES={green:['#0a7a5c','#e3f4ee','#10a37f','#0a6b52'],blue:['#0a63c9','#e3eefb','#3b8eea','#0a56b3'],purple:['#6d3fc8','#eee6fb','#8f63e6','#5a2fb0'],orange:['#d9650a','#fdeedd','#f58a2f','#c2570a'],teal:['#0c6b7d','#dff0f3','#18a0b5','#12395e'],graphite:['#3a3f47','#eceef0','#5b616b','#2a2e35']};
 function setTheme(n){var t=THEMES[n];if(!t)return;var st=document.documentElement.style;st.setProperty('--ac',t[0]);st.setProperty('--g1',t[1]);st.setProperty('--h1',t[2]);st.setProperty('--h2',t[3]);st.setProperty('--acs',t[0]+'26');st.setProperty('--acs2',t[0]+'40')}
 function thMix(h,t,a){var c=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)});var o=c.map(function(v){return Math.round(v+(t-v)*a)});return '#'+o.map(function(v){return ('0'+v.toString(16)).slice(-2)}).join('')}
