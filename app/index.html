@@ -60,7 +60,7 @@ html.dk .opt .wico{color:color-mix(in srgb,var(--ac) 55%,#fff);filter:drop-shado
 .wa:active{background:#e5e5ea}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fi{from{opacity:0}to{opacity:1}}
-section{animation:pageIn .32s cubic-bezier(.2,.8,.2,1)}
+section{animation:pageIn .22s cubic-bezier(.2,.8,.2,1)}
 .hero{padding:10px 0 4px}
 .hero h2{font-size:30px;font-weight:700;margin:6px 2px 4px;letter-spacing:-.02em}
 .hero p{margin:0 2px 14px;color:var(--sub);font-size:15px}
@@ -129,9 +129,9 @@ section{animation:pageIn .32s cubic-bezier(.2,.8,.2,1)}
 @keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .thumbs img{animation:pop .3s cubic-bezier(.34,1.56,.64,1)}
 .pv{animation:pop .3s cubic-bezier(.2,.8,.2,1)}
-.hello{animation:pageIn .4s cubic-bezier(.2,.8,.2,1) both}
-.hb{animation:pageIn .45s .08s cubic-bezier(.2,.8,.2,1) both}
-#home .ha{animation:pageIn .45s .16s cubic-bezier(.2,.8,.2,1) both}
+.hello{animation:pageIn .22s cubic-bezier(.2,.8,.2,1) both}
+.hb{animation:pageIn .22s .04s cubic-bezier(.2,.8,.2,1) both}
+#home .ha{animation:pageIn .22s .08s cubic-bezier(.2,.8,.2,1) both}
 #home .ha[style]{animation-delay:.22s}
 .card.in{animation:rise .38s cubic-bezier(.34,1.3,.5,1) both}
 .chip{animation:rise .45s cubic-bezier(.34,1.3,.5,1) both}
@@ -1439,17 +1439,21 @@ function contactsLoad(){
 function ctRender(){
   var b=document.getElementById('ctList');if(!b)return;
   if(!CONTACTS.length){b.innerHTML='<div class="msg info">No contacts yet. Add the QC doctors and the purchasing people you ask for a COA.</div>';return}
-  b.innerHTML=CONTACTS.map(function(c,i){
-    var on=c.ask!==false;
+  function card(c,i){
     return '<div class="card ct">'+
-      '<div class="ctTop"><b class="ctName">'+esc(c.name)+'</b>'+
-      (c.title?'':'<span class="ctBadge">'+(c.kind==='purchasing'?'PURCHASING':'QC')+'</span>')+'</div>'+
+      '<div class="ctTop"><b class="ctName">'+esc(c.name)+'</b></div>'+
       (c.title?'<div class="ctRole">'+esc(c.title)+'</div>':'')+
       '<div class="ctNum">'+esc(fmtPhone(c.number))+'</div>'+
       '<div class="ctActs"><button class="btn alt" type="button" onclick="ctEdit('+i+')">Edit</button>'+
       '<button class="btn alt" type="button" onclick="ctDel('+i+')">Delete</button></div>'+
       '</div>';
-  }).join('');
+  }
+  var out='';
+  [['qc','QC raw material'],['purchasing','Purchasing']].forEach(function(S){
+    var h='';CONTACTS.forEach(function(c,i){if((c.kind==='purchasing'?'purchasing':'qc')===S[0])h+=card(c,i)});
+    out+='<h3 style="margin:18px 4px 8px;font-size:15px">'+S[1]+'</h3>'+(h||'<div class="msg info">No one here yet.</div>');
+  });
+  b.innerHTML=out;
 }
 function ctMsg(t,ok){var e=document.getElementById('ctMsg');if(e)e.innerHTML=t?'<div class="msg '+(ok?'ok':'err')+'">'+esc(t)+'</div>':''}
 function ctAsk(i){var c=CONTACTS[i];if(!c)return;c.ask=c.ask===false;ctRender();ctSave(true)}
@@ -1461,7 +1465,8 @@ function ctEdit(i){
   d.innerHTML='<div class="bk" onclick="ctClose()"></div><div class="sh">'+
    '<h3>'+(i>=0?'Edit contact':'Add contact')+'</h3>'+
    '<label>Name *</label><input id="ctName" value="'+esc(c.name)+'" autocomplete="off" placeholder="Dr ...">'+
-   '<label>Title</label><input id="ctTitle" list="ctTitles" value="'+esc(c.title||'')+'" autocomplete="off" placeholder="Type any title, e.g. QC raw material"><datalist id="ctTitles"><option value="QC raw material"><option value="Purchasing"><option value="QA"><option value="Warehouse"></datalist>'+
+   '<label>Section</label><select id="ctKind"><option value="qc"'+(c.kind!=='purchasing'?' selected':'')+'>QC raw material</option><option value="purchasing"'+(c.kind==='purchasing'?' selected':'')+'>Purchasing</option></select>'+
+   '<label>Title (type anything)</label><input id="ctTitle" list="ctTitles" value="'+esc(c.title||'')+'" autocomplete="off" placeholder="e.g. Supervisor, Specialist, Senior"><datalist id="ctTitles"><option value="Supervisor"><option value="Specialist"><option value="Senior"><option value="Manager"></datalist>'+
    '<label>Phone (with country code)</label><input id="ctNum" value="'+esc(c.number||'')+'" inputmode="tel" autocomplete="off" placeholder="20 101 037 0291">'+
    '<div id="ctSt"></div>'+
    '<button class="btn" type="button" id="ctGo" onclick="ctSaveEdit('+i+')">Save</button>'+
@@ -1470,7 +1475,7 @@ function ctEdit(i){
 }
 function ctClose(){var d=document.getElementById('ctSheet');if(d)d.remove()}
 function ctSaveEdit(i){
-  var name=$('ctName').value.trim(),num=normPhone($('ctNum').value),title=$('ctTitle').value.trim(),kind=/purchas|procure|buy/i.test(title)?'purchasing':'qc',ask=true;
+  var name=$('ctName').value.trim(),num=normPhone($('ctNum').value),title=$('ctTitle').value.trim(),kind=$('ctKind').value==='purchasing'?'purchasing':'qc',ask=true;
   if(!name){$('ctSt').innerHTML='<div class="msg err">Name is required.</div>';return}
   if(num.length<8){$('ctSt').innerHTML='<div class="msg err">Add a phone number with the country code.</div>';return}
   var c=i>=0?CONTACTS[i]:{id:'c'+Date.now().toString(36)};
