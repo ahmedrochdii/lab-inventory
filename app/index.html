@@ -1488,7 +1488,7 @@ function ctEdit(i){
    '<h3>'+(i>=0?'Edit contact':'Add contact')+'</h3>'+
    '<label class="ctl">Name *</label><input id="ctName" value="'+esc(c.name)+'" autocomplete="off" placeholder="Dr ...">'+
    '<label class="ctl">Section</label><input type="hidden" id="ctKind" value="'+(c.kind==='purchasing'?'purchasing':'qc')+'"><div class="ctseg"><button type="button" data-k="qc" class="'+(c.kind!=='purchasing'?'on':'')+'" onclick="ctSeg(this)">QC raw material</button><button type="button" data-k="purchasing" class="'+(c.kind==='purchasing'?'on':'')+'" onclick="ctSeg(this)">Purchasing</button></div>'+
-   '<label class="ctl">Title (type anything)</label><input id="ctTitle" type="text" value="'+esc(c.title||'')+'" autocomplete="off" placeholder="e.g. Supervisor, Specialist, Senior"><div class="ctchips">'+['Supervisor','Specialist','Senior','Manager','QC raw material'].map(function(t){return '<button type="button" onclick="$(\'ctTitle\').value=this.textContent;$(\'ctTitle\').focus()">'+t+'</button>'}).join('')+'</div>'+
+   '<label class="ctl">Title (optional, tap to choose)</label><input type="hidden" id="ctTitle" value="'+esc(c.title||'')+'"><div class="ctchips" id="ctChips">'+ctTitleList(c.title).map(function(t){return '<button type="button" class="'+(t===(c.title||'')?'on':'')+'" onclick="ctPick(this)">'+esc(t)+'</button>'}).join('')+'</div>'+
    '<label class="ctl">Phone (with country code)</label><input id="ctNum" value="'+esc(c.number||'')+'" inputmode="tel" autocomplete="off" placeholder="20 101 037 0291">'+
    '<div id="ctSt"></div>'+
    '<button class="btn" type="button" id="ctGo" onclick="ctSaveEdit('+i+')">Save</button>'+
@@ -1496,6 +1496,8 @@ function ctEdit(i){
   document.body.appendChild(d);
 }
 function ctSeg(b){var p=b.parentNode;[].forEach.call(p.children,function(x){x.classList.toggle('on',x===b)});$('ctKind').value=b.getAttribute('data-k')}
+function ctTitleList(cur){var l=['Section head','Supervisor','Manager','Specialist','Senior','Purchased materials'];if(cur&&l.indexOf(cur)<0)l.unshift(cur);return l}
+function ctPick(b){var on=b.classList.contains('on');[].forEach.call(b.parentNode.children,function(x){x.classList.remove('on')});if(!on)b.classList.add('on');$('ctTitle').value=on?'':b.textContent}
 function ctClose(){if(document.querySelector('#sheet.ctS'))closeSheet()}
 function ctSaveEdit(i){
   var name=$('ctName').value.trim(),num=normPhone($('ctNum').value),title=$('ctTitle').value.trim(),kind=$('ctKind').value==='purchasing'?'purchasing':'qc',ask=true;
@@ -2888,4 +2890,5 @@ html body #cbar{background:rgba(255,255,255,.62)!important;border-top:1px solid 
 html.dk body #cbar{background:rgba(18,24,22,.58)!important;-webkit-backdrop-filter:blur(18px) saturate(1.7)!important;backdrop-filter:blur(18px) saturate(1.7)!important;border-top:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 html body header h1{text-shadow:0 1px 8px rgba(0,0,0,.18)}html:not(.dk) body header h1{text-shadow:0 1px 8px rgba(255,255,255,.7)}
 </style>
+<style id="fix12">html body .ctchips button.on,html.dk body .ctchips button.on{background:#0a7a5c!important;color:#fff!important;border-color:#0a7a5c!important}</style>
 </body></html>
