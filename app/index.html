@@ -461,6 +461,11 @@ html.tx body,html.tx .card,html.tx .chip,html.tx .ha,html.tx .btn,html.tx header
 .chip b.sk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(160,160,160,.28),transparent);transform:translateX(-100%);animation:skSw 1.1s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.chip b.sk::after{animation:none}}
 /* calm motion polish */
+.crow{display:flex;gap:8px;align-items:stretch;margin:6px 0}.crow>.btn,.crow .atw .btn{margin:0}.crow .pri{flex:1;position:relative;display:block;text-align:center}.crow .pri svg{position:absolute;right:16px;top:50%;transform:translateY(-50%)}.crow .sq{flex:none;width:54px;padding:0;display:flex;align-items:center;justify-content:center}.atw.sqw{flex:none;display:flex}.atw.sqw .atp{background:var(--sf)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.crow svg,.atp svg{color:var(--acx)}
+.cd .btn{text-align:left;padding-left:18px;padding-right:50px;position:relative}.cd .crow .sq{padding:0;text-align:center}.cd .crow .pri{text-align:left}
+.atw.sqw .atp{display:flex;align-items:center;justify-content:space-between;gap:28px;min-width:190px;text-align:left}
+.atw.sqw .atp .ibt{text-align:left}
 @keyframes shOut{to{transform:translateY(40px);opacity:0}}
 @keyframes cdOut{to{transform:scale(.97);opacity:0}}
 @keyframes bkOut{to{opacity:0}}
@@ -845,9 +850,7 @@ function shareCard(i){var r=LAST[i];if(!r||$('sheet'))return;var c=cls(r);
  document.body.appendChild(d);
  function ready(txt){var u='https://wa.me/?text='+encodeURIComponent(txt);$('shBtn').innerHTML='<a class="btn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="'+u+'" target="_blank" rel="noopener">Send on WhatsApp</a>'}
  if(!r.coa){t.push('COA: not on file');$('shSt').innerHTML='';ready(t.join('\n'));return}
- $('shSt').innerHTML='<div class="msg info"><span class="sp"></span>Making the COA link...</div>';
- google.script.run.withSuccessHandler(function(x){$('shSt').innerHTML=x.pub?'<div class="msg ok">COA link ready (view only, anyone with the link).</div>':'<div class="msg info">COA link added. It opens only for people who already have access to the company COA folder.</div>';t.push('COA: '+x.url);ready(t.join('\n'));pdfShare(r,t.slice(0,-1).join('\n')+'\nCOA: attached PDF')})
-  .withFailureHandler(function(e){$('shSt').innerHTML='<div class="msg err">'+esc(e.message||e)+' Sharing the data without the COA link.</div>';var t0=t.slice();t.push('COA: on file (ask for the file)');ready(t.join('\n'));pdfShare(r,t0.join('\n')+'\nCOA: attached PDF')}).coaLink(r.k)}
+ var t0=t.slice();t.push('COA: on file (ask for the file)');$('shSt').innerHTML='';ready(t.join('\n'));pdfShare(r,t0.join('\n')+'\nCOA: attached PDF')}
 function pdfShare(r,txt){
  var box=document.createElement('div');box.id='pdfSh';box.innerHTML='<div class="msg info"><span class="sp"></span>Preparing the COA PDF...</div>';var sb=$('shBtn');if(!sb)return;sb.parentNode.insertBefore(box,sb);
  google.script.run.withSuccessHandler(function(f){
@@ -1114,9 +1117,12 @@ function openCard(i,el){
   var r=LAST[i];if(!r||$('cdw'))return;var c=cls(r),src=el||$('rc'+i);hLog('search',r.n,r.l);
   var w=document.createElement('div');w.id='cdw';
   w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+
-   (r.coa?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this)">&#128196; Open COA</button>':'<p class="muted">No COA on file.</p>')+(needsCoa(r,c)?'<button class="btn alt" onclick="coaSheet('+i+')">&#128172; '+(r.coa?'Ask for new COA':'Ask for COA')+'</button>':'')+
-   (r.rc?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this,\'retest\')">&#128196; Open retest COA</button>':'')+((!r.coa||(r.dt==='Retest'&&!r.rc))?'<button class="btn alt" onclick="coaForMat(\''+r.k+'\')">+ '+(r.coa?'Add retest COA':'Add COA')+'</button>':'')+'<button class="btn alt" onclick="takeCard('+i+')">&#9995; Take</button><button class="btn alt" onclick="shareCard('+i+')">&#128228; Share on WhatsApp</button><button class="btn alt" onclick="closeCard()">Close</button>'+
-   '<div class="ph" id="cdph">'+(r.ph?'<span class="sp"></span>&nbsp;Loading label photo...':'No label photo on file')+'</div></div>';
+   '<div class="crow">'+(r.coa?'<button class="btn alt pri" onclick="openCoa(\''+r.k+'\',this)">Open COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>':'<button class="btn alt pri" onclick="coaSheet('+i+')">Ask for COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4M12 15.5v.01"/></svg></button>')+(r.coa&&needsCoa(r,c)?'<button class="btn alt sq" aria-label="Ask for retest" title="Ask for retest" onclick="coaSheet('+i+')"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4M12 15.5v.01"/></svg></button>':'')+
+   '<div class="atw sqw" id="atw3"><button type="button" class="btn alt sq" id="atBtn3" aria-label="Share" aria-expanded="false" onclick="at3Tog()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button><div class="atm"><button type="button" class="atp" onclick="at3Tog(false);shareCard('+i+')"><span class="ibt">WhatsApp</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button><button type="button" class="atp" onclick="at3Tog(false);shareOther('+i+')"><span class="ibt">Other</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div></div>'+
+   (r.coa?'':'<p class="muted" style="margin:2px 0 6px">No COA on file.</p>')+
+   (r.rc?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this,\'retest\')">Open retest COA</button>':'')+((!r.coa||(r.dt==='Retest'&&!r.rc))?'<button class="btn alt" onclick="coaForMat(\''+r.k+'\')">+ '+(r.coa?'Add retest COA':'Add COA')+'</button>':'')+
+   '<div class="ph" id="cdph">'+(r.ph?'<span class="sp"></span>&nbsp;Loading label photo...':'No label photo on file')+'</div>'+
+   '<button class="btn alt" onclick="takeCard('+i+')">Remaining</button><button class="btn alt" onclick="closeCard()">Close</button></div>';
   document.body.appendChild(w);
   var cd=w.querySelector('.cd'),bk=w.querySelector('.bk2');
   try{
@@ -2280,8 +2286,17 @@ document.addEventListener('dragover',function(e){if(!hasF(e))return;e.preventDef
 document.addEventListener('dragleave',function(e){if(!hasF(e))return;if(onAdd()){dc--;if(dc<=0)off()}});
 document.addEventListener('drop',function(e){if(!hasF(e))return;e.preventDefault();off();if(!onAdd())return;var fl=[].slice.call(e.dataTransfer.files||[]);if(fl.length)smartScan({files:fl,value:''})})})();
 function atTog(f){var w=$('atw'),on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);$('atBtn').setAttribute('aria-expanded',on)}
+function at3Tog(f){var w=$('atw3');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);var b=$('atBtn3');if(b)b.setAttribute('aria-expanded',on)}
+function shareOther(i){var r=LAST[i];if(!r)return;var c=cls(r);
+ var t=['*'+r.n+'*','QC / Lot: '+(r.l||'-'),'MFG: '+(r.m||'-')+'   '+(r.dt==='Retest'?'Retest':'EXP')+': '+(r.e||'-'),'Quantity: '+(r.q||'-')+' '+(r.u||''),'Source: '+(r.src||'-')];
+ var sp=r.cs||r.ts||r.sp||r.spn;if(sp)t.push('Supplier: '+sp);t.push('Status: '+(c?(CLBL[c]||c):'No date'));
+ t.push(r.coa?'COA: on file (ask for the file)':'COA: not on file');
+ var txt=t.join('\n'),b=$('atBtn3'),ob=b?b.innerHTML:'',APP='https://ahmedrochdii.github.io/lab-inventory/app/';
+ var done=function(){if(b){b.textContent='Copied \u2713';setTimeout(function(){b.innerHTML=ob},1800)}};
+ function cp(){try{navigator.clipboard.writeText(txt+'\n'+APP).then(done,function(){cpOld(txt+'\n'+APP,done)})}catch(e){cpOld(txt+'\n'+APP,done)}}
+ if(navigator.share){navigator.share({title:r.n,text:txt,url:APP}).catch(function(e){if(e&&e.name==='AbortError')return;cp()})}else cp()}
 function atPick(id){atTog(false);document.getElementById(id).click()}
-document.addEventListener('click',function(e){if(!e.target.closest('#atw'))atTog(false);if(!e.target.closest('#atw2'))at2Tog(false)});
+document.addEventListener('click',function(e){if(!e.target.closest('#atw'))atTog(false);if(!e.target.closest('#atw2'))at2Tog(false);if(!e.target.closest('#atw3'))at3Tog(false)});
 function at2Tog(f){var w=$('atw2');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);$('atBtn2').setAttribute('aria-expanded',on)}
 function at2Pick(id){at2Tog(false);document.getElementById(id).click()}
 function dkMode(){try{return localStorage.getItem('dk')||'l'}catch(e){return 'l'}}
