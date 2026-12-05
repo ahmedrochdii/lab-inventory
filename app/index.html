@@ -952,7 +952,7 @@ function go(v,noHist){mFin();
   }
   if(v==='admin'){loadPending();if(IS_OWNER){if(!CT_LOADED)contactsLoad();else ctRender()}}
   if(m===1){muts()}
-  else if(document.startViewTransition&&!RM&&from!==v&&!matchMedia('(pointer:coarse)').matches){
+  else if(false){
     var H=document.documentElement;H.classList.add('vtg');H.setAttribute('data-vtk',v==='home'?'back':'fwd');
     try{var vt=document.startViewTransition(muts);vt.finished.catch(function(){}).then(function(){H.classList.remove('vtg');H.removeAttribute('data-vtk')})}
     catch(e){H.classList.remove('vtg');H.removeAttribute('data-vtk');muts()}
@@ -1137,7 +1137,7 @@ function takeGo(i,fin){var r=LAST[i],who=$('tkWho').value.trim(),num=fin?'0':$('
  markTaken(r,who,rem,!!fin||Number(num)===0);
  closeSheet()}
 function takeFin(i){if(!confirm('Mark this material as finished? Remaining quantity becomes 0 and it shows as needing reorder.'))return;takeGo(i,1)}
-function loadTakes(){var b=$('ptk');if(!b)return;b.innerHTML='<span class="sp"></span>';google.script.run.withSuccessHandler(function(l){
+function loadTakes(){var b=$('ptk');if(!b)return;b.innerHTML='<span class="sp"></span> <span class="muted">Loading updates...</span>';google.script.run.withSuccessHandler(function(l){
  l=l||[];var fin=l.filter(function(x){return x.st==='Finished'&&x.canUndo});
  var h=fin.length?'<div class="finBox"><b>Needs reorder ('+fin.length+')</b>'+fin.map(function(x){return '<div class="hs">'+esc(x.n)+' &middot; Lot '+esc(x.l)+' <span class="hp">'+esc(x.who)+', '+esc(x.at)+'</span></div>'}).join('')+'</div>':'';
  b.innerHTML=h+(l.length?l.map(function(x){var pend=x.st==='Pending',fn=x.st==='Finished',rv=x.st==='Reverted';return '<div class="hRow"><div class="hh"><b>'+esc(x.n)+'</b><small>'+esc(x.at)+'</small></div><div class="hs">Lot '+esc(x.l)+'</div><div class="hs">'+esc(x.who)+(fn?' marked <b class="fin">finished</b>':rv?' recorded <b>'+esc(x.rem||'?')+'</b> <span class="hp">undone</span>':' recorded <b>'+esc(x.rem||'?')+'</b> remaining')+(x.prev?' <span class="hp">before: '+esc(x.prev)+'</span>':'')+(pend?' <span class="hp">waiting</span>':'')+'</div>'+(pend?'<div class="row"><button class="btn" onclick="decTake(\''+x.id+'\',1)">Apply</button><button class="btn alt" onclick="decTake(\''+x.id+'\',0)">Reject</button></div>':'')+(x.canUndo?'<button class="btn alt" style="margin-top:6px;padding:7px 12px;font-size:13px" onclick="undoTake(\''+x.id+'\',\''+esc(x.prev||'')+'\')">Undo'+(x.prev?' (back to '+esc(x.prev)+')':'')+'</button>':'')+'</div>'}).join(''):'<p class="muted">No updates yet.</p>')}).withFailureHandler(function(e){b.innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).listTakes(ADMIN_KEY)}
@@ -2432,7 +2432,7 @@ function offPhoto(k){
 html{background:#eef3fb}
 body{background:none!important}
 body::before{content:"";position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;transform:translateZ(0);background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--h1) 20%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--h2) 18%,transparent),transparent 55%),radial-gradient(800px 600px at 50% 110%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 60%),linear-gradient(180deg,#f6fbf9,#eef3fb 60%,#f7efe9)}
-.card{-webkit-backdrop-filter:none;backdrop-filter:none;will-change:auto}
+.card{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--sf)!important;will-change:auto}
 #results .card:nth-child(n+12){content-visibility:auto;contain-intrinsic-size:auto 120px}
 #results .card:nth-child(n+13){animation:none!important}
 .cd{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.84);will-change:transform,opacity}
@@ -2816,7 +2816,7 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
     document.body.appendChild(d)};
   window.uaCo=function(id,on){closeSheet();apiCall('accessSetCo',[ak(),id,!!on]).then(load,function(e){alert(e.message||e)})};
   function render(r){MODE=r.mode;paintMode();var l=r.users||[],pn=l.filter(function(u){return u.status==='pending'}).length,n=$('usrN');if(n){n.textContent=pn;n.classList.toggle('hide',!pn)}window.USERS=l;window.UA_TXT=l.length?(l.filter(function(u){return u.status==='approved'}).length+' users'+(l.filter(function(u){return u.co}).length?', '+l.filter(function(u){return u.co}).length+' co-admin':'')+(pn?', '+pn+' waiting':'')):'No users yet';var su=$('stUa');if(su)su.textContent=window.UA_TXT+(typeof CODES!=='undefined'&&CODES.length?' · '+CODES.length+' code'+(CODES.length>1?'s':''):'');
-    $('usrList').innerHTML=l.length?l.map(card).join(''):'<div class="muted" style="font-size:13px;padding:8px 2px">No requests yet.</div>'}
+    $('usrList').innerHTML=l.length?l.map(card).join(''):'<div class="muted" style="font-size:13px;padding:8px 2px">No users yet. People appear here after they open the app and ask for access.</div>'}
   function load(){return apiCall('accessList',[ak()]).then(render,function(e){var x=$('usrList');if(x)x.innerHTML='<div class="msg err">'+E(e.message||e)+'</div>'})}
   window.usrOpen=function(){var d=$('admD');if(d)d.open=true;load();var b=$('usrBox');if(b)setTimeout(function(){b.scrollIntoView({behavior:'smooth',block:'start'})},60)};
   window.usrAct=function(id,dec){if(dec==='remove'&&!confirm('Remove this person? They lose access right away.'))return;apiCall('accessDecide',[ak(),id,dec]).then(load,function(e){alert(e.message||e)})};
@@ -2828,10 +2828,11 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
 var SETP={root:['Settings',['setRows']],acc:['Access and approvals',['usrBox','ptkBox']],ua:['Users and admin',['uaBox','coBox']],ct:['Contacts for COAs request',['.ctsec']],rk:['Reader and keys',['gkBox','coaBox']],ap:['Appearance',['thmBox']]};
 var SETKEY='',ROOTFROM=0;
 var PD=0;
-function panelRemove(){var p=$('setPanel');if(!p)return;var pool=$('admPool');[].slice.call($('spB').children).forEach(function(e){pool.appendChild(e)});p.remove();document.body.style.overflow='';SETKEY='';setRefresh()}
+function navBusy(){var H=document.documentElement;H.classList.add('mvg');clearTimeout(window.__mvt2);window.__mvt2=setTimeout(function(){H.classList.remove('mvg')},320)}
+function panelRemove(){var p=$('setPanel');if(!p)return;navBusy();var pool=$('admPool');[].slice.call($('spB').children).forEach(function(e){pool.appendChild(e)});p.remove();document.body.style.overflow='';SETKEY='';setRefresh()}
 function panelBack(){var was=SETKEY;panelRemove();if(was!=='root'&&ROOTFROM){ROOTFROM=0;setOpen('root',1)}else ROOTFROM=0}
 function setOpen(k,noPush){
-  var cur=$('setPanel');
+  var cur=$('setPanel');navBusy();
   if(cur){if(SETKEY==='root'&&k!=='root'){panelRemove();ROOTFROM=1}else return}
   var d=SETP[k];if(!d)return;SETKEY=k;
   var p=document.createElement('div');p.id='setPanel';
@@ -2907,4 +2908,12 @@ html body header h1{text-shadow:0 1px 8px rgba(0,0,0,.18)}html:not(.dk) body hea
 .ctpk:active,.ctfield:active{transform:scale(.985)}
 </style>
 <script>(function(){var o=window.closeSheet;window.closeSheet=function(){if(document.querySelector('#sheet.ctS.pk')){ctPickClose();return}return o.apply(this,arguments)}})();</script>
+<style id="fix14">
+@keyframes setIn{from{transform:translate3d(28px,0,0)}to{transform:none}}
+@keyframes pageIn{from{transform:translate3d(0,14px,0)}to{transform:none}}
+@keyframes scIn{from{transform:translate3d(22px,0,0)}to{transform:none}}
+@keyframes scBk{from{transform:translate3d(-22px,0,0)}to{transform:none}}
+#setPanel{background:var(--bg)!important;opacity:1!important}
+html.mvg.mvg body header,html.dk.mvg body header,html.mvg.mvg body #cbar,html.dk.mvg body #cbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--sf)!important;will-change:auto}
+</style>
 </body></html>
