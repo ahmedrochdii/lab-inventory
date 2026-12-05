@@ -689,7 +689,7 @@ body.cb main{padding-bottom:110px!important}</style>
 
 <section id="check" class="hide">
   <div class="hero"><h2>Check a material</h2><p>Type a name, QC or lot &mdash; or photograph the label.</p></div>
-  <div class="sbox"><div class="in"><span>&#128269;</span><input id="q" type="search" placeholder="Name, QC or Lot" oninput="queue()" autocomplete="off"></div>
+  <div class="sbox"><div class="in"><span>&#128269;</span><input id="q" type="search" placeholder="Name, QC or Lot" oninput="queue()" autocomplete="off"></div><button type="button" class="sbc" onclick="smCancel()">Cancel</button>
   <input id="photoIn" type="file" accept="image/*" capture="environment" class="hide" onchange="photoCheck(this)">
   <input id="photoInG" type="file" accept="image/*" multiple class="hide" onchange="photoCheck(this)">
   <input id="photoInF" type="file" accept="image/*,application/pdf" multiple class="hide" onchange="photoCheck(this)">
@@ -2907,20 +2907,34 @@ if(typeof ADMIN_KEY!=='undefined'&&ADMIN_KEY&&IS_OWNER){
 <script>
 (function(){
  var q=document.getElementById('q'),ck=document.getElementById('check');if(!q||!ck)return;
- var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ var rm=matchMedia('(prefers-reduced-motion:reduce)').matches,SMH=0,T=null;
  function flip(fn){
   var b=ck.querySelector('.sbox');if(!b||rm){fn();return}
   var y0=b.getBoundingClientRect().top;fn();var y1=b.getBoundingClientRect().top,d=y0-y1;
   if(!d)return;
   b.style.transition='none';b.style.transform='translate3d(0,'+d+'px,0)';void b.offsetWidth;
-  b.style.transition='transform .26s cubic-bezier(.2,.8,.2,1)';b.style.transform='none';
-  setTimeout(function(){b.style.transition='';b.style.transform=''},300);
+  b.style.transition='transform .3s cubic-bezier(.32,.72,0,1)';b.style.transform='none';
+  setTimeout(function(){b.style.transition='';b.style.transform=''},340);
  }
- q.addEventListener('focus',function(){if(ck.classList.contains('sm'))return;flip(function(){ck.classList.add('sm')})});
- q.addEventListener('blur',function(){setTimeout(function(){
-  if(document.activeElement===q||q.value.trim())return;
-  if(ck.classList.contains('sm'))flip(function(){ck.classList.remove('sm')})},120)});
- window.addEventListener('popstate',function(){if(!ck.classList.contains('sm')||q.value.trim())return;q.blur()});
+ function enter(){
+  if(ck.classList.contains('sm'))return;clearTimeout(T);
+  var hero=ck.querySelector('.hero');
+  if(!SMH){SMH=1;try{history.pushState({v:window.HV||'check',sm:1},'','#check')}catch(e){}}
+  if(rm){ck.classList.add('sm');document.documentElement.classList.add('smh');return}
+  ck.classList.add('smi');
+  flip(function(){ck.classList.add('sm');document.documentElement.classList.add('smh')});
+  setTimeout(function(){ck.classList.remove('smi')},330);
+ }
+ function leave(fromPop){
+  if(!ck.classList.contains('sm'))return;
+  if(rm){ck.classList.remove('sm');document.documentElement.classList.remove('smh')}else{ck.classList.add('smo');flip(function(){ck.classList.remove('sm');document.documentElement.classList.remove('smh')});setTimeout(function(){ck.classList.remove('smo')},330)}
+  if(SMH){SMH=0;if(!fromPop){try{BACK_SKIP();history.back()}catch(e){}}}
+ }
+ window.smCancel=function(){q.value='';try{q.blur()}catch(e){}if(window.queue)queue();leave()};
+ q.addEventListener('focus',enter);
+ q.addEventListener('blur',function(){T=setTimeout(function(){
+  if(document.activeElement===q||q.value.trim())return;leave()},120)});
+ window.addEventListener('popstate',function(){if(!ck.classList.contains('sm')){SMH=0;return}if(q.value.trim()){q.value='';if(window.queue)queue()}try{q.blur()}catch(e){}leave(1)});
 })();
 </script>
 <style id="fix9">html body #hbs button.hb2,html body #hbs button.hb2.c1,html body #hbs button.hb2.c2,html body #hbs button.hb2.big{box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;filter:none!important}html body #hbs{filter:none!important;box-shadow:none!important}</style>
@@ -2988,5 +3002,22 @@ html.dk body .stats .chip span{color:#9fb0aa!important}
 @media (prefers-reduced-motion:reduce){#coaV,#coaV.out{animation:none}}
 .crow .pri{order:1}.crow .sq:not(.dlq){order:2}.crow .atw.sqw{order:3}.crow .dlq{order:4}
 #coaV .cvZ button svg{display:block;margin:0 auto}
+
+/* Reddit-style search morph: bar rises over the header, page fades, Cancel slides in */
+#check .sbc{display:none;background:none;border:0;color:var(--ac,#0a7a5c);font:inherit;font-weight:700;font-size:15px;padding:10px 4px 10px 6px;flex:none}
+#check .sbox .in span{z-index:2}
+#check.sm .sbc{display:block}
+html.smh body header{opacity:0;pointer-events:none;transition:opacity .2s ease}
+#check.smi .sbc{animation:sbcIn .3s cubic-bezier(.32,.72,0,1) both}
+@keyframes sbcIn{from{opacity:0;transform:translate3d(24px,0,0)}to{opacity:1;transform:none}}
+#check.sm .sbox .cam,#check.sm .sbox .atw{display:none!important}
+#check.sm .sbox{top:0!important;z-index:40!important;margin:-56px -16px 0!important;padding:calc(10px + env(safe-area-inset-top)) 16px 10px!important;min-height:56px;box-sizing:border-box;background:var(--bg)!important;border-bottom:1px solid var(--line)}
+html.dk #check.sm .sbox{background:#000!important}
+#check.sm .sbox input{box-shadow:0 0 0 2px var(--ac,#0a7a5c)}
+#check.smi .hero,#check.smo .hero{animation:herF .22s ease both}
+@keyframes herF{from{opacity:1}to{opacity:0}}
+#check.sm #results{animation:fi .3s .08s ease-out both}
+#check.smo #results{animation:none}
+@media (prefers-reduced-motion:reduce){#check.smi .sbc,#check.smi .hero,#check.smo .hero{animation:none}}
 </style>
 </body></html>
