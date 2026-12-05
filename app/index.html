@@ -550,6 +550,22 @@ html.dk #results .card.yel::before{box-shadow:0 0 10px rgba(216,161,42,.45)}
 html.dk #results .card.grn::before{box-shadow:0 0 10px rgba(47,174,116,.45)}
 html.dk #results .card .more{border-top-color:rgba(255,255,255,.06)}
 </style>
+<style id="sy4">
+#sy{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:26;display:none;justify-content:center;pointer-events:none;padding:0 14px}
+#sy.sy-on{display:flex}
+body.cb #sy{bottom:calc(124px + env(safe-area-inset-bottom))}
+#sy .p{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:9px 16px;border-radius:999px;font-family:inherit;font-size:13px;font-weight:650;border:1px solid var(--line);background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform .18s cubic-bezier(.2,.8,.2,1),opacity .18s linear}
+html.dk #sy .p{background:rgba(22,24,26,.94);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+#sy.sy-err .p{background:#e0564f!important;border-color:#e0564f!important;color:#fff!important;cursor:pointer}
+html.dk #sy.sy-err .p{background:#e0564f!important;border-color:#e0564f!important;color:#fff!important}
+#sy .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75;animation:syB 1.05s ease-in-out infinite}
+@keyframes syB{0%{opacity:.2}50%{opacity:.95}100%{opacity:.2}}
+.tkb{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.2px;background:rgba(47,174,116,.14);color:#1f8f56;border:1px solid rgba(47,174,116,.28)}
+html.dk .tkb{background:rgba(47,174,116,.16);color:#5fd39a;border-color:rgba(47,174,116,.34)}
+body.slw::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;z-index:60;pointer-events:none;background:linear-gradient(90deg,transparent,var(--ac),transparent);animation:slwS 1.15s linear infinite}
+@keyframes slwS{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+@media (prefers-reduced-motion:reduce){#sy .dot{animation:none;opacity:.85}body.slw::after{animation:none;transform:none;opacity:.55}#sy .p{transition:none}}
+</style>
 </head>
 <body>
 <style id="cbcss">#cbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
@@ -687,7 +703,11 @@ body.cb main{padding-bottom:110px!important}</style>
 var API_URL = 'https://script.google.com/macros/s/AKfycbzyPYHMVdft-oq7060bn24Lm8H-H9dGIPA3tbBTOChEIbT-YmHzLftoQWLPojaewXh8ow/exec';
 function accTok(){ try{ return localStorage.getItem('at')||''; }catch(e){ return ''; } }
 function accKey(){ try{ var k=localStorage.getItem('wk')||''; return k==='none'?'':k; }catch(e){ return ''; } }
+var SLOWN = 0, SLOWT = null;
+function slowOn(){ SLOWN++; if(SLOWN === 1){ SLOWT = setTimeout(function(){ try{ document.body.classList.add('slw') }catch(e){} }, 2000) } }
+function slowOff(){ SLOWN = Math.max(0, SLOWN - 1); if(!SLOWN){ clearTimeout(SLOWT); SLOWT = null; try{ document.body.classList.remove('slw') }catch(e){} } }
 function apiCall(fn, args){
+  slowOn();
   return fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
     body: JSON.stringify({fn:fn, args:args||[], t:accTok(), k:accKey()})})
   .then(function(r){ return r.text(); })
@@ -696,7 +716,8 @@ function apiCall(fn, args){
     if(!o) throw new Error('Bad reply');
     if(o.ok === false){ if(/^ACCESS:/.test(o.e||'')&&window.accessLock) window.accessLock(String(o.e).slice(7)); throw new Error(o.e || 'Server error'); }
     return o.r;
-  });
+  })
+  .then(function(r){ slowOff(); return r; }, function(e){ slowOff(); throw e; });
 }
 (function(){
   function mk(succ, fail){
@@ -977,15 +998,44 @@ function pdfShare(r,v){
  sb.parentNode.insertBefore(box,sb)}
 
 
+/* ---- optimistic take: saved on the spot, synced in the background ---- */
+function syEl(){var e=document.getElementById('sy');if(e)return e;e=document.createElement('div');e.id='sy';e.innerHTML='<button type="button" class="p" id="syP"></button>';document.body.appendChild(e);return e}
+function syChip(msg,kind){var e=syEl(),p=document.getElementById('syP');if(!p)return;if(!msg){e.className='';p.innerHTML='';p.onclick=null;return}
+ e.className='sy-on'+(kind?' sy-'+kind:'');
+ p.innerHTML=(kind==='busy'?'<span class="dot"></span>':'')+'<span>'+esc(msg)+'</span>';
+ p.onclick=(kind==='err')?function(){qRun(1)}:null}
+function qGet(){try{return JSON.parse(localStorage.getItem('q1')||'[]')||[]}catch(e){return[]}}
+function qPut(a){try{localStorage.setItem('q1',JSON.stringify(a))}catch(e){}}
+function rid1(){try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID().replace(/-/g,'').slice(0,20)}catch(e){}return 'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function qAdd(op){op.id=op.id||rid1();op.ts=Date.now();var a=qGet();a.push(op);qPut(a);setTimeout(function(){qRun()},0);return op.id}
+var QRUN=0;
+function qRun(force){
+ if(QRUN)return;
+ var a=qGet();if(!a.length){if(force)syChip('','');return}
+ if(!force&&navigator.onLine===false){syChip('Offline · will retry','err');return}
+ var op=a[0];QRUN=1;
+ syChip(op.t==='take'?(op.own?'Saving…':'Sending for approval…'):'Saving…','busy');
+ apiCall('takeMaterial',[ADMIN_KEY||'',op.k,op.n,op.l,op.who,op.rem,op.id]).then(function(x){
+   QRUN=0;qPut(qGet().filter(function(o){return o.id!==op.id}));
+   if(x&&x.mode==='pending')syChip('Sent. Waiting for Ahmed to approve.','ok');
+   else syChip('Saved','ok');
+   setTimeout(function(){var e=document.getElementById('sy');if(!qGet().length&&e&&e.className.indexOf('sy-err')<0)syChip('','')},1700);
+   qRun();
+ },function(e){QRUN=0;syChip('Not saved · Tap to retry','err')});
+}
+function markTaken(r,who){try{var cs=document.querySelectorAll('#results .card'),hit=null;for(var j=0;j<cs.length;j++){var c=cs[j];if(c.querySelector('.tkb'))continue;var t=c.textContent||'';if(t.indexOf(r.n)<0)continue;if(r.l&&t.indexOf(r.l)>=0){hit=c;break}if(!hit)hit=c}if(!hit)return;var b=document.createElement('span');b.className='tkb';b.textContent='Taken · '+who;hit.appendChild(b)}catch(e){}}
+window.addEventListener('online',function(){if(qGet().length)qRun(1)});
+
 function takeCard(i){var r=LAST[i];if(!r||$('sheet'))return;var w=whoGet();
  var d=document.createElement('div');d.id='sheet';
  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Remaining: '+esc(r.n)+'</h3><label>Your name *</label><input id="tkWho" value="'+esc(w)+'" autocomplete="off"><label>Approximate amount remaining (optional)</label><input id="tkRem" placeholder="e.g. 200 g" autocomplete="off"><div id="tkSt"></div><button class="btn" id="tkGo" onclick="takeGo('+i+')">Confirm</button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
  document.body.appendChild(d)}
 function takeGo(i){var r=LAST[i],who=$('tkWho').value.trim(),rem=$('tkRem').value.trim();if(!who){$('tkSt').innerHTML='<div class="msg err">Your name is required.</div>';return}
  try{localStorage.setItem('who1',who)}catch(e){}
- $('tkGo').disabled=true;$('tkSt').innerHTML='<div class="msg info"><span class="sp"></span>Saving...</div>';
- google.script.run.withSuccessHandler(function(x){hLog('take',r.n,r.l);$('tkSt').innerHTML='<div class="msg ok">'+(x.mode==='written'?'Saved in Taken By.':'Sent. Waiting for Ahmed to approve.')+'</div>';setTimeout(closeSheet,1400)})
-  .withFailureHandler(function(e){$('tkGo').disabled=false;$('tkSt').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).takeMaterial(ADMIN_KEY||'',r.k,r.n,r.l,who,rem)}
+ hLog('take',r.n,r.l);
+ qAdd({t:'take',k:r.k,n:r.n,l:r.l,who:who,rem:rem,own:!!(ADMIN_KEY||'')});
+ markTaken(r,who);
+ closeSheet()}
 function loadTakes(){var b=$('ptk');b.innerHTML='<span class="sp"></span>';google.script.run.withSuccessHandler(function(l){
  b.innerHTML=l.length?l.map(function(x){return '<div class="card"><b>'+esc(x.n)+'</b><br>'+esc(x.l)+'<br>Taken by: '+esc(x.who)+(x.rem?' &middot; remaining '+esc(x.rem):'')+'<div class="row"><button class="btn" onclick="decTake(\''+x.id+'\',1)">Apply</button><button class="btn alt" onclick="decTake(\''+x.id+'\',0)">Reject</button></div></div>'}).join(''):'<p class="muted">No pending takes.</p>'}).withFailureHandler(function(e){b.innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).listTakes(ADMIN_KEY)}
 function decTake(id,a){$('ptk').innerHTML='<span class="sp"></span>';google.script.run.withSuccessHandler(loadTakes).withFailureHandler(function(e){$('ptk').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).decideTake(ADMIN_KEY,id,!!a)}
