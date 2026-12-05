@@ -1032,7 +1032,7 @@ function shText(r,link){var c=cls(r);
 function shPrep(i){var r=LAST[i];if(!r||!r.coa||!r.k)return Promise.resolve(null);var c=SHC[r.k];if(c)return c.p;
  var o={v:null};
  o.p=Promise.all([apiCall('getCoa',[r.k]).catch(function(){return null}),apiCall('coaLinkInfo',[r.k]).catch(function(){return null})]).then(function(a){var f=a[0],l=a[1],file=null;
-  try{if(f&&f.b64){var by=Uint8Array.from(atob(f.b64),function(x){return x.charCodeAt(0)});file=new File([by],f.name||'COA.pdf',{type:f.mime||'application/pdf'})}}catch(e){}
+  try{if(f&&f.b64){var by=Uint8Array.from(atob(f.b64),function(x){return x.charCodeAt(0)});f.name=coaFname(r.k,'',f.name);file=new File([by],f.name||'COA.pdf',{type:f.mime||'application/pdf'})}}catch(e){}
   o.v={file:file,link:l,name:f&&f.name};if(!file&&!l)delete SHC[r.k];return o.v});
  SHC[r.k]=o;return o.p}
 function shToast(m){var e=document.getElementById('shToast');if(e)e.remove();e=document.createElement('div');e.id='shToast';e.textContent=m;e.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:99995;background:rgba(20,24,22,.94);color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35)';document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.remove()},4200)}
@@ -1293,6 +1293,10 @@ function askCoaLinks(r,src,noGuard){
 }
 
 /* in-app COA viewer: Android Chrome has no inline PDF viewer, so pages are drawn with pdf.js */
+function coaFname(k,which,fb){try{var r=null;(INV||[]).some(function(x){if(x.k===k){r=x;return true}});if(!r||!r.n)return fb;
+ var sp=splitLotQc(r.l),id=sp.qc||sp.lot||'';var nm=(id?id+' ':'')+r.n;
+ nm=nm.replace(/[\\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,120).trim();
+ if(which==='retest')nm+=' - retest';return nm+'.pdf'}catch(e){return fb}}
 var COAV=0,PDFJS_P=null,COACUR=null;function coaSaveCur(){if(COACUR)coaSave(COACUR.f,COACUR.b)}
 function pdfjsLoad(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(PDFJS_P)return PDFJS_P;
  PDFJS_P=new Promise(function(ok,no){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=function(){try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib)}catch(e){PDFJS_P=null;no(e)}};sc.onerror=function(){PDFJS_P=null;no(new Error('pdf.js'))};document.head.appendChild(sc)});return PDFJS_P}
@@ -1302,9 +1306,9 @@ function coaClose(fromPop){var v=document.getElementById('coaV');if(!v)return;
 function coaView(f,bytes,url){
  var old=document.getElementById('coaV');if(old)old.remove();
  var v=document.createElement('div');v.id='coaV';
- v.innerHTML='<div class="cvH"><button type="button" class="cvB" onclick="coaClose()">&#8249; Back</button><b>'+esc(f.name||'COA')+'</b><span class="cvZ"><button type="button" onclick="coaSaveCur()" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button><button type="button" onclick="coaZoom(-1)" aria-label="Zoom out">&minus;</button><button type="button" onclick="coaZoom(1)" aria-label="Zoom in">+</button></span></div><div class="cvS" id="cvS"><div class="cvP" id="cvP"><div class="cvL"><span class="sp"></span> Opening COA...</div></div></div>';
+ v.innerHTML='<div class="cvH"><button type="button" class="cvB" onclick="coaClose()">&#8249; Back</button><b>'+esc(f.name||'COA')+'</b><span class="cvZ"><button type="button" onclick="coaSaveCur()" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button></span></div><div class="cvW"><div class="cvS" id="cvS"><div class="cvP" id="cvP"><div class="cvL"><span class="sp"></span> Opening COA...</div></div></div><div class="cvT" id="cvT"><i></i></div><div class="cvN" id="cvN"></div></div>';
  document.body.appendChild(v);COAV=1;try{history.pushState({v:HV,coav:1},'','#'+HV)}catch(e){}
- window.__cvz=1;COACUR={f:f,b:bytes};var P=document.getElementById('cvP');
+ window.__cvz=1;COACUR={f:f,b:bytes};var P=document.getElementById('cvP');coaGestures();
  var fail=function(){P.innerHTML='<div class="cvL"><p>Could not show this file here.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+url+'" target="_blank" download="'+esc(f.name||'COA.pdf')+'">Download the COA</a></div>'};
  if(/^image\//i.test(f.mime||'')){P.innerHTML='<img class="cvC" src="'+url+'" alt="">';return}
  pdfjsLoad().then(function(lib){return lib.getDocument({data:bytes.slice(0)}).promise}).then(function(doc){
@@ -1315,10 +1319,37 @@ function coaView(f,bytes,url){
    var c=document.createElement('canvas');c.className='cvC';c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=(window.__cvz*100)+'%';P.appendChild(c);
    return pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise})})})(n);
   return chain}).catch(fail)}
-function coaZoom(d){var z=Math.max(1,Math.min(3,(window.__cvz||1)+d*.5));window.__cvz=z;[].forEach.call(document.querySelectorAll('#cvP .cvC'),function(c){c.style.width=(z*100)+'%'})}
+function coaGestures(){
+ var S=document.getElementById('cvS'),P=document.getElementById('cvP'),T=document.getElementById('cvT'),N=document.getElementById('cvN');if(!S||!P||!T)return;
+ var g=null,idle=null;
+ function dist(a,b){return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)}
+ S.addEventListener('touchstart',function(e){if(e.touches.length===2){var a=e.touches[0],b=e.touches[1],r=S.getBoundingClientRect();
+  g={d0:dist(a,b),z0:window.__cvz||1,cx:(a.clientX+b.clientX)/2-r.left,cy:(a.clientY+b.clientY)/2-r.top,k:1};
+  g.fx=S.scrollLeft+g.cx;g.fy=S.scrollTop+g.cy;P.style.transformOrigin=g.fx+'px '+g.fy+'px';P.style.willChange='transform'}},{passive:true});
+ S.addEventListener('touchmove',function(e){if(g&&e.touches.length===2){e.preventDefault();var k=dist(e.touches[0],e.touches[1])/g.d0;k=Math.max(1/g.z0,Math.min(3/g.z0,k));g.k=k;P.style.transform='scale('+k+')'}},{passive:false});
+ function end(e){if(!g||e.touches.length>=2)return;var z=Math.max(1,Math.min(3,g.z0*g.k)),f=z/g.z0,fx=g.fx,fy=g.fy,cx=g.cx,cy=g.cy;g=null;
+  P.style.transform='';P.style.willChange='';window.__cvz=z;[].forEach.call(P.querySelectorAll('.cvC'),function(c){c.style.width=(z*100)+'%'});
+  S.scrollLeft=fx*f-cx;S.scrollTop=fy*f-cy;sync()}
+ S.addEventListener('touchend',end,{passive:true});S.addEventListener('touchcancel',end,{passive:true});
+ var pages=function(){return P.querySelectorAll('.cvC')};
+ function sync(){var h=S.scrollHeight,c=S.clientHeight;if(h<=c+4){T.style.opacity=0;return}
+  var th=Math.max(48,c*c/h),max=c-th,y=(S.scrollTop/(h-c))*max;T.firstChild.style.height=th+'px';T.firstChild.style.transform='translate3d(0,'+y+'px,0)';
+  T.style.opacity=1;clearTimeout(idle);idle=setTimeout(function(){if(!T.classList.contains('on'))T.style.opacity=.55},1500);return {th:th,max:max}}
+ S.addEventListener('scroll',sync,{passive:true});window.__cvsync=sync;
+ var drag=null;
+ function pg(){var h=S.scrollHeight,n=pages().length||1;return Math.min(n,Math.max(1,Math.floor((S.scrollTop+S.clientHeight/2)/(h/n))+1))}
+ T.addEventListener('pointerdown',function(e){var m=sync();if(!m)return;T.classList.add('on');T.style.opacity=1;try{T.setPointerCapture(e.pointerId)}catch(_){}
+  var ir=T.firstChild.getBoundingClientRect();drag={y0:e.clientY,s0:S.scrollTop,grab:(e.clientY>=ir.top&&e.clientY<=ir.bottom)?0:1,th:m.th,max:m.max};
+  if(drag.grab){var r=T.getBoundingClientRect();var y=Math.max(0,Math.min(m.max,e.clientY-r.top-m.th/2));S.scrollTop=y/m.max*(S.scrollHeight-S.clientHeight);drag.y0=e.clientY;drag.s0=S.scrollTop}
+  N.textContent=pg()+' / '+(pages().length||1);N.classList.add('on');e.preventDefault()});
+ T.addEventListener('pointermove',function(e){if(!drag)return;var dy=e.clientY-drag.y0;S.scrollTop=drag.s0+dy/drag.max*(S.scrollHeight-S.clientHeight);N.textContent=pg()+' / '+(pages().length||1)});
+ function up(){if(!drag)return;drag=null;T.classList.remove('on');N.classList.remove('on');sync()}
+ T.addEventListener('pointerup',up);T.addEventListener('pointercancel',up);
+ new MutationObserver(function(){sync()}).observe(P,{childList:true});
+}
 
 function coaSave(f,bytes){var url=URL.createObjectURL(new Blob([bytes],{type:f.mime||'application/pdf'}));var a=document.createElement('a');a.href=url;a.download=f.name||'COA.pdf';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(url)},4000)}
-function coaDl(k,btn){if(btn)btn.disabled=true;google.script.run.withSuccessHandler(function(f){if(btn)btn.disabled=false;coaSave(f,Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)}))}).withFailureHandler(function(e){if(btn)btn.disabled=false;alert(e.message||e)}).getCoa(k,'')}
+function coaDl(k,btn){if(btn)btn.disabled=true;google.script.run.withSuccessHandler(function(f){if(btn)btn.disabled=false;f.name=coaFname(k,'',f.name);coaSave(f,Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)}))}).withFailureHandler(function(e){if(btn)btn.disabled=false;alert(e.message||e)}).getCoa(k,'')}
 function openCoa2(id,btn){
   var old=btn.textContent;btn.textContent='Loading COA...';btn.disabled=true;
   google.script.run.withSuccessHandler(function(f){
@@ -1635,7 +1666,7 @@ function openCoa(k,btn,which){
     btn.textContent=old;btn.disabled=false;
     var bytes=Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)});
     var url=URL.createObjectURL(new Blob([bytes],{type:f.mime}));
-    coaView(f,bytes,url);
+    f.name=coaFname(k,which,f.name);coaView(f,bytes,url);
   }).withFailureHandler(function(e){btn.textContent=old;btn.disabled=false;alert(e.message||e)}).getCoa(k,which||'');
 }
 
@@ -2995,9 +3026,15 @@ html.dk body .stats .chip span{color:#9fb0aa!important}
 #coaV .cvH b{flex:1;min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 #coaV .cvB,#coaV .cvZ button{background:none;border:0;color:var(--ac,#0a7a5c);font-size:16px;font-weight:700;padding:8px 6px;min-width:40px}
 #coaV .cvZ{display:flex}
-#coaV .cvS{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+#coaV .cvW{position:relative;flex:1;min-height:0;display:flex}
+#coaV .cvS{flex:1;min-width:0;touch-action:pan-x pan-y;overscroll-behavior:contain;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
 #coaV .cvP{display:block;padding:8px;min-width:0}
 #coaV .cvC{display:block;margin:0 auto 10px;background:#fff;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.25);max-width:none;height:auto}
+#coaV .cvT{position:absolute;right:0;top:6px;bottom:6px;width:30px;touch-action:none;opacity:0;transition:opacity .25s;z-index:3}
+#coaV .cvT i{position:absolute;right:3px;top:0;width:6px;border-radius:6px;background:var(--ac,#0a7a5c);opacity:.85;transition:width .15s,right .15s;will-change:transform}
+#coaV .cvT.on i{width:10px;right:2px}
+#coaV .cvN{position:absolute;right:46px;top:50%;transform:translateY(-50%);background:rgba(20,24,22,.92);color:#fff;font-size:15px;font-weight:700;padding:8px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .15s}
+#coaV .cvN.on{opacity:1}
 #coaV .cvL{padding:40px 20px;text-align:center;color:var(--sub)}
 @media (prefers-reduced-motion:reduce){#coaV,#coaV.out{animation:none}}
 .crow .pri{order:1}.crow .sq:not(.dlq){order:2}.crow .atw.sqw{order:3}.crow .dlq{order:4}
