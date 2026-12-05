@@ -1054,7 +1054,7 @@ function shWaRows(r,txt){
  return out.map(function(c){return '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+c.number+'?text='+encodeURIComponent(txt)+'">'+W+''+wlHtml(c)+'</a>'}).join('')}
 function shStep2(r,txt){
  var o=$('sheet');if(o)o.remove();
- var rows=shWaRows(r,txt);
+ var rows='';/* COA contacts belong to Request COA only, not to a plain share */
  var d=document.createElement('div');d.id='sheet';
  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>PDF sent</h3><div class="msg ok">Now send the details in the same chat.</div>'+(rows?'<p class="muted">Tap who you sent it to. WhatsApp opens with the details ready - you only press send.</p>'+rows:'')+'<button class="btn alt" id="sh2Go">Send the details another way</button><button class="btn alt" onclick="closeSheet()">Done</button></div>';
  document.body.appendChild(d);
