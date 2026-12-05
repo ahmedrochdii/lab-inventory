@@ -566,6 +566,22 @@ body.slw::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;z-inde
 @keyframes slwS{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
 @media (prefers-reduced-motion:reduce){#sy .dot{animation:none;opacity:.85}body.slw::after{animation:none;transform:none;opacity:.55}#sy .p{transition:none}}
 </style>
+<style id="pb">
+html.vtg::view-transition-old(root){animation:vtfOut .19s cubic-bezier(.4,0,.2,1) both}
+html.vtg::view-transition-new(root){animation:vtfIn .19s cubic-bezier(.4,0,.2,1) both}
+html.vtg[data-vtk="back"]::view-transition-old(root){animation:vtbOut .19s cubic-bezier(.4,0,.2,1) both}
+html.vtg[data-vtk="back"]::view-transition-new(root){animation:vtbIn .19s cubic-bezier(.4,0,.2,1) both}
+@keyframes vtfIn{from{opacity:.4;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+@keyframes vtfOut{from{opacity:1}to{opacity:.55}}
+@keyframes vtbIn{from{opacity:.4;transform:translate3d(0,-10px,0)}to{opacity:1;transform:none}}
+@keyframes vtbOut{from{opacity:1}to{opacity:.55}}
+#check .sbox{position:sticky;top:56px;z-index:6;padding:10px 0;margin:-10px 0 0;background:#f6f7f8}
+html.dk #check .sbox{background:#000}
+#results .card{cursor:pointer}
+#results .card.yel::before{width:4px}
+html.dk #results .card.yel::before{box-shadow:0 0 12px rgba(216,161,42,.62)}
+@media (prefers-reduced-motion:reduce){html.vtg::view-transition-old(root),html.vtg::view-transition-new(root){animation:none!important}}
+</style>
 </head>
 <body>
 <style id="cbcss">#cbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
@@ -861,16 +877,28 @@ function go(v,noHist){mFin();
     /* card morph disabled: layout-heavy on phones */
     if(m===1)r0=mCard(v).getBoundingClientRect()}
   if(m!==1){HBP=HBT=0;hbApply()}
-  ['home','check','add','admin','review'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
-  $('back').classList.toggle('hide',v==='home');if(v!=='check'){$('cbar').classList.add('hide');document.body.classList.remove('cb')}
-  $('title').textContent={home:'R&D inventory system',check:ALL?'All materials':'Check',add:'Add',admin:'Pending approvals',review:'Review & register'}[v];
-  if(v==='admin'){loadPending()}
-  if(v==='check'){$('cbar').classList.toggle('hide',!(ALL&&v==='check'));document.body.classList.toggle('cb',!!ALL);if(ALL){syncF();syncC()}}
-  if(m!==1)window.scrollTo(0,0);
-  HV=v;
+  if(HV&&HV!==v)SCY[HV]=window.scrollY;
+  var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
   var sec=$(v);
-  if(m){mMorph(from,v,r0)}
-  else if(sec){sec.classList.remove('scIn','scBk');void sec.offsetWidth;sec.classList.add(v==='home'?'scBk':'scIn');if(from!==v){var H=document.documentElement;H.classList.add('mvg');clearTimeout(window.__mvt);window.__mvt=setTimeout(function(){H.classList.remove('mvg')},340)}}
+  function muts(){
+    ['home','check','add','admin','review'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
+    $('back').classList.toggle('hide',v==='home');if(v!=='check'){$('cbar').classList.add('hide');document.body.classList.remove('cb')}
+    $('title').textContent={home:'R&D inventory system',check:ALL?'All materials':'Check',add:'Add',admin:'Pending approvals',review:'Review & register'}[v];
+    if(v==='check'){$('cbar').classList.toggle('hide',!(ALL&&v==='check'));document.body.classList.toggle('cb',!!ALL);if(ALL){syncF();syncC()}}
+    if(m!==1){if(v==='check'&&SCY.check){var y=SCY.check;requestAnimationFrame(function(){window.scrollTo(0,y)})}else window.scrollTo(0,0)}
+    HV=v;
+  }
+  if(v==='admin'){loadPending()}
+  if(m===1){muts()}
+  else if(document.startViewTransition&&!RM&&from!==v){
+    var H=document.documentElement;H.classList.add('vtg');H.setAttribute('data-vtk',v==='home'?'back':'fwd');
+    try{var vt=document.startViewTransition(muts);vt.finished.catch(function(){}).then(function(){H.classList.remove('vtg');H.removeAttribute('data-vtk')})}
+    catch(e){H.classList.remove('vtg');H.removeAttribute('data-vtk');muts()}
+  }else{
+    muts();
+    if(sec&&!RM&&from!==v){sec.classList.remove('scIn','scBk');void sec.offsetWidth;sec.classList.add(v==='home'?'scBk':'scIn');var H2=document.documentElement;H2.classList.add('mvg');clearTimeout(window.__mvt);window.__mvt=setTimeout(function(){H2.classList.remove('mvg')},340)}
+  }
+  if(m)mMorph(from,v,r0);
   if(!noHist){try{history.pushState({v:v},'','#'+v)}catch(e){}}
 }
 (function(){try{history.replaceState({v:'home'},'','#'+HV)}catch(e){}})();
@@ -1045,6 +1073,9 @@ function whoUi(){var e=$('whoLine'),w=whoGet();if(e)e.innerHTML=w?'Name on this 
 function whoEdit(){var e=$('whoLine');e.innerHTML='<input id="whoIn" value="'+esc(whoGet())+'" style="width:60%;display:inline-block;margin:0;padding:8px 10px;font-size:15px"> <button class="btn" style="display:inline-block;width:auto;margin:0;padding:8px 14px;font-size:14px" onclick="whoSave()">Save</button>';$('whoIn').focus()}
 function whoSave(){var v=$('whoIn').value.trim();try{localStorage.setItem('who1',v)}catch(e){}var b=$('aBy');if(b)b.value=v;whoUi()}
 
+var SCY={};
+function railGo(st){if(!st)return;FILTER=st;ALL=1;syncF();syncC();doSearch();try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){window.scrollTo(0,0)}}
+document.addEventListener('click',function(e){var t=e.target;if(!t||!t.closest)return;var c=t.closest('#results .card');if(!c)return;var r=c.getBoundingClientRect();if(e.clientX-r.left>26)return;var st=c.classList.contains('red')?'red':c.classList.contains('yel')?'yel':c.classList.contains('grn')?'grn':'';if(!st)return;e.preventDefault();e.stopPropagation();railGo(st)},true);
 var SUG=[];
 function osa(a,b){var n=a.length,m=b.length,d=[],i,j;for(i=0;i<=n;i++){d[i]=[i]}for(j=1;j<=m;j++)d[0][j]=j;
  for(i=1;i<=n;i++)for(j=1;j<=m;j++){var c=a.charAt(i-1)===b.charAt(j-1)?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);if(i>1&&j>1&&a.charAt(i-1)===b.charAt(j-2)&&a.charAt(i-2)===b.charAt(j-1))d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[n][m]}
