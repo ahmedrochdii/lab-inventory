@@ -257,6 +257,16 @@ html.dk .dkb{background:rgba(255,255,255,.07);border-color:#ffffff1a;box-shadow:
 html.dk .dkk{background:linear-gradient(150deg,color-mix(in srgb,var(--h1) 52%,#000),color-mix(in srgb,var(--ac) 52%,#000));box-shadow:none}
 html.dk .cam,html.dk .wa,html.dk #upd button,html.dk #dock i,html.dk [data-role=owner]{background:linear-gradient(135deg,color-mix(in srgb,var(--h1) 52%,#000),color-mix(in srgb,var(--ac) 52%,#000))!important;box-shadow:none}
 .gprim,.btn:not(.alt):not(.red),.big,.hb2,.cam,.wa,[data-role=owner],.dkk{outline:1px solid color-mix(in srgb,var(--acx) 30%,transparent);outline-offset:-1px}
+.card.ct{padding:12px 14px;margin-bottom:8px;min-width:0;max-width:100%;overflow:hidden}
+.card.ct .ctTop{display:flex;align-items:center;gap:8px;min-width:0}
+.card.ct .ctName{flex:1 1 0;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.ct .ctBadge{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.3px;color:var(--sub)}
+.card.ct .ctRole{font-size:12.5px;margin-top:2px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card.ct .ctNum{font-size:12.5px;margin-top:1px;color:var(--sub)}
+.card.ct .ctToggle{width:100%;margin:10px 0 0;padding:8px 6px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card.ct .ctToggle.on{color:var(--acx);border-color:var(--acs2)}
+.card.ct .ctActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.card.ct .ctActs .btn{width:100%;margin:0;padding:8px 6px;font-size:13px;min-width:0}
 </style><style id="rich">
 body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--h1) 20%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--h2) 18%,transparent),transparent 55%),radial-gradient(800px 600px at 50% 110%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 60%),linear-gradient(180deg,#f6fbf9,#eef3fb 60%,#f7efe9) fixed}
 .big{background:linear-gradient(135deg,var(--h1),var(--ac) 55%,var(--h2))!important;color:var(--on)!important;border:0;box-shadow:0 14px 34px var(--acs2),inset 0 1px 0 #ffffff55!important;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s!important;will-change:transform}
@@ -1396,15 +1406,15 @@ function ctRender(){
   if(!CONTACTS.length){b.innerHTML='<div class="msg info">No contacts yet. Add the QC doctors and the purchasing people you ask for a COA.</div>';return}
   b.innerHTML=CONTACTS.map(function(c,i){
     var on=c.ask!==false;
-    return '<div class="card ct" style="padding:12px 14px;margin-bottom:8px">'+
-      '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">'+esc(c.name)+'</b>'+
-      (c.title?'':'<span class="muted" style="font-size:11.5px;font-weight:700;letter-spacing:.3px">'+(c.kind==='purchasing'?'PURCHASING':'QC')+'</span>')+'</div>'+
-      '<div class="muted" style="font-size:12.5px;margin-top:3px">'+esc(c.title||'')+(c.title?' &middot; ':'')+esc(fmtPhone(c.number))+'</div>'+
-      '<div style="display:flex;gap:8px;margin-top:10px">'+
-      '<button class="btn alt" type="button" style="flex:1;padding:8px;font-size:13px" onclick="ctAsk('+i+')">'+(on?'&#10003; Asked for COA':'Ask for COA off')+'</button>'+
-      '<button class="btn alt" type="button" style="flex:1;padding:8px;font-size:13px" onclick="ctEdit('+i+')">Edit</button>'+
-      '<button class="btn alt" type="button" style="flex:0 0 auto;padding:8px 12px;font-size:13px" onclick="ctDel('+i+')">Delete</button>'+
-      '</div></div>';
+    return '<div class="card ct">'+
+      '<div class="ctTop"><b class="ctName">'+esc(c.name)+'</b>'+
+      (c.title?'':'<span class="ctBadge">'+(c.kind==='purchasing'?'PURCHASING':'QC')+'</span>')+'</div>'+
+      (c.title?'<div class="ctRole">'+esc(c.title)+'</div>':'')+
+      '<div class="ctNum">'+esc(fmtPhone(c.number))+'</div>'+
+      '<button class="btn alt ctToggle'+(on?' on':'')+'" type="button" onclick="ctAsk('+i+')">'+(on?'&#10003; Asked for COA':'Ask for COA off')+'</button>'+
+      '<div class="ctActs"><button class="btn alt" type="button" onclick="ctEdit('+i+')">Edit</button>'+
+      '<button class="btn alt" type="button" onclick="ctDel('+i+')">Delete</button></div>'+
+      '</div>';
   }).join('');
 }
 function ctMsg(t,ok){var e=document.getElementById('ctMsg');if(e)e.innerHTML=t?'<div class="msg '+(ok?'ok':'err')+'">'+esc(t)+'</div>':''}
