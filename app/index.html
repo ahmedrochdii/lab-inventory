@@ -873,7 +873,7 @@ function pdfShare(r,txt){
 
 function takeCard(i){var r=LAST[i];if(!r||$('sheet'))return;var w=whoGet();
  var d=document.createElement('div');d.id='sheet';
- d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Take: '+esc(r.n)+'</h3><label>Your name *</label><input id="tkWho" value="'+esc(w)+'" autocomplete="off"><label>Approximate amount remaining (optional)</label><input id="tkRem" placeholder="e.g. 200 g" autocomplete="off"><div id="tkSt"></div><button class="btn" id="tkGo" onclick="takeGo('+i+')">Confirm</button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
+ d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Remaining: '+esc(r.n)+'</h3><label>Your name *</label><input id="tkWho" value="'+esc(w)+'" autocomplete="off"><label>Approximate amount remaining (optional)</label><input id="tkRem" placeholder="e.g. 200 g" autocomplete="off"><div id="tkSt"></div><button class="btn" id="tkGo" onclick="takeGo('+i+')">Confirm</button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
  document.body.appendChild(d)}
 function takeGo(i){var r=LAST[i],who=$('tkWho').value.trim(),rem=$('tkRem').value.trim();if(!who){$('tkSt').innerHTML='<div class="msg err">Your name is required.</div>';return}
  try{localStorage.setItem('who1',who)}catch(e){}
@@ -1129,7 +1129,7 @@ function openCard(i,el){
    '<div class="ph" id="cdph" style="margin:16px 0 0">'+(r.ph?'<span class="sp"></span>&nbsp;Loading label photo...':'No label photo on file')+'</div></div>';
   document.body.appendChild(w);
   var cd=w.querySelector('.cd'),bk=w.querySelector('.bk2');
-  try{if(r.ph){var pe=$('cdph'),pk=pe.offsetTop+34,mx=Math.round(window.innerHeight*.88);if(pk<mx&&pk<cd.scrollHeight-8)cd.style.maxHeight=pk+'px';cd._pk=pk}}catch(e){}
+  try{if(r.ph){var pe=$('cdph'),pk=pe.offsetTop+34,mx=Math.round(window.innerHeight*.86);if(pk<mx&&pk<cd.scrollHeight-8)cd.style.maxHeight=pk+'px';cd._pk=pk}}catch(e){}
   try{
     var a=src.getBoundingClientRect(),b=cd.getBoundingClientRect();
     var sx=Math.max(.2,a.width/b.width),sy=Math.max(.1,a.height/b.height),dx=a.left+a.width/2-(b.left+b.width/2),dy=a.top+a.height/2-(b.top+b.height/2);
@@ -2068,6 +2068,12 @@ header{transform:translateZ(0)}
 #check .hisB{margin-top:12px!important}
 #offb.offl{background:none!important;border:0!important;box-shadow:none!important;padding:8px 0 4px!important;margin:0!important;text-align:center;font-size:12px;font-weight:400;color:var(--sub);opacity:.8}
 #offb.offx{color:#d33}
+.cd{top:6vh!important;bottom:0!important;height:fit-content;left:10px!important;right:10px!important;max-width:590px;padding:24px 22px 22px!important}
+.cd h3{font-size:25px;line-height:1.2;margin:2px 44px 12px 0}
+.cd .kv{font-size:17px;line-height:1.75}
+.cd .btn{min-height:58px;font-size:17.5px}
+.cd .btn.sq{min-width:58px}
+.cd .tag{font-size:14px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
