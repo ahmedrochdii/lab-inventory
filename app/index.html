@@ -665,7 +665,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div class="hello"><b>Utopia Lab</b><span id="sum">Materials tracker</span><div class="dkw" id="dkw"><button type="button" class="dkb" id="dkb" aria-label="Light or dark. Hold for Auto" data-e="l" data-m="l" oncontextmenu="return false"><span class="dkk"></span><svg class="dks" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="dkn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><i class="dkA">Auto</i></button></div></div>
   <div id="banSlot" style="min-height:34px"><div data-role="owner" data-d="inline-flex" style="display:none;align-items:center;gap:6px;margin:2px 0 6px;padding:5px 12px;border-radius:999px;background:var(--ac);color:var(--on);font-size:12.5px;font-weight:650">&#9679; Owner mode &middot; admin tools on</div><div data-role="admin" data-d="inline-flex" style="display:none;align-items:center;gap:6px;margin:2px 0 6px;padding:5px 12px;border-radius:999px;background:var(--acs);color:var(--acx);font-size:12.5px;font-weight:650">&#9679; Co-admin</div></div>
   <div id="whoLine" class="muted" style="margin:0 0 8px;font-size:13px;min-height:20px"></div>
-  <div class="stats"><button class="chip red" onclick="quick('red')"><b id="nRed">&ndash;</b><span>Expired</span></button><button class="chip yel" style="animation-delay:.06s" onclick="quick('yel')"><b id="nYel">&ndash;</b><span>Expiring &lt; 3 mo</span></button><button class="chip grn" style="animation-delay:.12s" onclick="quick('grn')"><b id="nGrn">&ndash;</b><span>Valid</span></button></div>
+  <div class="stats"><button class="chip red" onclick="quick('red')"><b id="nRed">&ndash;</b><span>Expired</span></button><button class="chip yel" style="animation-delay:.06s" onclick="quick('yel')"><b id="nYel">&ndash;</b><span>Under 3 mo</span></button><button class="chip grn" style="animation-delay:.12s" onclick="quick('grn')"><b id="nGrn">&ndash;</b><span>Valid</span></button><button class="chip nod" onclick="quick('nod')"><b id="nNod">&ndash;</b><span>No date</span></button></div>
   <div id="hbs"><button class="hb2 c1 big" onclick="ALL=0;FILTER='';go('check')" onpointerdown="hbF(0)"><span class="in"><span class="ic2">&#128269;</span><span class="tx"><b>Check</b><small>Search by name or QC number, or scan a label</small></span></span></button>
   <button class="hb2 c2" onclick="go('add')" onpointerdown="hbF(1)"><span class="in"><span class="ic2" style="font-size:34px;font-weight:300">+</span><span class="tx"><b>Add</b><small>Add or scan a label or certificate</small></span></span></button></div>
     <div data-role="adminnav" style="display:none"><button class="setrow" onclick="go('admin')"><span class="stx"><b>Pending approvals</b><small>Review what people added</small></span><span class="chv">&#8250;</span></button>
@@ -768,7 +768,7 @@ body.cb main{padding-bottom:110px!important}</style>
 </section>
 </main>
 <div id="cbar" class="hide"><div class="r"><button class="cb" data-c="" onclick="setC('')">All</button><button class="cb" data-c="API" onclick="setC('API')">API</button><button class="cb" data-c="Excipient" onclick="setC('Excipient')">Excipient</button><button class="cb" data-c="Flavor" onclick="setC('Flavor')">Flavor</button><button class="cb" data-c="Color" onclick="setC('Color')">Color</button></div>
-<div class="r r2"><button class="fb" data-f="red" onclick="setF('red')">Expired</button><button class="fb" data-f="yel" onclick="setF('yel')">Expiring soon</button><button class="fb" data-f="grn" onclick="setF('grn')">Valid</button></div></div>
+<div class="r r2"><button class="fb" data-f="red" onclick="setF('red')">Expired</button><button class="fb" data-f="yel" onclick="setF('yel')">Expiring soon</button><button class="fb" data-f="grn" onclick="setF('grn')">Valid</button><button class="fb" data-f="nod" onclick="setF('nod')">No date</button></div></div>
 
 
 
@@ -1192,9 +1192,8 @@ var FILTER='';
 function setF(f){FILTER=(FILTER===f?'':f);syncF();doSearch()}
 function syncF(){document.querySelectorAll('.fb').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-f')===FILTER)})}
 var ALL=0;function quick(f){ALL=1;CAT='';FILTER=f;go('check');$('q').value='';syncF();loadInv(doSearch)}
-function stats(){var c={red:0,yel:0,grn:0};INV.forEach(function(r){var k=cls(r);if(c[k]!=null)c[k]++});
-  ['red:nRed','yel:nYel','grn:nGrn'].forEach(function(x){var p=x.split(':'),el=$(p[1]),n=c[p[0]],i=0,st=Math.max(1,Math.ceil(n/20));
-    var t=setInterval(function(){i=Math.min(n,i+st);el.textContent=i;if(i>=n)clearInterval(t)},25)})}
+function stats(){var c={red:0,yel:0,grn:0,nod:0};INV.forEach(function(r){var k=cls(r)||'nod';c[k]++});
+  ['red:nRed','yel:nYel','grn:nGrn','nod:nNod'].forEach(function(x){var p=x.split(':'),el=$(p[1]);if(el)el.textContent=c[p[0]]})}
 var PG=[],PGN=0,PGAL=0;
 function paintHits(hits,aliasN){PG=hits||[];PGAL=aliasN||0;PGN=(ALL?120:40);pgDraw()}
 function pgDraw(){var lim=PGN,tot=PG.length,note=tot>lim?'Showing first '+lim+' of '+tot:tot+' result'+(tot===1?'':'s')+(PGAL?' (incl. '+PGAL+' by name/meaning)':'');render(PG.slice(0,lim),note);if(tot>lim){var b=document.createElement('button');b.className='btn alt';b.id='moreB';b.textContent='Show more ('+(tot-lim)+' left)';b.onclick=function(){PGN+=40;pgDraw();try{var y=window.scrollY;requestAnimationFrame(function(){window.scrollTo(0,y)})}catch(e){}};document.getElementById('results').appendChild(b)}}
@@ -1205,7 +1204,7 @@ function doSearch(nof){
   if(q.length<2&&!FILTER&&!ALL){$('results').innerHTML=EMPTY;return}
   var nq=norm(q), words=q.toLowerCase().split(/\s+/).filter(Boolean);
   var hits=INV.filter(function(r){
-    if(FILTER&&cls(r)!==FILTER)return false;
+    if(FILTER&&(cls(r)||'nod')!==FILTER)return false;
     if(q.length<2)return true;
     var name=r.n.toLowerCase();
     return norm(r.l).indexOf(nq)>=0 || words.every(function(w){return name.indexOf(w)>=0});
@@ -1213,9 +1212,9 @@ function doSearch(nof){
   if(q.length<2){hits.sort(function(a,b){return (pExp(a.e)||0)-(pExp(b.e)||0)})}
   var aliasN=0;
   if(q.length>=3){var tm=synTerms(nq).map(norm).filter(function(t){return t.length>=4&&t!==nq});
-   if(tm.length){INV.forEach(function(r){if(hits.indexOf(r)>=0)return;if(FILTER&&cls(r)!==FILTER)return;var nn=norm(r.n);if(tm.some(function(t){return nn.indexOf(t)>=0})){hits.push(r);aliasN++}})}
+   if(tm.length){INV.forEach(function(r){if(hits.indexOf(r)>=0)return;if(FILTER&&(cls(r)||'nod')!==FILTER)return;var nn=norm(r.n);if(tm.some(function(t){return nn.indexOf(t)>=0})){hits.push(r);aliasN++}})}
    if(!nof)synFetch(q)}
-  if(q.length>=3){var rs=relSet(nq);if(Object.keys(rs).length)INV.forEach(function(r){if(hits.indexOf(r)>=0)return;if(FILTER&&cls(r)!==FILTER)return;if(rs[r.n]||rs[r.n+(r.c?' ('+r.c+')':'')]){hits.push(r);aliasN++}})}
+  if(q.length>=3){var rs=relSet(nq);if(Object.keys(rs).length)INV.forEach(function(r){if(hits.indexOf(r)>=0)return;if(FILTER&&(cls(r)||'nod')!==FILTER)return;if(rs[r.n]||rs[r.n+(r.c?' ('+r.c+')':'')]){hits.push(r);aliasN++}})}
   if(CAT){hits=hits.filter(catPass);aliasN=0}
   if(CAT&&!hits.length&&q.length<2){var cl={Flavor:'flavour',Color:'colour'}[CAT]||CAT;$('results').innerHTML='<div class="empty"><div>&#128269;</div><b>No '+esc(cl)+' materials yet</b><span>They will show here as soon as they are added.</span></div>';return}
   if(!hits.length&&q.length>=2){notFound(q);var sg=suggest(q);if(sg.length){SUG=sg;$('results').insertAdjacentHTML('afterbegin','<div class="card in"><h3>Did you mean</h3><div class="kv">'+sg.map(function(x,i){return '<button class="btn alt" style="display:block;text-align:left" onclick="sugGo('+i+')">'+esc(x.t)+(x.n&&x.n!==x.t?' <span class="muted" style="font-size:12px">'+esc(x.n)+'</span>':'')+'</button>'}).join('')+'</div></div>')}return}
@@ -2936,5 +2935,17 @@ html.mvg body{overflow-x:clip}
 @media (prefers-reduced-motion:reduce){#setPanel,section.scIn,.pgx.out{animation:none!important}}
 #setPanel{background:var(--bg)!important;opacity:1!important}
 html.mvg.mvg body header,html.dk.mvg body header,html.mvg.mvg body #cbar,html.dk.mvg body #cbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--sf)!important;will-change:auto}
+
+.stats{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;margin:0 0 14px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .stats .chip,html.dk body .stats .chip{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;padding:11px 2px 10px!important;min-height:64px!important;border-radius:16px!important;border:1px solid var(--cb,rgba(0,0,0,.08))!important;background:var(--cg,rgba(255,255,255,.7))!important;box-shadow:0 4px 14px rgba(0,0,0,.05)!important;position:relative;min-width:0;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body .stats .chip::before,html body .stats .chip+.chip::before{display:none!important;content:none!important}
+html body .stats .chip b{font-size:22px!important;line-height:1!important;font-weight:800!important;letter-spacing:-.02em}
+html body .stats .chip span{font-size:11px!important;line-height:1.15;font-weight:600;text-align:center;color:var(--sub)!important;white-space:normal}
+html body .stats .chip span::before{display:none!important}
+html body .stats .chip:active{transform:scale(.97)}
+.stats .chip.red{--cg:rgba(214,69,69,.10);--cb:rgba(214,69,69,.28)}.stats .chip.yel{--cg:rgba(194,138,0,.11);--cb:rgba(194,138,0,.30)}.stats .chip.grn{--cg:rgba(31,143,86,.10);--cb:rgba(31,143,86,.28)}.stats .chip.nod{--cg:rgba(120,130,140,.10);--cb:rgba(120,130,140,.28)}.stats .chip.nod b{color:var(--sub)}
+html.dk .stats .chip.red{--cg:rgba(214,69,69,.13);--cb:rgba(214,69,69,.30)}html.dk .stats .chip.yel{--cg:rgba(194,138,0,.13);--cb:rgba(194,138,0,.32)}html.dk .stats .chip.grn{--cg:rgba(31,143,86,.14);--cb:rgba(31,143,86,.32)}html.dk .stats .chip.nod{--cg:rgba(255,255,255,.05);--cb:rgba(255,255,255,.12)}
+html.dk body .stats .chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 18px rgba(0,0,0,.28)!important}
+html.dk body .stats .chip span{color:#9fb0aa!important}
 </style>
 </body></html>
