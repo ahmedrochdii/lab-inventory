@@ -626,10 +626,10 @@ body.cb main{padding-bottom:110px!important}</style>
   <details class="adm" id="admD"><summary>Admin tools</summary>
   <div class="ha" id="usrBox" style="font-size:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Users &amp; access</b><button type="button" id="usrSw" class="usrsw" role="switch" aria-checked="false" aria-label="Require approval" onclick="usrToggle()"><span></span></button></div><div id="usrMode" class="muted" style="font-size:12.5px;margin:4px 0 10px">Require approval is off. Everyone can use the app.</div><div id="usrList"></div></div>
   <div class="ha" style="font-size:14px"><button class="btn alt" onclick="loadTakes()">Pending takes</button><div id="ptk"></div></div>
-  <div class="ha" id="thmBox" style="font-size:14px"><b>App colour</b><div class="muted" style="font-size:12px;margin:2px 0 6px">Pick a colour to preview it, then tap Save. Everyone sees it.</div><div class="thm"><button style="background:#0a7a5c" onclick="thPick('green')">Green</button><button style="background:#0a63c9" onclick="thPick('blue')">Blue</button><button style="background:#6d3fc8" onclick="thPick('purple')">Purple</button><button style="background:#d9650a" onclick="thPick('orange')">Orange</button><button style="background:#0c6b7d" onclick="thPick('teal')">Teal navy</button><button style="background:#3a3f47" onclick="thPick('graphite')">Graphite</button></div><div class="cc" id="cc"><input id="thCustom" type="hidden" value="#0a7a5c"><button type="button" class="ccrow" onclick="ccTog()" aria-expanded="false"><span class="ccdot"><i id="ccDot"></i></span><span class="cct"><b>Custom colour</b><small id="ccHex">#0a7a5c</small></span><span class="ccch">&#8250;</span></button><div class="ccp"><div class="ccin"><div class="ccsv" id="ccSV"><u id="ccK"></u></div><div class="cch" id="ccH"><u id="ccHK"></u></div><div class="ccf"><span>#</span><input id="ccIn" maxlength="6" autocapitalize="off" autocomplete="off" spellcheck="false" oninput="ccType(this.value)"></div></div></div></div><button class="btn alt" id="thSave" onclick="thSave()">Save colour</button><div id="thSt" class="muted" style="font-size:12px;margin-top:6px"></div></div>
   <div class="ha" id="coaBox" style="font-size:14px"><span id="coaSt">Suppliers from COA files: not read yet</span><button class="btn alt" onclick="readCoas()">Read suppliers from COAs</button></div>
-  <div class="ha" id="gkBox" style="font-size:14px"><span id="gkSt">Gemini label reader: checking...</span><input id="gkIn" type="password" placeholder="Gemini API key" autocomplete="off" style="margin:8px 0 6px"><button class="btn alt" onclick="saveGk()">Save key</button></div>
+  <div class="ha" id="gkBox" style="font-size:14px"><button class="btn alt" type="button" onclick="gkOpen()" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><span>Gemini label reader</span><span id="gkSt" class="muted" style="font-size:12px;font-weight:600">checking...</span></button></div>
   <div class="ha" id="coBox" style="font-size:14px"><b>People with admin</b><div class="muted" style="font-size:12px;margin:2px 0 6px">A co-admin can approve what people add. Not takes, not settings.</div><div id="coList"></div><input id="coName" placeholder="Person's name" autocomplete="off" style="margin:6px 0"><button class="btn alt" onclick="coMake()">Create code</button><div id="coOut"></div></div>
+  <div class="ha" id="thmBox" style="font-size:14px"><b>App colour</b><div class="muted" style="font-size:12px;margin:2px 0 6px">Pick a colour to preview it, then tap Save. Everyone sees it.</div><div class="thm"><button style="background:#0a7a5c" onclick="thPick('green')">Green</button><button style="background:#0a63c9" onclick="thPick('blue')">Blue</button><button style="background:#6d3fc8" onclick="thPick('purple')">Purple</button><button style="background:#d9650a" onclick="thPick('orange')">Orange</button><button style="background:#0c6b7d" onclick="thPick('teal')">Teal navy</button><button style="background:#3a3f47" onclick="thPick('graphite')">Graphite</button></div><div class="cc" id="cc"><input id="thCustom" type="hidden" value="#0a7a5c"><button type="button" class="ccrow" onclick="ccTog()" aria-expanded="false"><span class="ccdot"><i id="ccDot"></i></span><span class="cct"><b>Custom colour</b><small id="ccHex">#0a7a5c</small></span><span class="ccch">&#8250;</span></button><div class="ccp"><div class="ccin"><div class="ccsv" id="ccSV"><u id="ccK"></u></div><div class="cch" id="ccH"><u id="ccHK"></u></div><div class="ccf"><span>#</span><input id="ccIn" maxlength="6" autocapitalize="off" autocomplete="off" spellcheck="false" oninput="ccType(this.value)"></div></div></div></div><button class="btn alt" id="thSave" onclick="thSave()">Save colour</button><div id="thSt" class="muted" style="font-size:12px;margin-top:6px"></div></div>
   </details></div>
   <button class="btn alt" onclick="ALL=1;CAT='';FILTER='';go('check');$('q').value='';syncF();loadInv(doSearch)" style="margin-top:14px;font-size:14px;padding:10px">&#128203; All materials</button>
   <button id="instBtn" class="btn alt hide" onclick="doInstall()" style="margin-top:12px;font-size:14px;padding:11px">Install app on this phone (no address bar)</button>
@@ -2073,11 +2073,33 @@ function readCoas(){
     }).withFailureHandler(function(e){st.textContent='Error: '+(e.message||e)}).adminCoaSuppliers(ADMIN_KEY,8);
   })();
 }
-function saveGk(){
-  var v=$('gkIn').value.trim();if(!v)return;$('gkSt').textContent='Saving...';
-  google.script.run.withSuccessHandler(function(r){$('gkIn').value='';$('gkSt').textContent='Gemini label reader: key saved ('+r+')'}).withFailureHandler(function(e){$('gkSt').textContent='Error: '+(e.message||e)}).adminSetGeminiKey(ADMIN_KEY,v);
+function gkClose(){var e=document.getElementById('gkSheet');if(e)e.remove()}
+function gkSetState(on){var e=document.getElementById('gkState');var s=document.getElementById('gkSt');var t=on?'Active and working':'No key yet - paste one below';if(e){e.className='msg '+(on?'ok':'err');e.textContent=t}if(s)s.textContent=on?'active':'no key yet'}
+function gkCheck(){google.script.run.withSuccessHandler(function(r){gkSetState(!!r)}).withFailureHandler(function(){var e=document.getElementById('gkState');if(e){e.className='msg err';e.textContent='Could not check the key just now.'}}).adminGeminiStatus(ADMIN_KEY)}
+function gkOpen(){
+  if(document.getElementById('gkSheet'))return;
+  var d=document.createElement('div');d.id='gkSheet';
+  d.innerHTML='<div class="bk" onclick="gkClose()"></div><div class="sh"><h3>Gemini label reader</h3>'+
+   '<div id="gkState" class="msg info">Checking the key...</div>'+
+   '<p class="muted" style="font-size:12.5px;margin:10px 0 4px">Paste a key from Google AI Studio. The free tier is enough for normal use. It stays on the server and is never shown again.</p>'+
+   '<input id="gkIn" type="password" placeholder="Gemini API key (AIza...)" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin:6px 0">'+
+   '<button class="btn" type="button" onclick="gkSave()">Save key</button>'+
+   '<button class="btn alt" type="button" onclick="gkTest()">Test it now</button>'+
+   '<button class="btn alt" type="button" onclick="gkClose()">Close</button>'+
+   '<div id="gkOut"></div></div>';
+  document.body.appendChild(d);gkCheck();
 }
-if(ADMIN_KEY&&IS_OWNER)window.addEventListener('load',function(){try{google.script.run.withSuccessHandler(function(r){var e=$('gkSt');if(e)e.textContent='Gemini label reader: '+(r?'connected':'no key yet - paste it below')}).adminGeminiStatus(ADMIN_KEY)}catch(e){}});
+function gkSave(){
+  var v=$('gkIn').value.trim();
+  if(!v){$('gkOut').innerHTML='<div class="msg err">Paste the key first.</div>';return}
+  $('gkOut').innerHTML='<span class="sp"></span>';
+  google.script.run.withSuccessHandler(function(r){$('gkIn').value='';$('gkOut').innerHTML='<div class="msg ok">Saved. Tap Test it now to be sure it works.</div>';gkSetState(true)}).withFailureHandler(function(e){$('gkOut').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).adminSetGeminiKey(ADMIN_KEY,v);
+}
+function gkTest(){
+  $('gkOut').innerHTML='<span class="sp"></span> Sending a tiny test image...';
+  var b='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  google.script.run.withSuccessHandler(function(r){$('gkOut').innerHTML='<div class="msg ok">The reader answered. It is working.</div>';gkSetState(true)}).withFailureHandler(function(e){$('gkOut').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';gkSetState(false)}).geminiKind(b,'image/png');
+}
 function iso(d,m,y){var M={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
   if(isNaN(m)){m=M[String(m).slice(0,3).toLowerCase()]}else m=+m;
   y=+y;if(y<100)y+=2000;if(!m||m>12)return '';d=+d;
