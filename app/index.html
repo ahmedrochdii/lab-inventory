@@ -884,9 +884,17 @@ function shDo(i,mode,v){var r=LAST[i];if(!r)return;var txt=shText(r,v&&v.link);
  if(v&&v.link&&v.link.open===false)shToast('This COA is private in Drive. People you send it to may need access.');
  var fb=function(){if(mode==='wa')shareCard(i);else shCopy(txt)};
  if(shFiles(v)){
-  navigator.share({files:[v.file],title:r.n}).then(function(){shStep2(r,txt)},function(e){if(e&&e.name==='AbortError')return;fb()});return}
+  navigator.share({files:[v.file],title:r.n}).then(function(){shAuto2(r,txt)},function(e){if(e&&e.name==='AbortError')return;fb()});return}
  if(mode==='wa'){shareCard(i);return}
  if(navigator.share){navigator.share({title:r.n,text:txt}).catch(function(e){if(e&&e.name==='AbortError')return;shCopy(txt)})}else shCopy(txt)}
+function shAuto2(r,txt){
+ shToast('Sending the details...');
+ var p=null;
+ try{p=navigator.share({title:r.n,text:txt})}catch(e){p=null}
+ if(!p){shStep2(r,txt);return}
+ p.then(function(){var t=document.getElementById('shToast');if(t)t.remove()},
+  function(e){if(e&&e.name==='AbortError')return;shStep2(r,txt)});
+}
 function shStep2(r,txt){
  var o=$('sheet');if(o)o.remove();
  var d=document.createElement('div');d.id='sheet';
