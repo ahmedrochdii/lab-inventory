@@ -473,6 +473,7 @@ html.tx body,html.tx .card,html.tx .chip,html.tx .ha,html.tx .btn,html.tx header
 #sheetX.xo .sh{animation:shOut .18s cubic-bezier(.4,0,1,1) forwards}
 #sheetX.xo .cd{animation:cdOut .18s cubic-bezier(.4,0,1,1) forwards}
 #sheetX.xo{pointer-events:none}
+#sheet .bk,#sheetX .bk{z-index:11}#sheet .sh,#sheetX .sh,#sheet .cd,#sheetX .cd{z-index:12}
 #results .card.in:nth-child(2){animation-delay:.03s}#results .card.in:nth-child(3){animation-delay:.06s}#results .card.in:nth-child(4){animation-delay:.09s}#results .card.in:nth-child(5){animation-delay:.12s}#results .card.in:nth-child(n+6){animation-delay:.15s}
 input,select,textarea{transition:border-color .2s,box-shadow .2s,background-color .2s}
 .cam,.gtile,.gmini,.gprim,.big{transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .2s,opacity .2s}
@@ -804,20 +805,22 @@ function go(v,noHist){mFin();
 }
 (function(){try{history.replaceState({v:'home'},'','#'+HV)}catch(e){}})();
 (function(){
-  var SHEET=0, POPPING=0, CARD=0;
+  var SHEET=0, CARD=0, BACK=0;
+  function drop(){BACK++;try{history.back()}catch(e){BACK--}}
   window.addEventListener('popstate',function(e){
-    if(SHEET){POPPING=1;try{closeSheet()}catch(_){}setTimeout(function(){POPPING=0},60);return}
+    if(BACK>0){BACK--;return}
+    if(SHEET){SHEET=0;try{closeSheet()}catch(_){}return}
     if(CARD){CARD=0;try{closeCard()}catch(_){}return}
     var st=e.state||{}, v=st.v||'home';
     if(v!==HV) go(v,true);
   });
   function scan(){
     var has=!!document.getElementById('sheet');
-    if(has&&!SHEET){SHEET=1;try{history.pushState({v:HV,sheet:1},'','#'+HV)}catch(e){}}
-    else if(!has&&SHEET){SHEET=0;if(!POPPING){try{history.back()}catch(e){}}}
+    if(has&&!SHEET){SHEET=1;try{history.pushState({v:HV,sheet:1},'','#'+HV)}catch(e){}try{hap()}catch(e){}}
+    else if(!has&&SHEET){SHEET=0;drop()}
     var cw=document.getElementById('cdw'),hc=!!cw&&!cw.getAttribute('data-cl');
     if(hc&&!CARD){CARD=1;try{history.pushState({v:HV,card:1},'','#'+HV)}catch(e){}}
-    else if(!hc&&CARD&&!cw){CARD=0;try{history.back()}catch(e){}}
+    else if(!hc&&CARD&&!cw){CARD=0;drop()}
   }
   new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
 })();
@@ -1151,7 +1154,7 @@ function phInit(e,im,hn){
  hint()}
 
 function openCard(i,el){
-  var r=LAST[i];if(!r||$('cdw'))return;window.__ci=i;var c=cls(r),src=el||$('rc'+i);hLog('search',r.n,r.l);
+  var r=LAST[i];if(!r||$('cdw'))return;try{hap()}catch(e){}window.__ci=i;var c=cls(r),src=el||$('rc'+i);hLog('search',r.n,r.l);
   var w=document.createElement('div');w.id='cdw';
   w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+
    '<div class="crow">'+(r.coa?'<button class="btn alt pri" onclick="openCoa(\''+r.k+'\',this)">Open COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>':'<button class="btn alt pri" onclick="coaSheet('+i+')">Ask for COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4M12 15.5v.01"/></svg></button>')+(r.coa&&needsCoa(r,c)?'<button class="btn alt sq" aria-label="Ask for retest" title="Ask for retest" onclick="coaSheet('+i+')"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4M12 15.5v.01"/></svg></button>':'')+
@@ -1279,6 +1282,7 @@ function scanShoot(mode){
   var c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
   c.toBlob(function(b){scanClose();var f=new File([b],'scan.jpg',{type:'image/jpeg'});var fake={files:[f],value:''};if(mode==='add')addPhoto(fake);else photoCheck(fake)},'image/jpeg',0.92);
 }
+function hap(){try{if(navigator.vibrate)navigator.vibrate(10)}catch(e){}}
 function closeSheet(){var s=document.getElementById('sheet');if(!s)return;if(s.classList.contains('xo'))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();return}s.id='sheetX';s.classList.add('xo');setTimeout(function(){try{s.remove()}catch(e){}},190)}
 function openCoa(k,btn,which){
   var old=btn.textContent;btn.textContent='Loading COA...';btn.disabled=true;
@@ -2419,7 +2423,7 @@ new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.added
 </script><script id="skJs">
 (function(){['nRed','nYel','nGrn'].forEach(function(id){var el=document.getElementById(id);if(!el)return;function u(){var t=el.textContent.trim();el.classList.toggle('sk',!/^\d+$/.test(t))}u();new MutationObserver(u).observe(el,{childList:true,characterData:true,subtree:true})})})();
 </script><script id="hpJs">
-(function(){if(!navigator.vibrate)return;var last=0;document.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;var t=e.target.closest&&e.target.closest('button,.btn,.hb2,.chip,.ha,.fb,summary,[onclick]');if(!t||t.disabled)return;var n=Date.now();if(n-last<60)return;last=n;try{navigator.vibrate(t.matches('.btn:not(.alt),.big,.hb2')?14:8)}catch(x){}},{passive:true})})();
+
 </script><script id="swJs">
 (function(){var st=null,el=null,W=window.innerWidth,EDGE=26;
 function rm(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
