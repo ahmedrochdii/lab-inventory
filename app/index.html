@@ -513,6 +513,43 @@ html.dk .bk2{background:rgba(0,0,0,.45)!important}
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<style id="polish">
+/* ===== 1. lit action cards ===== */
+#hbs .hb2{box-shadow:0 18px 34px -20px rgba(8,58,44,.55),inset 0 1px 0 rgba(255,255,255,.30)!important}
+#hbs .hb2::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 78% at 18% 0%,rgba(255,255,255,.22),rgba(255,255,255,0) 62%)}
+#hbs .hb2 .ic2{background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.15))!important;border:1px solid rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)!important}
+html.dk #hbs .hb2{box-shadow:0 20px 40px -18px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.16)!important}
+html.dk #hbs .hb2.c1{box-shadow:0 24px 48px -20px rgba(16,163,127,.5),inset 0 1px 0 rgba(255,255,255,.18)!important}
+html.dk #hbs .hb2::after{background:radial-gradient(120% 80% at 18% 0%,rgba(255,255,255,.13),rgba(255,255,255,0) 62%)}
+html.dk #hbs .hb2 .ic2{background:linear-gradient(160deg,rgba(255,255,255,.26),rgba(255,255,255,.09))!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -8px rgba(0,0,0,.6)!important}
+/* ===== 2. one glass stat bar ===== */
+.stats{display:flex!important;gap:0!important;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.05)}
+.stats .chip{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:10px 6px!important;position:relative;gap:7px!important}
+.stats .chip+.chip::before{content:"";position:absolute;left:0;top:24%;bottom:24%;width:1px;background:var(--line)}
+.stats .chip b{font-variant-numeric:tabular-nums;font-size:16px!important}
+.stats .chip span{display:inline-flex;align-items:center;gap:5px;font-size:11px!important;font-weight:600}
+.stats .chip span::before{content:"";width:6px;height:6px;border-radius:50%;background:#d64545;flex:none}
+.stats .chip.yel span::before{background:#c28a00}
+.stats .chip.grn span::before{background:#1f8f56}
+html.dk .stats{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+html.dk .stats .chip span{color:#9fb0aa!important}
+html.dk .stats .chip+.chip::before{background:rgba(255,255,255,.1)}
+html.dk .stats .chip span::before{box-shadow:0 0 8px rgba(214,69,69,.55)}
+html.dk .stats .chip.yel span::before{box-shadow:0 0 8px rgba(194,138,0,.55)}
+html.dk .stats .chip.grn span::before{box-shadow:0 0 8px rgba(31,143,86,.55)}
+/* ===== 3. status rail on result rows ===== */
+#results .card.red,#results .card.yel,#results .card.grn{position:relative;padding-left:19px!important}
+#results .card.red::before,#results .card.yel::before,#results .card.grn::before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:3px;border-radius:3px;background:transparent}
+#results .card.red::before{background:#e0564f}
+#results .card.yel::before{background:#d8a12a}
+#results .card.grn::before{background:#2fae74}
+#results .card .kv{font-variant-numeric:tabular-nums;line-height:1.6}
+#results .card .more{font-size:11px!important;opacity:.55;margin-top:9px;border-top:1px solid var(--line);padding-top:8px}
+html.dk #results .card.red::before{box-shadow:0 0 10px rgba(224,86,79,.45)}
+html.dk #results .card.yel::before{box-shadow:0 0 10px rgba(216,161,42,.45)}
+html.dk #results .card.grn::before{box-shadow:0 0 10px rgba(47,174,116,.45)}
+html.dk #results .card .more{border-top-color:rgba(255,255,255,.06)}
+</style>
 </head>
 <body>
 <style id="cbcss">#cbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
