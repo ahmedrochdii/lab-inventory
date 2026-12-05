@@ -1550,16 +1550,19 @@ function ctEdit(i){
    '<label class="ctl">Name *</label><input id="ctName" value="'+esc(c.name)+'" autocomplete="off" placeholder="Dr ...">'+
    '<label class="ctl">Section</label><input type="hidden" id="ctKind" value="'+(c.kind==='purchasing'?'purchasing':'qc')+'"><div class="ctseg"><button type="button" data-k="qc" class="'+(c.kind!=='purchasing'?'on':'')+'" onclick="ctSeg(this)">QC raw material</button><button type="button" data-k="purchasing" class="'+(c.kind==='purchasing'?'on':'')+'" onclick="ctSeg(this)">Purchasing</button></div>'+
    '<label class="ctl">Title</label><input type="hidden" id="ctTitle" value="'+esc(c.title||'')+'"><button type="button" class="ctfield" id="ctTf" onclick="ctPickOpen()"><span id="ctTv">'+esc(c.title||'None')+'</span><i>&#9662;</i></button><div id="ctPk"></div>'+
-   '<label class="ctl">Phone</label><div class="ctph"><span class="ctcc">+20</span><input id="ctNum" value="'+esc(ctLocal(c.number))+'" inputmode="tel" autocomplete="off" placeholder="010 1234 5678"></div>'+
+   '<label class="ctl">Phone</label><div class="ctph"><span class="ctcc">+20</span><input id="ctNum" value="'+esc(ctLocal(c.number))+'" inputmode="tel" oninput="ctInp(this)" autocomplete="off" placeholder="101 000 0000"></div>'+
    '<div id="ctSt"></div>'+
    '<button class="btn" type="button" id="ctGo" onclick="ctSaveEdit('+i+')">Save</button>'+
    '<button class="btn alt" type="button" onclick="ctClose()">Cancel</button></div>';
   document.body.appendChild(d);
 }
 function ctNorm(t){var d=String(t||'').replace(/[^\d+]/g,'');if(d.charAt(0)==='+')d=d.slice(1);else if(d.indexOf('00')===0)d=d.slice(2);else if(/^01\d{9}$/.test(d))d='20'+d.slice(1);return d.replace(/\D/g,'')}
-function ctPickContact(){try{navigator.contacts.select(['name','tel'],{multiple:false}).then(function(r){if(!r||!r.length)return;var c=r[0],n=(c.name&&c.name[0])||'',t=(c.tel&&c.tel[0])||'';var a=$('ctName'),b=$('ctNum');if(a&&n)a.value=n;if(b&&t)b.value=ctLocal(ctNorm(t));if(!t&&window.shToast)shToast('That contact has no phone number. Type it in.')}).catch(function(){})}catch(e){}}
-function ctLocal(n){var d=String(n||'').replace(/\D/g,'');if(d.indexOf('20')===0&&d.length>=12)return '0'+d.slice(2);return d}
-function ctE164(v){var d=String(v||'').replace(/\D/g,'');if(d.indexOf('0020')===0)d=d.slice(2);if(d.indexOf('20')===0&&d.length>=12)return d;d=d.replace(/^0+/,'');return d?'20'+d:''}
+function ctPickContact(){try{navigator.contacts.select(['name','tel'],{multiple:false}).then(function(r){if(!r||!r.length)return;var c=r[0],n=(c.name&&c.name[0])||'',t=(c.tel&&c.tel[0])||'';var a=$('ctName'),b=$('ctNum');if(a&&n)a.value=n;if(b&&t)b.value=ctFmt(t);if(!t&&window.shToast)shToast('That contact has no phone number. Type it in.')}).catch(function(){})}catch(e){}}
+function ctDig(v){var d=String(v||'').replace(/\D/g,'');if(d.indexOf('0020')===0)d=d.slice(4);else if(d.indexOf('20')===0&&d.length>=12)d=d.slice(2);return d.replace(/^0+/,'').slice(0,10)}
+function ctFmt(v){var d=ctDig(v);return d.length>6?d.slice(0,3)+' '+d.slice(3,6)+' '+d.slice(6):d.length>3?d.slice(0,3)+' '+d.slice(3):d}
+function ctLocal(n){return ctFmt(n)}
+function ctE164(v){var d=ctDig(v);return d?'20'+d:''}
+function ctInp(e){e.value=ctFmt(e.value)}
 function ctSeg(b){var p=b.parentNode;[].forEach.call(p.children,function(x){x.classList.toggle('on',x===b)});$('ctKind').value=b.getAttribute('data-k')}
 function ctTitleList(cur){var l=['Specialist','Senior','Supervisor','Section head','Manager'];if(cur&&l.indexOf(cur)<0)l.push(cur);return l}
 function ctPickOpen(){var sh=document.querySelector('#sheet.ctS');if(!sh)return;var cur=$('ctTitle').value;
@@ -1571,7 +1574,7 @@ function ctClose(){if(document.querySelector('#sheet.ctS'))closeSheet()}
 function ctSaveEdit(i){
   var name=$('ctName').value.trim(),num=ctE164($('ctNum').value),title=$('ctTitle').value.trim(),kind=$('ctKind').value==='purchasing'?'purchasing':'qc',ask=true;
   if(!name){$('ctSt').innerHTML='<div class="msg err">Name is required.</div>';return}
-  if(num.length!==12){$('ctSt').innerHTML='<div class="msg err">Enter the phone number, like 010 1234 5678.</div>';return}
+  if(num.length!==12||num.charAt(2)!=='1'){$('ctSt').innerHTML='<div class="msg err">Enter the phone number, like 010 1234 5678 (after +20, 10 digits).</div>';return}
   var c=i>=0?CONTACTS[i]:{id:'c'+Date.now().toString(36)};
   c.name=name;c.number=num;c.title=title;c.kind=kind;c.ask=ask;
   if(i<0)CONTACTS.push(c);
@@ -2093,6 +2096,8 @@ function summary(){
   if(m){if(m.name)f.push('name'+src('name',m.name));if(m.lot)f.push((/^RM/.test(m.lot)?'QC':'batch')+src('lot',m.lot));if(m.mfg)f.push('MFG'+src('mfg',m.mfg));if(m.exp)f.push('EXP'+src('exp',m.exp));if(m.qty)f.push('qty'+src('qty',m.qty));
    if(oks.length&&!m.mfg&&!m.exp)extra+=' No MFG or EXP date is printed on these photos (a sampling or issue date is not used), so those two stay empty.';
    var cd=oks.map(function(o){return o.code}).filter(Boolean)[0],wr=oks.map(function(o){return o.wrr}).filter(Boolean)[0];
+   var ex=oks.map(function(o){var r=[];if(o.kind)r.push(o.kind);if(o.net)r.push('net '+o.net);if(o.tare)r.push('tare '+o.tare);if(o.gross)r.push('gross '+o.gross);return r}).filter(function(r){return r.length})[0];
+   if(ex)extra+=' Label type and weights: '+esc(ex.join(', '))+'.';
    if(cd||wr)extra+=' Also read: '+(cd?'material code '+esc(cd):'')+(cd&&wr?', ':'')+(wr?'WRR '+esc(wr):'')+' (put in Remarks).'}
   var rd=PINFO.filter(function(p){return p.st==='read'}).length;
   if(m&&m.low&&m.low.length){var nm={name:'name',lot:'batch/lot',wrr:'WRR',qty:'quantity'};extra+=' <b>Please double-check: '+m.low.map(function(k){return nm[k]||k}).join(', ')+'</b> (the photos disagree or the text was partly hidden).'}
@@ -2100,12 +2105,53 @@ function summary(){
   if(f.length)h+='Filled from the photos: '+esc(f.join(', '))+'. Please check every field before sending. ';
   if($('aSrc').value!=='Purchased'&&!$('aSrc').getAttribute('data-u')&&/^RM\d{6}$/.test($('aLot').value.trim()))h+='Utopia RM label, so Source is set to Dispensed (from warehouse). ';
   h+=extra;
-  if(bad.length)h+='Photo '+bad.join(', ')+' could not be read (bad angle, blur or glare): retake it or add another photo of the label from a different angle. ';
+  if(bad.length)h+='<span dir="auto">Photo '+bad.join(', ')+': \u0627\u0644\u0635\u0648\u0631\u0629 \u0645\u0634 \u0648\u0627\u0636\u062d\u0629\u060c \u0635\u0648\u0651\u0631\u0647\u0627 \u062a\u0627\u0646\u064a \u0641\u064a \u0646\u0648\u0631 \u0643\u0648\u064a\u0633.</span> '+bad.map(function(n){return esc(PWHY[n-1]||'')}).filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i}).join(' ')+' ';
+  if(window.GEMNOTES&&GEMNOTES.length&&oks.length)h+='<b>Note:</b> '+GEMNOTES.filter(function(v,i,a){return a.indexOf(v)===i}).map(esc).join(' ')+' ';
   if(ADDQ.length||ADDBUSY)h+='<span class="sp"></span>';
   return h+'</div>';
 }
 var PGEM={},PMIME={};
+function finishRead(idx,resolve){
+  var oks=PINFO.filter(function(p){return p.st==='ok'&&p.parse}).map(function(p){return p.parse});
+  if(oks.length)applyParsed(mergeParsed(oks));
+  photoBad=!oks.length;
+  $('aStatus').innerHTML=summary();resolve();
+}
+function gemPrep(c){var o=c;try{o=enhance(c)||c}catch(e){o=c}return o}
+function gemRead2(b64,mt){
+  function hedged(){return new Promise(function(res){
+    var n=0,done=0,t;function ok(g){if(done)return;if(g){done=1;clearTimeout(t);res(g)}else if(++n>=2){done=1;clearTimeout(t);res(null)}}
+    gemRead(b64,mt).then(ok);
+    t=setTimeout(function(){if(!done){gemRead(b64,mt).then(ok)}else return},16000);
+    setTimeout(function(){},0);
+  })}
+  return hedged().then(function(g){
+    if(g)return g;
+    var why=GEMERR;
+    return new Promise(function(res){
+      var im=new Image();im.onload=function(){try{var s=Math.min(1,2600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var e=gemPrep(c);var b2=e.toDataURL('image/jpeg',0.9).split(',')[1];gemRead(b2,'image/jpeg').then(function(g2){if(!g2)GEMERR=GEMERR||why;res(g2)})}catch(x){res(null)}};
+      im.onerror=function(){res(null)};im.src='data:'+(mt||'image/jpeg')+';base64,'+b64})})
+}
+function gemWhy(b64,mt){
+  return new Promise(function(res){
+    if(GEMERR)return res('The connection or the reader was slow or down, it is not your photo. Try again.');
+    var im=new Image();im.onload=function(){try{var s=Math.min(1,256/Math.max(im.width,im.height)),w=Math.max(8,Math.round(im.width*s)),h=Math.max(8,Math.round(im.height*s)),c=document.createElement('canvas');c.width=w;c.height=h;var x=c.getContext('2d');x.drawImage(im,0,0,w,h);var d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h),sum=0,hi=0;
+      for(var i=0;i<w*h;i++){var v=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];g[i]=v;sum+=v;if(v>245)hi++}
+      var mean=sum/(w*h),lv=0,n=0;for(var y=1;y<h-1;y++)for(var q=1;q<w-1;q++){var k=y*w+q,l=4*g[k]-g[k-1]-g[k+1]-g[k-w]-g[k+w];lv+=l*l;n++}lv/=n;
+      res(mean<60?'Too dark.':(hi/(w*h)>.28?'Glare on the label.':(lv<120?'Blurry or out of focus.':'Label too small in the frame or at a bad angle.')))}catch(e){res('')}};
+    im.onerror=function(){res('')};im.src='data:'+(mt||'image/jpeg')+';base64,'+b64})
+}
+var PWHY={};
 function addRaw(f,err){
+  var big=f&&f.size>7*1048576;
+  if(!big||isHeicMime(f.type))return addRaw0(f,err);
+  $('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Preparing the large photo...</div>';
+  return shrink(f,3600).then(function(c){return new Promise(function(r){c.toBlob(function(b){r(b)},'image/jpeg',0.92)})}).then(function(b){
+    if(!b||!b.size)return addRaw0(f,err);
+    return addRaw0(new File([b],'label.jpg',{type:'image/jpeg'}),err)
+  },function(){return addRaw0(f,err)});
+}
+function addRaw0(f,err){
   return new Promise(function(resolve){
     var fr=new FileReader();
     fr.onerror=function(){$('aStatus').innerHTML='<div class="msg err">Photo problem: '+esc(errMsg(err))+'</div>';resolve()};
@@ -2114,15 +2160,15 @@ function addRaw(f,err){
       var mt=(f.type&&/^image\/(jpeg|png|webp|heic|heif)$/i.test(f.type))?f.type.toLowerCase():((/\.hei[cf]$/i.test(f.name||''))?'image/heic':'image/jpeg');
       if(b64.length>14000000){$('aStatus').innerHTML='<div class="msg err">Photo problem: this photo is too large for the server ('+Math.round(f.size/1048576)+' MB). Try the camera button.</div>';resolve();return}
       photos.push(b64);var idx=photos.length-1;PMIME[idx]=mt;PINFO[idx]={st:'read'};renderThumbs();if(isHeicMime(mt))heicThumb(f,b64,function(){renderThumbs()});
-      $('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Reading the original photo on the server...</div>';
-      gemRead(b64,mt).then(function(g){
+      var t0=Date.now(),kb=Math.round(b64.length*0.75/1024),iv=setInterval(function(){var sc=Math.round((Date.now()-t0)/1000);$('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Sent '+kb+' KB, reading the label... '+sc+'s</div>'},500);
+      $('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Sent '+kb+' KB, reading the label... 0s</div>';
+      gemRead2(b64,mt).then(function(g){
+        clearInterval(iv);
         var good=g&&(g.name||g.lot||g.exp||g.mfg||g.qty);
         if(good)PGEM[idx]=1;
         PINFO[idx]={st:good?'ok':'bad',parse:good?g:null};renderThumbs();
-        var oks=PINFO.filter(function(p){return p.st==='ok'&&p.parse}).map(function(p){return p.parse});
-        if(oks.length)applyParsed(mergeParsed(oks));
-        photoBad=!oks.length;
-        $('aStatus').innerHTML=summary();resolve();
+        if(!good)return gemWhy(b64,mt).then(function(w){PWHY[idx]=w;finishRead(idx,resolve)});
+        finishRead(idx,resolve);
       });
     };
     fr.readAsDataURL(f);
@@ -2174,7 +2220,35 @@ function gemConv(d){
   d=d||{};function t(x){return x==null||x==='null'?'':String(x).trim()}
   var qc=t(d.qc_no).toUpperCase().replace(/\s/g,''),lot=t(d.lot);
   var o={name:t(d.name),lot:/^RM\d{6}$/.test(qc)?qc:(lot||qc),mfg:/^\d{4}-\d{2}-\d{2}$/.test(t(d.mfg_date))?t(d.mfg_date):'',exp:/^\d{4}-\d{2}-\d{2}$/.test(t(d.exp_date))?t(d.exp_date):'',dtype:/re-?test|ret/i.test(t(d.exp_type))?'retest':'',qty:t(d.qty).replace(',','.'),unit:'',words:9,strong:true,gem:true,code:t(d.material_code),wrr:t(d.wrr_no),supplier:t(d.supplier),unc:(d.uncertain||[]).map(function(x){return String(x)})};
-  var nk=o.name.replace(/\s+/g,'').toLowerCase();if(o.name&&(!/[A-Za-z]{4,}/.test(o.name)||(o.name.match(/\d/g)||[]).length>2||[o.lot,o.code,o.wrr,qc].some(function(v){return v&&String(v).replace(/\s+/g,'').toLowerCase()===nk})))o.name='';
+  var nk=o.name.replace(/\s+/g,'').toLowerCase();if(o.name&&(!/[A-Za-z]{4,}/.test(o.name)||(o.name.match(/\d/g)||[]).length>4||[o.lot,o.code,o.wrr,qc].some(function(v){return v&&String(v).replace(/\s+/g,'').toLowerCase()===nk})))o.name='';
+  if(/^R\d{6}$/.test(qc)&&!/^RM/.test(o.lot)){o.lot='RM'+qc.slice(1);o.unc.push('lot');window.GEMNOTES=window.GEMNOTES||[];GEMNOTES.push('QC read as '+qc+', taken as '+o.lot+'. Check the label.')}
+  o.name=o.name.replace(/^(?:product|material|item)\s*name\s*[:\-]?\s*/i,'').trim();
+  var GEN=/^(sample|free sample|specimen|label|:|-)$/i;
+  var supNm=o.supplier.toLowerCase();
+  if(o.name&&(GEN.test(o.name)||(supNm&&o.name.toLowerCase()===supNm)||/\b(ltd|limited|inc|pvt|sas|gmbh|co\.)\b/i.test(o.name)))o.name='';
+  if(!o.name&&d.lines&&d.lines.length){var L=d.lines.map(function(x){return String(x)}),m1;
+    for(var i=0;i<L.length&&!o.name;i++){if((m1=L[i].match(/material\s*name\s*[:\-]?\s*(.+)/i)))o.name=m1[1].trim()}
+    for(var i=0;i<L.length&&!o.name;i++){if((m1=L[i].match(/^ID\d+\s+(.{4,})/i)))o.name=m1[1].trim()}
+    for(var i=0;i<L.length&&!o.name;i++){if((m1=L[i].match(/(?:product|item)\s*name\s*[:\-]?\s*(.+)/i)))o.name=m1[1].trim()}
+    if(!o.name&&L[0]&&!GEN.test(L[0].trim())&&/[A-Za-z]{5,}/.test(L[0])&&!/label|issue|dispens|warehouse|receiving/i.test(L[0]))o.name=L[0].replace(/\s+TM\b/i,'').trim();
+    if(o.name&&(o.name.match(/\d/g)||[]).length>6)o.name=''}
+  if(!o.name&&d.lines&&d.lines.length){var best='',bs=2,STOP=/sample|batch|lot\b|mfg|manuf|exp|date|net\b|weight|\bwt\b|stor|made in|origin|ltd|limited|inc\b|pvt|\bsas\b|www|tel\b|fax|usp|\bep\b|\bbp\b|\bip\b|marketed|customer|code|pack|qty|quantity|gms|\\bmin\\b|%|haccp|iso|plot|road|street|phone|address|label|released|container|checked|dispens|issue|:\s*$|\d{5,}/i;
+    d.lines.forEach(function(x,i){x=String(x).trim();if(x.length<4||x.length>60||STOP.test(x)||!/[A-Za-z]{4,}/.test(x))return;var sc=0,w=x.split(/\s+/).length;if(w<=6)sc+=2;if(i<8)sc+=1;if(/^[A-Z0-9 \-\/.,()%]+$/.test(x)||/^[A-Z][a-z]/.test(x))sc+=1;if(/extract|hydrochloride|hcl|cellulose|sodium|acid|mannitol|lactose|sorbitol|valsartan|cetirizine|coat|ol\b|ine\b|ate\b/i.test(x))sc+=2;if(sc>bs){bs=sc;best=x}});
+    var pr=null;d.lines.forEach(function(x){var m=String(x).match(/^product\s*:\s*(.{4,})/i);if(m&&!pr)pr=m[1].trim()});
+    o.name=pr||best}
+  if(d.lines){var jj=d.lines.join(' ');var mm=jj.match(/(\d{1,2})\s*months?/i);if(mm&&!o.exp){window.GEMNOTES=window.GEMNOTES||[];GEMNOTES.push('Expiry is printed as '+mm[1]+' months (no date), so EXP stays empty.')}}
+  if(o.net&&o.tare&&o.gross){function nv(v){var n=parseFloat(String(v).replace(',','.'));return /g$/i.test(v)&&!/kg$/i.test(v)?n/1000:n}var a1=nv(o.net),b1=nv(o.tare),c1=nv(o.gross);if(isFinite(a1+b1+c1)&&Math.abs(a1+b1-c1)>0.006){window.GEMNOTES=window.GEMNOTES||[];GEMNOTES.push('Net + tare does not equal gross ('+o.net+' + '+o.tare+' vs '+o.gross+'). Check the weights, handwriting is easy to misread.');o.unc.push('qty')}}
+  if(d.lines){var cs={};d.lines.forEach(function(x){(String(x).match(/\b[A-Z]\d{3}\.\d{2}\b/g)||[]).forEach(function(c){cs[c]=1})});var ck=Object.keys(cs);
+    if(ck.length>1){window.GEMNOTES=window.GEMNOTES||[];GEMNOTES.push('Several labels on this photo disagree (material codes '+ck.join(', ')+'). Used the main material label: check it, or photograph one label at a time.');o.unc.push('name')}}
+  if(/^RM\d{6}$/.test(o.lot)&&typeof INV!=='undefined'&&INV&&INV.length){var have=INV.some(function(r){return String(r.l||'').toUpperCase()===o.lot}),cand=[];
+    if(!have){INV.forEach(function(r){var l=String(r.l||'').toUpperCase();if(/^RM\d{6}$/.test(l)){var df=0;for(var k=0;k<8;k++)if(l.charAt(k)!==o.lot.charAt(k))df++;if(df===1&&cand.indexOf(l)<0)cand.push(l)}});
+      if(cand.length===1){window.GEMNOTES=window.GEMNOTES||[];GEMNOTES.push('QC '+o.lot+' is not in the tracker but '+cand[0]+' is, one digit apart. Check the QC number on the label.');o.unc.push('lot')}}}
+  if(d.lines){var LS=d.lines.map(String),jn=LS.join('\n');
+    function wt(re){var m=jn.match(re);return m?m[1].replace(/\s+/g,''):''}
+    o.tare=wt(/tare\s*(?:wt|weight)?\.?\s*[:\-]?\s*([0-9][0-9.,]*[ \t]*(?:kg|gms|gm|g)?(?![a-z]))/i);o.gross=wt(/gross\s*(?:wt|weight)?\.?\s*[:\-]?\s*([0-9][0-9.,]*[ \t]*(?:kg|gms|gm|g)?(?![a-z]))/i);o.net=wt(/net\s*(?:wt|weight)?\.?\s*[:\-]?\s*([0-9][0-9.,]*[ \t]*(?:kg|gms|gm|g)?(?![a-z]))/i);
+    o.kind=/over\s*issue/i.test(jn)?'Over issue':(/dispensing\s*label/i.test(jn)?'Dispensing label':(/warehouse|receiving checklist/i.test(jn)?'Warehouse label':(/sample/i.test(jn)&&!/sampled by/i.test(jn)?'Supplier sample':(o.supplier?'Purchased / supplier label':''))))}
+  o.name=o.name.replace(/^(?:(?:product|material|item)\s*name\s*[:\-]?\s*)+/i,'').trim();
+  if(!/[A-Za-z]{4,}/.test(o.name))o.name='';
   var u=t(d.unit).toLowerCase();o.unit=(u==='g'||u==='gm'||u==='gms'||u==='gram'||u==='grams')?'g':(u==='kg'||u==='kgs'?'kg':(u==='ml'?'mL':(u==='l'?'L':(u?'pcs':''))));
   if(o.qty&&!/^\d+(\.\d+)?$/.test(o.qty))o.qty=(o.qty.match(/\d+(?:\.\d+)?/)||[''])[0];
   if(o.exp&&o.mfg&&o.exp<=o.mfg)o.exp='';
@@ -2183,8 +2257,8 @@ function gemConv(d){
 function gemRead(b64,mime){
   return new Promise(function(res){
     var done=false;function fin(v){if(!done){done=true;res(v)}}
-    setTimeout(function(){fin(null)},45000);
-    try{google.script.run.withSuccessHandler(function(r){GEMERR=(r&&r.error)||'';fin(r&&r.ok?gemConv(r.d):null)}).withFailureHandler(function(e){GEMERR=e&&e.message||'fail';fin(null)}).geminiRead(b64,mime||'image/jpeg')}catch(e){fin(null)}
+    setTimeout(function(){GEMERR=GEMERR||'timeout';fin(null)},70000);
+    GEMERR='';try{google.script.run.withSuccessHandler(function(r){GEMERR=(r&&r.error)||'';fin(r&&r.ok?gemConv(r.d):null)}).withFailureHandler(function(e){GEMERR=e&&e.message||'fail';fin(null)}).geminiRead(b64,mime||'image/jpeg')}catch(e){fin(null)}
   });
 }
 var GEMERR='';
