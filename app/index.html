@@ -972,6 +972,7 @@ function go(v,noHist){mFin();
   window.BACK_SKIP=function(){BACK++};
   window.addEventListener('popstate',function(e){
     if(BACK>0){BACK--;return}
+    if(window.COAV){window.COAV=0;try{coaClose(1)}catch(_){}return}
     if(SHEET){SHEET=0;try{closeSheet()}catch(_){}return}
     if(CARD){CARD=0;try{closeCard()}catch(_){}return}
     if(window.PD>0){window.PD--;try{panelBack()}catch(_){}return}
@@ -1290,14 +1291,41 @@ function askCoaLinks(r,src,noGuard){
   return '<span id="'+id+'p">'+(p.length?mk(p):'')+'</span><span id="'+id+'q" style="display:none">'+mk(qc,true)+'</span>'+
    '<a href="#" onclick="var pp=$(\''+id+'p\'),qq=$(\''+id+'q\'),sh=qq.style.display===\'none\';qq.style.display=sh?\'\':\'none\';pp.style.display=sh?\'none\':\'\';this.textContent=sh?\'It is purchased after all? Show the purchased contact\':\'QC raw material? Show the QC doctors\';return false" style="color:#0b57d0;font-size:13px">QC raw material? Show the QC doctors</a>';
 }
+
+/* in-app COA viewer: Android Chrome has no inline PDF viewer, so pages are drawn with pdf.js */
+var COAV=0,PDFJS_P=null,COACUR=null;function coaSaveCur(){if(COACUR)coaSave(COACUR.f,COACUR.b)}
+function pdfjsLoad(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(PDFJS_P)return PDFJS_P;
+ PDFJS_P=new Promise(function(ok,no){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=function(){try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib)}catch(e){PDFJS_P=null;no(e)}};sc.onerror=function(){PDFJS_P=null;no(new Error('pdf.js'))};document.head.appendChild(sc)});return PDFJS_P}
+function coaClose(fromPop){var v=document.getElementById('coaV');if(!v)return;
+ if(!fromPop&&COAV){try{history.back()}catch(e){coaClose(1)}return}
+ COAV=0;v.id='coaVx';v.classList.add('out');setTimeout(function(){try{v.remove()}catch(e){}},300)}
+function coaView(f,bytes,url){
+ var old=document.getElementById('coaV');if(old)old.remove();
+ var v=document.createElement('div');v.id='coaV';
+ v.innerHTML='<div class="cvH"><button type="button" class="cvB" onclick="coaClose()">&#8249; Back</button><b>'+esc(f.name||'COA')+'</b><span class="cvZ"><button type="button" onclick="coaSaveCur()" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button><button type="button" onclick="coaZoom(-1)" aria-label="Zoom out">&minus;</button><button type="button" onclick="coaZoom(1)" aria-label="Zoom in">+</button></span></div><div class="cvS" id="cvS"><div class="cvP" id="cvP"><div class="cvL"><span class="sp"></span> Opening COA...</div></div></div>';
+ document.body.appendChild(v);COAV=1;try{history.pushState({v:HV,coav:1},'','#'+HV)}catch(e){}
+ window.__cvz=1;COACUR={f:f,b:bytes};var P=document.getElementById('cvP');
+ var fail=function(){P.innerHTML='<div class="cvL"><p>Could not show this file here.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+url+'" target="_blank" download="'+esc(f.name||'COA.pdf')+'">Download the COA</a></div>'};
+ if(/^image\//i.test(f.mime||'')){P.innerHTML='<img class="cvC" src="'+url+'" alt="">';return}
+ pdfjsLoad().then(function(lib){return lib.getDocument({data:bytes.slice(0)}).promise}).then(function(doc){
+  P.innerHTML='';var W=Math.min(P.clientWidth||innerWidth,900),dpr=Math.min(window.devicePixelRatio||1,2);
+  var chain=Promise.resolve();
+  for(var n=1;n<=doc.numPages;n++)(function(n){chain=chain.then(function(){if(!document.getElementById('cvP'))return;return doc.getPage(n).then(function(pg){
+   var vp0=pg.getViewport({scale:1}),sc=(W/vp0.width)*dpr*1.6,vp=pg.getViewport({scale:sc});
+   var c=document.createElement('canvas');c.className='cvC';c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);c.style.width=(window.__cvz*100)+'%';P.appendChild(c);
+   return pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise})})})(n);
+  return chain}).catch(fail)}
+function coaZoom(d){var z=Math.max(1,Math.min(3,(window.__cvz||1)+d*.5));window.__cvz=z;[].forEach.call(document.querySelectorAll('#cvP .cvC'),function(c){c.style.width=(z*100)+'%'})}
+
+function coaSave(f,bytes){var url=URL.createObjectURL(new Blob([bytes],{type:f.mime||'application/pdf'}));var a=document.createElement('a');a.href=url;a.download=f.name||'COA.pdf';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(url)},4000)}
+function coaDl(k,btn){if(btn)btn.disabled=true;google.script.run.withSuccessHandler(function(f){if(btn)btn.disabled=false;coaSave(f,Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)}))}).withFailureHandler(function(e){if(btn)btn.disabled=false;alert(e.message||e)}).getCoa(k,'')}
 function openCoa2(id,btn){
   var old=btn.textContent;btn.textContent='Loading COA...';btn.disabled=true;
   google.script.run.withSuccessHandler(function(f){
     btn.textContent=old;btn.disabled=false;
     var bytes=Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)});
     var url=URL.createObjectURL(new Blob([bytes],{type:f.mime}));
-    btn.style.display='none';
-    btn.parentNode.insertAdjacentHTML('beforeend','<a class="btn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="'+url+'" target="_blank" download="'+esc(f.name)+'">&#128196; Tap to open COA ('+esc(f.name)+')</a>');
+    coaView(f,bytes,url);
   }).withFailureHandler(function(e){btn.textContent=old;btn.disabled=false;alert(e.message||e)}).getCoaFile(id);
 }
 
@@ -1394,7 +1422,7 @@ function openCard(i,el){
   var w=document.createElement('div');w.id='cdw';
   w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+
    '<div class="crow">'+(r.coa?'<button class="btn alt pri" onclick="openCoa(\''+r.k+'\',this)">Open COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>':'<button class="btn alt pri" onclick="coaSheet('+i+')">Ask for COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg></button>')+(r.coa&&needsCoa(r,c)?'<button class="btn alt sq" aria-label="Ask for retest" title="Ask for retest" onclick="coaSheet('+i+')"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg></button>':'')+
-   '<div class="atw sqw" id="atw3"><button type="button" class="btn alt sq" id="atBtn3" aria-label="Share" aria-expanded="false" onclick="at3Tog()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button><div class="atm"><button type="button" class="atp" onclick="at3Tog(false);shareFull('+i+',\'wa\')"><span class="ibt">WhatsApp</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></button><button type="button" class="atp" onclick="at3Tog(false);shareOther('+i+')"><span class="ibt">Other</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div></div>'+
+   '<div class="atw sqw" id="atw3"><button type="button" class="btn alt sq" id="atBtn3" aria-label="Share" aria-expanded="false" onclick="at3Tog()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button><div class="atm"><button type="button" class="atp" onclick="at3Tog(false);shareFull('+i+',\'wa\')"><span class="ibt">WhatsApp</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></button><button type="button" class="atp" onclick="at3Tog(false);shareOther('+i+')"><span class="ibt">Other</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div>'+(r.coa?'<button type="button" class="btn alt sq dlq" aria-label="Download COA" title="Download COA" onclick="coaDl(\''+r.k+'\',this)"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button>':'')+'</div>'+
    (r.coa?'':'<p class="muted" style="margin:2px 0 6px">No COA on file.</p>')+
    (r.rc?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this,\'retest\')">Open retest COA</button>':'')+((!r.coa||(r.dt==='Retest'&&!r.rc))?'<button class="btn alt" onclick="coaForMat(\''+r.k+'\')">+ '+(r.coa?'Add retest COA':'Add COA')+'</button>':'')+
    '<button class="btn alt" onclick="takeCard('+i+')">Remaining quantity</button><button class="btn alt" onclick="closeCard()">Close</button>'+
@@ -1607,8 +1635,7 @@ function openCoa(k,btn,which){
     btn.textContent=old;btn.disabled=false;
     var bytes=Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)});
     var url=URL.createObjectURL(new Blob([bytes],{type:f.mime}));
-    btn.style.display='none';
-    btn.parentNode.insertAdjacentHTML('beforeend','<a class="btn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="'+url+'" target="_blank" download="'+esc(f.name)+'">&#128196; Tap to open COA ('+esc(f.name)+')</a>');
+    coaView(f,bytes,url);
   }).withFailureHandler(function(e){btn.textContent=old;btn.disabled=false;alert(e.message||e)}).getCoa(k,which||'');
 }
 
@@ -2947,5 +2974,19 @@ html body .stats .chip:active{transform:scale(.97)}
 html.dk .stats .chip.red{--cg:rgba(214,69,69,.13);--cb:rgba(214,69,69,.30)}html.dk .stats .chip.yel{--cg:rgba(194,138,0,.13);--cb:rgba(194,138,0,.32)}html.dk .stats .chip.grn{--cg:rgba(31,143,86,.14);--cb:rgba(31,143,86,.32)}html.dk .stats .chip.nod{--cg:rgba(255,255,255,.05);--cb:rgba(255,255,255,.12)}
 html.dk body .stats .chip{box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 18px rgba(0,0,0,.28)!important}
 html.dk body .stats .chip span{color:#9fb0aa!important}
+
+#coaV{position:fixed;inset:0;z-index:99990;background:var(--bg);display:flex;flex-direction:column;animation:setIn .28s cubic-bezier(.32,.72,0,1);will-change:transform}
+#coaV.out{animation:pgOut .28s cubic-bezier(.32,.72,0,1) both;pointer-events:none}
+#coaV .cvH{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+#coaV .cvH b{flex:1;min-width:0;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#coaV .cvB,#coaV .cvZ button{background:none;border:0;color:var(--ac,#0a7a5c);font-size:16px;font-weight:700;padding:8px 6px;min-width:40px}
+#coaV .cvZ{display:flex}
+#coaV .cvS{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+#coaV .cvP{display:block;padding:8px;min-width:0}
+#coaV .cvC{display:block;margin:0 auto 10px;background:#fff;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.25);max-width:none;height:auto}
+#coaV .cvL{padding:40px 20px;text-align:center;color:var(--sub)}
+@media (prefers-reduced-motion:reduce){#coaV,#coaV.out{animation:none}}
+.crow .pri{order:1}.crow .sq:not(.dlq){order:2}.crow .atw.sqw{order:3}.crow .dlq{order:4}
+#coaV .cvZ button svg{display:block;margin:0 auto}
 </style>
 </body></html>
