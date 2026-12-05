@@ -267,6 +267,9 @@ html.dk .cam,html.dk .wa,html.dk #upd button,html.dk #dock i,html.dk [data-role=
 .card.ct .ctToggle.on{color:var(--acx);border-color:var(--acs2)}
 .card.ct .ctActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .card.ct .ctActs .btn{width:100%;margin:0;padding:8px 6px;font-size:13px;min-width:0}
+.wa .wl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;overflow:hidden;white-space:normal}
+.wa .wl .wn{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.wa .wl .wt{display:block;font-size:11.5px;font-weight:600;opacity:.8;letter-spacing:.2px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style><style id="rich">
 body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--h1) 20%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--h2) 18%,transparent),transparent 55%),radial-gradient(800px 600px at 50% 110%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 60%),linear-gradient(180deg,#f6fbf9,#eef3fb 60%,#f7efe9) fixed}
 .big{background:linear-gradient(135deg,var(--h1),var(--ac) 55%,var(--h2))!important;color:var(--on)!important;border:0;box-shadow:0 14px 34px var(--acs2),inset 0 1px 0 #ffffff55!important;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s!important;will-change:transform}
@@ -1003,7 +1006,7 @@ function shWaRows(r,txt){
  var seen={},out=[];
  list.forEach(function(c){var n=String(c.number||'').replace(/\D/g,'');if(!n||seen[n])return;seen[n]=1;out.push({name:c.name||'',number:n})});
  var W='<svg class="wico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg>';
- return out.map(function(c){return '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+c.number+'?text='+encodeURIComponent(txt)+'">'+W+'<span class="wl">'+esc(c.name)+'</span></a>'}).join('')}
+ return out.map(function(c){return '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+c.number+'?text='+encodeURIComponent(txt)+'">'+W+''+wlHtml(c)+'</a>'}).join('')}
 function shStep2(r,txt){
  var o=$('sheet');if(o)o.remove();
  var rows=shWaRows(r,txt);
@@ -1219,18 +1222,19 @@ function waGuard(ev,a){ev.preventDefault();var url=a.href;buildGuard(function(){
 function waGuardShare(ev,k,i){ev.preventDefault();var r=LAST[i]||{};buildGuard(function(){shareTo(k,i)},r.n||'',r.src||'');return false}
 function purchasedContact(){
   if(!P_CONTACT.number)return [];
-  return [{name:P_CONTACT.name,number:P_CONTACT.number,greet:P_CONTACT.greet||('ازيك يا دكتور '+String(P_CONTACT.name||'').replace(/^Dr\s*/,''))}];
+  return [{name:P_CONTACT.name,number:P_CONTACT.number,title:P_CONTACT.title||'',greet:P_CONTACT.greet||('ازيك يا دكتور '+String(P_CONTACT.name||'').replace(/^Dr\s*/,''))}];
 }
 var WAID=0;
+function wlHtml(c){return '<span class="wl"><span class="wn">'+esc(c.name)+'</span>'+(c.title?'<span class="wt">'+esc(c.title)+'</span>':'')+'</span>'}
 function askCoaLinks(r,src,noGuard){
   var qc=COA_CONTACTS.filter(function(c){return c.number}),p=purchasedContact();
   var mk=function(list,isQc){return list.map(function(c){
-    return '<a class="wa" target="_blank" href="https://wa.me/'+c.number.replace(/\D/g,'')+'?text='+encodeURIComponent(msgFor(c,r))+'" data-q="'+esc(r.n)+'" data-src="'+esc(src||'')+'"'+((noGuard||isQc)?'':' onclick="return waGuard(event,this)"')+'><span class="wl">'+esc(c.name)+'</span><svg class="wico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></a>'}).join('')};
+    return '<a class="wa" target="_blank" href="https://wa.me/'+c.number.replace(/\D/g,'')+'?text='+encodeURIComponent(msgFor(c,r))+'" data-q="'+esc(r.n)+'" data-src="'+esc(src||'')+'"'+((noGuard||isQc)?'':' onclick="return waGuard(event,this)"')+'>'+wlHtml(c)+'<svg class="wico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></a>'}).join('')};
   if(src==='Purchased')return p.length?mk(p):'<p class="muted">The COA contact for purchased materials is not set yet.</p>';
   if(src)return mk(qc,true);
   var id='waq'+(++WAID);
   return '<span id="'+id+'p">'+(p.length?mk(p):'')+'</span><span id="'+id+'q" style="display:none">'+mk(qc,true)+'</span>'+
-   '<a href="#" onclick="var pp=$(\''+id+'p\'),qq=$(\''+id+'q\'),sh=qq.style.display===\'none\';qq.style.display=sh?\'\':\'none\';pp.style.display=sh?\'none\':\'\';this.textContent=sh?\'It is purchased after all? Show the purchased contact\':\'QC / warehouse material? Show the QC doctors\';return false" style="color:#0b57d0;font-size:13px">QC / warehouse material? Show the QC doctors</a>';
+   '<a href="#" onclick="var pp=$(\''+id+'p\'),qq=$(\''+id+'q\'),sh=qq.style.display===\'none\';qq.style.display=sh?\'\':\'none\';pp.style.display=sh?\'none\':\'\';this.textContent=sh?\'It is purchased after all? Show the purchased contact\':\'QC raw material? Show the QC doctors\';return false" style="color:#0b57d0;font-size:13px">QC raw material? Show the QC doctors</a>';
 }
 function openCoa2(id,btn){
   var old=btn.textContent;btn.textContent='Loading COA...';btn.disabled=true;
@@ -1383,16 +1387,16 @@ var COA_CONTACTS = [
 /* ---- contacts: who gets asked for a COA (owner) ---- */
 var CONTACTS=[],CT_LOADED=false;
 function ctDef(){return [
- {id:'d1',name:'Dr Mohamed El Barbary',number:'201010370291',title:'QC',kind:'qc',ask:true,greet:'ازيك يا دكتور بربري'},
- {id:'d2',name:'Dr Omar El-salakawy',number:'201554107095',title:'QC',kind:'qc',ask:true,greet:'ازيك يا دكتور سلكاوي'},
- {id:'d3',name:'Dr Hamdy Elshall',number:'201020511735',title:'QC',kind:'qc',ask:true,greet:'ازيك يا دكتور حمدي'}]}
+ {id:'d1',name:'Dr Mohamed El Barbary',number:'201010370291',title:'QC raw material',kind:'qc',ask:true,greet:'ازيك يا دكتور بربري'},
+ {id:'d2',name:'Dr Omar El-salakawy',number:'201554107095',title:'QC raw material',kind:'qc',ask:true,greet:'ازيك يا دكتور سلكاوي'},
+ {id:'d3',name:'Dr Hamdy Elshall',number:'201020511735',title:'QC raw material',kind:'qc',ask:true,greet:'ازيك يا دكتور حمدي'}]}
 function fmtPhone(n){var d=String(n||'').replace(/\D/g,'');if(d.indexOf('20')===0&&d.length>=12)return '+'+d.slice(0,2)+' '+d.slice(2,5)+' '+d.slice(5);return d}
 function normPhone(v){var d=String(v||'').replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.charAt(0)==='0')d='20'+d.slice(1);return d}
 function applyContacts(){
   var qc=CONTACTS.filter(function(c){return c.kind!=='purchasing'&&c.ask!==false&&c.number});
   var pu=CONTACTS.filter(function(c){return c.kind==='purchasing'&&c.ask!==false&&c.number});
-  COA_CONTACTS=qc.map(function(c){return {name:c.name,number:c.number,greet:c.greet||('ازيك يا دكتور '+String(c.name||'').replace(/^Dr\s*/,''))}});
-  P_CONTACT=pu[0]?{name:pu[0].name,number:pu[0].number,greet:pu[0].greet||('ازيك يا دكتور '+String(pu[0].name||'').replace(/^Dr\s*/,''))}:{name:'',number:''};
+  COA_CONTACTS=qc.map(function(c){return {name:c.name,number:c.number,title:c.title||(c.kind==='purchasing'?'Purchasing':'QC raw material'),greet:c.greet||('ازيك يا دكتور '+String(c.name||'').replace(/^Dr\s*/,''))}});
+  P_CONTACT=pu[0]?{name:pu[0].name,number:pu[0].number,title:pu[0].title||'Purchasing',greet:pu[0].greet||('ازيك يا دكتور '+String(pu[0].name||'').replace(/^Dr\s*/,''))}:{name:'',number:'',title:''};
 }
 function contactsLoad(){
   google.script.run.withSuccessHandler(function(c){
@@ -1427,9 +1431,9 @@ function ctEdit(i){
   d.innerHTML='<div class="bk" onclick="ctClose()"></div><div class="sh">'+
    '<h3>'+(i>=0?'Edit contact':'Add contact')+'</h3>'+
    '<label>Name *</label><input id="ctName" value="'+esc(c.name)+'" autocomplete="off" placeholder="Dr ...">'+
-   '<label>Title / role</label><input id="ctTitle" value="'+esc(c.title||'')+'" autocomplete="off" placeholder="QC, Purchasing, Warehouse ...">'+
+   '<label>Title / role</label><input id="ctTitle" value="'+esc(c.title||'')+'" autocomplete="off" placeholder="QC raw material, Purchasing ...">'+
    '<label>Phone (with country code)</label><input id="ctNum" value="'+esc(c.number||'')+'" inputmode="tel" autocomplete="off" placeholder="20 101 037 0291">'+
-   '<label>Type</label><select id="ctKind"><option value="qc"'+(c.kind!=='purchasing'?' selected':'')+'>QC / warehouse</option><option value="purchasing"'+(c.kind==='purchasing'?' selected':'')+'>Purchasing</option></select>'+
+   '<label>Type</label><select id="ctKind"><option value="qc"'+(c.kind!=='purchasing'?' selected':'')+'>QC raw material</option><option value="purchasing"'+(c.kind==='purchasing'?' selected':'')+'>Purchasing</option></select>'+
    '<label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="ctAskBox" style="width:auto;margin:0"'+(c.ask!==false?' checked':'')+'> <span>Ask this person for a COA</span></label>'+
    '<div id="ctSt"></div>'+
    '<button class="btn" type="button" id="ctGo" onclick="ctSaveEdit('+i+')">Save</button>'+
@@ -1481,8 +1485,8 @@ function waLinks(r,i){
   var share=canShareFile();
   return contactsFor(r).map(function(c,k){
     var msg=msgFor(c,r);
-    if(share)return '<button class="wa" style="width:100%;border:0" onclick="return waGuardShare(event,'+k+','+i+')"><span class="wl">'+esc(c.name)+'</span><svg class="wico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></button>';
-    return '<a class="wa" target="_blank" href="https://wa.me/'+c.number.replace(/\D/g,'')+'?text='+encodeURIComponent(msg)+'" data-q="'+esc(r.n)+'" data-src="'+esc(r.src||'')+'" onclick="return waGuard(event,this)"><span class="wl">'+esc(c.name)+'</span><svg class="wico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></a>'}).join('');
+    if(share)return '<button class="wa" style="width:100%;border:0" onclick="return waGuardShare(event,'+k+','+i+')">'+wlHtml(c)+'<svg class="wico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></button>';
+    return '<a class="wa" target="_blank" href="https://wa.me/'+c.number.replace(/\D/g,'')+'?text='+encodeURIComponent(msg)+'" data-q="'+esc(r.n)+'" data-src="'+esc(r.src||'')+'" onclick="return waGuard(event,this)">'+wlHtml(c)+'<svg class="wico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></a>'}).join('');
 }
 function shareTo(k,i){
   var c=contactsFor(LAST[i])[k],r=LAST[i];
