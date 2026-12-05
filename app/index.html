@@ -519,7 +519,9 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="hbs"><button class="hb2 c1 big" onclick="ALL=0;FILTER='';go('check')" onpointerdown="hbF(0)"><span class="in"><span class="ic2">&#128269;</span><span class="tx"><b>Check</b><small>Search by name or QC number, or scan a label</small></span></span></button>
   <button class="hb2 c2" onclick="go('add')" onpointerdown="hbF(1)"><span class="in"><span class="ic2" style="font-size:34px;font-weight:300">+</span><span class="tx"><b>Add</b><small>Add or scan a label or certificate</small></span></span></button></div>
     <div data-role="adminnav" style="display:none"><button class="ha" onclick="go('admin')" style="color:var(--acx)">Pending approvals</button>
-  <details class="adm"><summary>Admin tools</summary>
+  <button id="usrBtn" class="btn alt" data-role="owner" style="display:none;margin-top:10px;width:100%;justify-content:space-between" onclick="usrOpen()"><span>Users &amp; access</span><span id="usrN" class="usrn hide"></span></button>
+  <details class="adm" id="admD"><summary>Admin tools</summary>
+  <div class="ha" id="usrBox" style="font-size:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Users &amp; access</b><button type="button" id="usrSw" class="usrsw" role="switch" aria-checked="false" aria-label="Require approval" onclick="usrToggle()"><span></span></button></div><div id="usrMode" class="muted" style="font-size:12.5px;margin:4px 0 10px">Require approval is off. Everyone can use the app.</div><div id="usrList"></div></div>
   <div class="ha" style="font-size:14px"><button class="btn alt" onclick="loadTakes()">Pending takes</button><div id="ptk"></div></div>
   <div class="ha" id="thmBox" style="font-size:14px"><b>App colour</b><div class="muted" style="font-size:12px;margin:2px 0 6px">Pick a colour to preview it, then tap Save. Everyone sees it.</div><div class="thm"><button style="background:#0a7a5c" onclick="thPick('green')">Green</button><button style="background:#0a63c9" onclick="thPick('blue')">Blue</button><button style="background:#6d3fc8" onclick="thPick('purple')">Purple</button><button style="background:#d9650a" onclick="thPick('orange')">Orange</button><button style="background:#0c6b7d" onclick="thPick('teal')">Teal navy</button><button style="background:#3a3f47" onclick="thPick('graphite')">Graphite</button></div><div class="cc" id="cc"><input id="thCustom" type="hidden" value="#0a7a5c"><button type="button" class="ccrow" onclick="ccTog()" aria-expanded="false"><span class="ccdot"><i id="ccDot"></i></span><span class="cct"><b>Custom colour</b><small id="ccHex">#0a7a5c</small></span><span class="ccch">&#8250;</span></button><div class="ccp"><div class="ccin"><div class="ccsv" id="ccSV"><u id="ccK"></u></div><div class="cch" id="ccH"><u id="ccHK"></u></div><div class="ccf"><span>#</span><input id="ccIn" maxlength="6" autocapitalize="off" autocomplete="off" spellcheck="false" oninput="ccType(this.value)"></div></div></div></div><button class="btn alt" id="thSave" onclick="thSave()">Save colour</button><div id="thSt" class="muted" style="font-size:12px;margin-top:6px"></div></div>
   <div class="ha" id="coaBox" style="font-size:14px"><span id="coaSt">Suppliers from COA files: not read yet</span><button class="btn alt" onclick="readCoas()">Read suppliers from COAs</button></div>
@@ -633,14 +635,16 @@ body.cb main{padding-bottom:110px!important}</style>
 </style>
 <script>
 var API_URL = 'https://script.google.com/macros/s/AKfycbzyPYHMVdft-oq7060bn24Lm8H-H9dGIPA3tbBTOChEIbT-YmHzLftoQWLPojaewXh8ow/exec';
+function accTok(){ try{ return localStorage.getItem('at')||''; }catch(e){ return ''; } }
+function accKey(){ try{ var k=localStorage.getItem('wk')||''; return k==='none'?'':k; }catch(e){ return ''; } }
 function apiCall(fn, args){
   return fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify({fn:fn, args:args||[]})})
+    body: JSON.stringify({fn:fn, args:args||[], t:accTok(), k:accKey()})})
   .then(function(r){ return r.text(); })
   .then(function(t){
     var o; try{ o = JSON.parse(t); }catch(e){ throw new Error('Bad reply'); }
     if(!o) throw new Error('Bad reply');
-    if(o.ok === false) throw new Error(o.e || 'Server error');
+    if(o.ok === false){ if(/^ACCESS:/.test(o.e||'')&&window.accessLock) window.accessLock(String(o.e).slice(7)); throw new Error(o.e || 'Server error'); }
     return o.r;
   });
 }
@@ -850,29 +854,54 @@ function showHist(){var l=hGet();if(!l.length||$('sheet'))return;var d=document.
  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Last '+l.length+' on this phone</h3>'+l.map(function(x,i){var dt=new Date(x.ts);return '<button class="btn alt" style="text-align:left" onclick="useHist('+i+')">'+(x.t==='add'?'&#10133; ':x.t==='take'?'&#9995; ':'&#128269; ')+esc(x.n)+'<br><span class="muted" style="font-size:12px">'+esc(x.l)+' &middot; '+dt.toLocaleDateString()+' '+dt.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span></button>'}).join('')+'<button class="btn" onclick="closeSheet()">Close</button></div>';
  document.body.appendChild(d)}
 function useHist(i){var x=hGet()[i];if(!x)return;closeSheet();go('check');$('q').value=x.l||x.n;queue()}
-function shareCard(i){var r=LAST[i];if(!r||$('sheet'))return;var c=cls(r);
+var SHAPP='https://ahmedrochdii.github.io/lab-inventory/app/',SHC={};
+function shText(r,link){var c=cls(r);
  var t=['*'+r.n+'*','QC / Lot: '+(r.l||'-'),'MFG: '+(r.m||'-')+'   '+(r.dt==='Retest'?'Retest':'EXP')+': '+(r.e||'-'),'Quantity: '+(r.q||'-')+' '+(r.u||''),'Source: '+(r.src||'-')];
  var sp=r.cs||r.ts||r.sp||r.spn;if(sp)t.push('Supplier: '+sp);t.push('Status: '+(c?(CLBL[c]||c):'No date'));
+ t.push('App: '+SHAPP);
+ t.push(r.coa?(link&&link.url?'COA: '+link.url:'COA: on file (ask for the file)'):'COA: not on file');
+ return t.join('\n')}
+function shPrep(i){var r=LAST[i];if(!r||!r.coa||!r.k)return Promise.resolve(null);var c=SHC[r.k];if(c)return c.p;
+ var o={v:null};
+ o.p=Promise.all([apiCall('getCoa',[r.k]).catch(function(){return null}),apiCall('coaLinkInfo',[r.k]).catch(function(){return null})]).then(function(a){var f=a[0],l=a[1],file=null;
+  try{if(f&&f.b64){var by=Uint8Array.from(atob(f.b64),function(x){return x.charCodeAt(0)});file=new File([by],f.name||'COA.pdf',{type:f.mime||'application/pdf'})}}catch(e){}
+  o.v={file:file,link:l,name:f&&f.name};if(!file&&!l)delete SHC[r.k];return o.v});
+ SHC[r.k]=o;return o.p}
+function shToast(m){var e=document.getElementById('shToast');if(e)e.remove();e=document.createElement('div');e.id='shToast';e.textContent=m;e.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));z-index:99995;background:rgba(20,24,22,.94);color:#fff;border-radius:14px;padding:12px 16px;font-size:14px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35)';document.body.appendChild(e);setTimeout(function(){if(e.parentNode)e.remove()},4200)}
+function shFiles(v){return !!(v&&v.file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[v.file]}))}
+function shDo(i,mode,v){var r=LAST[i];if(!r)return;var txt=shText(r,v&&v.link);
+ if(v&&v.link&&v.link.open===false)shToast('This COA is private in Drive. People you send it to may need access.');
+ var fb=function(){if(mode==='wa')shareCard(i);else shCopy(txt)};
+ if(shFiles(v)){navigator.share({files:[v.file],title:r.n,text:txt}).catch(function(e){if(e&&e.name==='AbortError')return;fb()});return}
+ if(mode==='wa'){shareCard(i);return}
+ if(navigator.share){navigator.share({title:r.n,text:txt}).catch(function(e){if(e&&e.name==='AbortError')return;shCopy(txt)})}else shCopy(txt)}
+function shCopy(txt){var b=$('atBtn3');var done=function(){shToast('Copied. Paste it in any chat.')};try{navigator.clipboard.writeText(txt).then(done,function(){cpOld(txt,done)})}catch(e){cpOld(txt,done)}}
+function shCanFiles(){try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File(['x'],'p.pdf',{type:'application/pdf'})]}))}catch(e){return false}}
+function shareFull(i,mode){var r=LAST[i];if(!r)return;
+ if(!r.coa){shDo(i,mode,null);return}
+ if(mode==='wa'&&!shCanFiles()){shareCard(i);return}
+ var c=SHC[r.k];
+ if(c&&c.v){shDo(i,mode,c.v);return}
+ var d=document.createElement('div');d.id='sheet';
+ d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Share</h3><div class="msg info"><span class="sp"></span>Preparing the COA PDF...</div><button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
+ document.body.appendChild(d);
+ shPrep(i).then(function(v){var e=document.getElementById('sheet');if(!e||!e.querySelector('.msg'))return;
+  if(!v||(!v.file&&!v.link)){e.querySelector('.msg').outerHTML='<div class="msg err">Could not prepare the COA. Check the connection and try again.</div>';return}
+  e.querySelector('.msg').outerHTML='<div class="msg ok">Ready.</div><button class="btn" id="shGo" style="margin-top:8px">Share now</button>';
+  document.getElementById('shGo').onclick=function(){closeSheet();shDo(i,mode,v)}})}
+function shareCard(i){var r=LAST[i];if(!r)return;var old=$('sheet');if(old)old.remove();
  var d=document.createElement('div');d.id='sheet';
  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Share on WhatsApp</h3><div id="shSt"></div><div id="shBtn"></div><button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
  document.body.appendChild(d);
  function ready(txt){var u='https://wa.me/?text='+encodeURIComponent(txt);$('shBtn').innerHTML='<a class="btn" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="'+u+'" target="_blank" rel="noopener">Send on WhatsApp</a>'}
- if(!r.coa){t.push('COA: not on file');$('shSt').innerHTML='';ready(t.join('\n'));return}
- var t0=t.slice();t.push('COA: on file (ask for the file)');$('shSt').innerHTML='';ready(t.join('\n'));pdfShare(r,t0.join('\n')+'\nCOA: attached PDF')}
-function pdfShare(r,txt){
- var box=document.createElement('div');box.id='pdfSh';box.innerHTML='<div class="msg info"><span class="sp"></span>Preparing the COA PDF...</div>';var sb=$('shBtn');if(!sb)return;sb.parentNode.insertBefore(box,sb);
- google.script.run.withSuccessHandler(function(f){
-  try{var bytes=Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)});var file=new File([bytes],f.name||'COA.pdf',{type:f.mime||'application/pdf'});
-   var url=URL.createObjectURL(new Blob([bytes],{type:f.mime||'application/pdf'}));
-   box.innerHTML='<a class="btn alt" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box" href="'+url+'" download="'+esc(f.name||'COA.pdf')+'" target="_blank">&#11015; Download COA PDF to this phone</a>';
-   if(!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})))return;
-   box.insertAdjacentHTML('beforeend','<button class="btn" id="pdfGo" style="margin-top:8px">Send data + PDF (2 steps)</button><div id="pdfStep" class="muted" style="font-size:12px;margin-top:4px">Step 1 sends the data text. Step 2 sends the PDF. Pick the same chat both times.</div>');
-   var bad=function(e){if(e&&e.name==='AbortError')return;box.innerHTML='<div class="msg err">This phone blocked sharing here ('+esc(e&&e.name||'error')+'). Use the WhatsApp button below with the link.</div>'};
-   $('pdfGo').onclick=function(){navigator.share({text:txt}).then(function(){
-     $('pdfGo').textContent='Step 2: send the PDF';$('pdfStep').textContent='Data sent. Now tap to send the PDF to the same chat.';
-     $('pdfGo').onclick=function(){navigator.share({files:[file],title:(f.name||'COA.pdf'),text:txt}).catch(bad)}}).catch(bad)}
-  }catch(e){box.innerHTML=''}
- }).withFailureHandler(function(){box.innerHTML=''}).getCoa(r.k)}
+ if(!r.coa){ready(shText(r,null));return}
+ $('shSt').innerHTML='<div class="msg info"><span class="sp"></span>Preparing the COA link...</div>';
+ shPrep(i).then(function(v){if(!$('shBtn'))return;$('shSt').innerHTML='';ready(shText(r,v&&v.link));if(v&&v.link&&v.link.open===false)shToast('This COA is private in Drive. People you send it to may need access.');pdfShare(r,v)})}
+function pdfShare(r,v){
+ var sb=$('shBtn');if(!sb||!v||!v.file)return;var box=document.createElement('div');box.id='pdfSh';
+ var url=URL.createObjectURL(v.file);
+ box.innerHTML='<a class="btn alt" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box;margin-bottom:8px" href="'+url+'" download="'+esc(v.file.name||'COA.pdf')+'" target="_blank">&#11015; Download COA PDF to this phone</a>';
+ sb.parentNode.insertBefore(box,sb)}
 
 
 function takeCard(i){var r=LAST[i];if(!r||$('sheet'))return;var w=whoGet();
@@ -1122,11 +1151,11 @@ function phInit(e,im,hn){
  hint()}
 
 function openCard(i,el){
-  var r=LAST[i];if(!r||$('cdw'))return;var c=cls(r),src=el||$('rc'+i);hLog('search',r.n,r.l);
+  var r=LAST[i];if(!r||$('cdw'))return;window.__ci=i;var c=cls(r),src=el||$('rc'+i);hLog('search',r.n,r.l);
   var w=document.createElement('div');w.id='cdw';
   w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+
    '<div class="crow">'+(r.coa?'<button class="btn alt pri" onclick="openCoa(\''+r.k+'\',this)">Open COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>':'<button class="btn alt pri" onclick="coaSheet('+i+')">Ask for COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4M12 15.5v.01"/></svg></button>')+(r.coa&&needsCoa(r,c)?'<button class="btn alt sq" aria-label="Ask for retest" title="Ask for retest" onclick="coaSheet('+i+')"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M12 8v4M12 15.5v.01"/></svg></button>':'')+
-   '<div class="atw sqw" id="atw3"><button type="button" class="btn alt sq" id="atBtn3" aria-label="Share" aria-expanded="false" onclick="at3Tog()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button><div class="atm"><button type="button" class="atp" onclick="at3Tog(false);shareCard('+i+')"><span class="ibt">WhatsApp</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button><button type="button" class="atp" onclick="at3Tog(false);shareOther('+i+')"><span class="ibt">Other</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div></div>'+
+   '<div class="atw sqw" id="atw3"><button type="button" class="btn alt sq" id="atBtn3" aria-label="Share" aria-expanded="false" onclick="at3Tog()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button><div class="atm"><button type="button" class="atp" onclick="at3Tog(false);shareFull('+i+',\'wa\')"><span class="ibt">WhatsApp</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button><button type="button" class="atp" onclick="at3Tog(false);shareOther('+i+')"><span class="ibt">Other</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div></div>'+
    (r.coa?'':'<p class="muted" style="margin:2px 0 6px">No COA on file.</p>')+
    (r.rc?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this,\'retest\')">Open retest COA</button>':'')+((!r.coa||(r.dt==='Retest'&&!r.rc))?'<button class="btn alt" onclick="coaForMat(\''+r.k+'\')">+ '+(r.coa?'Add retest COA':'Add COA')+'</button>':'')+
    '<button class="btn alt" onclick="takeCard('+i+')">Remaining</button><button class="btn alt" onclick="closeCard()">Close</button>'+
@@ -2078,6 +2107,35 @@ header{transform:translateZ(0)}
 .cd .btn{min-height:58px;font-size:17.5px}
 .cd .btn.sq{min-width:58px}
 .cd .tag{font-size:14px}
+
+.usrn{min-width:22px;height:22px;border-radius:11px;background:#e5484d;color:#fff;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.usrsw{width:52px;height:30px;border-radius:15px;border:0;background:rgba(120,120,128,.32);position:relative;flex:0 0 auto;padding:0;transition:background .2s}
+.usrsw span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.usrsw[aria-checked=true]{background:var(--ac)}.usrsw[aria-checked=true] span{transform:translateX(22px)}
+.ucd{border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:8px 0;background:var(--sf)}
+.ucd .un{font-weight:650;font-size:15.5px}.ucd .ue{font-size:13px;color:var(--sub);word-break:break-all}
+.ucd .ut{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--sub)}
+.ucd .us{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px}
+.us.pending{background:#fdecc8;color:#8a5a00}.us.approved{background:#d6f2e4;color:#0b6b46}.us.removed{background:#f6d7d9;color:#a3262c}
+html.dk .us.pending{background:#3a2e10;color:#f2c260}html.dk .us.approved{background:#12392b;color:#6fdcab}html.dk .us.removed{background:#3d1a1c;color:#f08a90}
+.ucd .un2{font-size:12px;color:#a3262c;margin-top:4px}
+.ucd .ub{display:flex;gap:8px;margin-top:10px}.ucd .ub button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--bd);background:var(--sf2);color:var(--ink);font:inherit;font-size:14px;font-weight:650}
+.ucd .ub button.go{background:var(--ac);color:var(--on);border-color:var(--ac)}.ucd .ub button.no{color:#c0392b}
+#accx{position:fixed;inset:0;z-index:99990;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .2s}
+#accx.on{opacity:1}
+#accx .ac{width:100%;max-width:400px}
+#accx .lg{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,var(--h1),var(--h2));display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+#accx h2{font-size:27px;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+#accx p{margin:0 0 22px;color:var(--sub);font-size:15.5px;line-height:1.5}
+#accx label{display:block;font-size:13px;font-weight:650;color:var(--sub);margin:0 2px 6px}
+#accx input{width:100%;box-sizing:border-box;height:54px;border-radius:14px;border:1px solid var(--bd);background:var(--sf);color:var(--ink);font:inherit;font-size:17px;padding:0 16px;margin-bottom:16px}
+#accx button.pb{width:100%;height:56px;border-radius:16px;border:0;background:var(--ac);color:var(--on);font:inherit;font-size:17px;font-weight:700}
+#accx button.pb:disabled{opacity:.6}
+#accx button.sb{width:100%;height:48px;margin-top:10px;border-radius:14px;border:1px solid var(--bd);background:transparent;color:var(--ac);font:inherit;font-size:15px;font-weight:650}
+#accx .er{color:#c0392b;font-size:14px;min-height:20px;margin:-4px 2px 12px}
+#accx .pd{width:14px;height:14px;border-radius:50%;background:var(--ac);display:inline-block;margin-right:8px;animation:accp 1.4s ease-in-out infinite}
+@keyframes accp{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#accx .pd{animation:none}#accx,.usrsw,.usrsw span{transition:none}}
 </style>
 <script>
 var CAMSVG='<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3a1 1 0 0 0 .8-.4l.9-1.2A1.5 1.5 0 0 1 10.7 4h2.6c.5 0 .9.2 1.2.4l.9 1.2a1 1 0 0 0 .8.4h1.3A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>',LINKSVG='<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13.5a4.2 4.2 0 0 0 5.9 0l3-3a4.2 4.2 0 0 0-5.9-5.9l-1.1 1.1"/><path d="M14 10.5a4.2 4.2 0 0 0-5.9 0l-3 3a4.2 4.2 0 0 0 5.9 5.9l1.1-1.1"/></svg>';
@@ -2307,15 +2365,8 @@ document.addEventListener('dragover',function(e){if(!hasF(e))return;e.preventDef
 document.addEventListener('dragleave',function(e){if(!hasF(e))return;if(onAdd()){dc--;if(dc<=0)off()}});
 document.addEventListener('drop',function(e){if(!hasF(e))return;e.preventDefault();off();if(!onAdd())return;var fl=[].slice.call(e.dataTransfer.files||[]);if(fl.length)smartScan({files:fl,value:''})})})();
 function atTog(f){var w=$('atw'),on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);$('atBtn').setAttribute('aria-expanded',on)}
-function at3Tog(f){var w=$('atw3');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);var b=$('atBtn3');if(b)b.setAttribute('aria-expanded',on)}
-function shareOther(i){var r=LAST[i];if(!r)return;var c=cls(r);
- var t=['*'+r.n+'*','QC / Lot: '+(r.l||'-'),'MFG: '+(r.m||'-')+'   '+(r.dt==='Retest'?'Retest':'EXP')+': '+(r.e||'-'),'Quantity: '+(r.q||'-')+' '+(r.u||''),'Source: '+(r.src||'-')];
- var sp=r.cs||r.ts||r.sp||r.spn;if(sp)t.push('Supplier: '+sp);t.push('Status: '+(c?(CLBL[c]||c):'No date'));
- t.push(r.coa?'COA: on file (ask for the file)':'COA: not on file');
- var txt=t.join('\n'),b=$('atBtn3'),ob=b?b.innerHTML:'',APP='https://ahmedrochdii.github.io/lab-inventory/app/';
- var done=function(){if(b){b.textContent='Copied \u2713';setTimeout(function(){b.innerHTML=ob},1800)}};
- function cp(){try{navigator.clipboard.writeText(txt+'\n'+APP).then(done,function(){cpOld(txt+'\n'+APP,done)})}catch(e){cpOld(txt+'\n'+APP,done)}}
- if(navigator.share){navigator.share({title:r.n,text:txt,url:APP}).catch(function(e){if(e&&e.name==='AbortError')return;cp()})}else cp()}
+function at3Tog(f){var w=$('atw3');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;if(on&&window.__ci!=null)shPrep(window.__ci);w.classList.toggle('on',on);var b=$('atBtn3');if(b)b.setAttribute('aria-expanded',on)}
+function shareOther(i){shareFull(i,'other')}
 function atPick(id){atTog(false);document.getElementById(id).click()}
 document.addEventListener('click',function(e){if(!e.target.closest('#atw'))atTog(false);if(!e.target.closest('#atw2'))at2Tog(false);if(!e.target.closest('#atw3'))at3Tog(false)});
 function at2Tog(f){var w=$('atw2');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);$('atBtn2').setAttribute('aria-expanded',on)}
@@ -2380,4 +2431,46 @@ var fast=(Date.now()-s.t)<300&&s.dx>50;var go_=ok&&(s.dx>W*.33||fast);var dur=rm
 if(go_){e.style.transform='translate3d('+W+'px,0,0)';e.style.opacity='0';setTimeout(function(){e.style.transition='';e.style.transform='';e.style.opacity='';e.style.animation='';e.style.willChange='';window.go('home')},dur*1000+10)}
 else{e.style.transform='';e.style.opacity='';setTimeout(function(){e.style.transition='';e.style.animation='';e.style.willChange=''},dur*1000+10)}}
 document.addEventListener('touchend',function(){end(true)},{passive:true});document.addEventListener('touchcancel',function(){end(false)},{passive:true})})();
-</script></body></html>
+</script>
+<script>
+(function(){
+  function $(i){return document.getElementById(i)}
+  function E(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var ST='',POLL=null;
+  function wipe(){try{['inv1','inv1t','hist1'].forEach(function(k){localStorage.removeItem(k)});if(window.indexedDB)indexedDB.deleteDatabase('laboff')}catch(e){}try{window.INV=null}catch(e){}}
+  var LOGO='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 19l-5-10V3"/><path d="M7.5 15h9"/></svg>';
+  function view(h){var o=$('accx');if(!o){o=document.createElement('div');o.id='accx';document.body.appendChild(o);requestAnimationFrame(function(){o.classList.add('on')})}o.innerHTML='<div class="ac">'+h+'</div>';return o}
+  function stopPoll(){if(POLL){clearInterval(POLL);POLL=null}}
+  function check(){return apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r.mode!=='on'||r.admin||r.status==='approved'){stopPoll();var o=$('accx');if(o){o.classList.remove('on');setTimeout(function(){location.reload()},150)}return}if(r.status!==ST)lock(r.status)},function(){})}
+  function lock(st){
+    if(st===ST&&$('accx'))return;ST=st;stopPoll();
+    if(st==='removed'){wipe();view('<div class="lg">'+LOGO+'</div><h2>Access removed</h2><p>Your access to this app was removed. Please contact Ahmed if you think this is a mistake.</p>');return}
+    if(st==='pending'){view('<div class="lg">'+LOGO+'</div><h2>Request sent</h2><p>Waiting for Ahmed to approve your access. This screen updates by itself, you can leave it open.</p><div style="font-size:14px;color:var(--sub);margin-bottom:18px"><span class="pd"></span>Waiting for approval</div><button class="sb" id="accChk">Check now</button>');$('accChk').onclick=check;POLL=setInterval(function(){if(!document.hidden)check()},6000);return}
+    var o=view('<div class="lg">'+LOGO+'</div><h2>Request access</h2><p>Enter your email and your name. Ahmed will approve your access.</p><label for="accE">Email</label><input id="accE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@company.com"><label for="accN">Your name</label><input id="accN" type="text" autocomplete="name" placeholder="Full name"><div class="er" id="accEr"></div><button class="pb" id="accGo">Request access</button>');
+    $('accGo').onclick=function(){var b=$('accGo'),em=$('accE').value.trim(),nm=$('accN').value.trim(),er=$('accEr');er.textContent='';
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){er.textContent='Enter a valid email';return}
+      if(nm.length<2){er.textContent='Enter your name';return}
+      b.disabled=true;b.textContent='Sending...';
+      apiCall('accessRegister',[em,nm]).then(function(r){try{localStorage.setItem('at',r.token)}catch(e){}ST='';lock('pending')},function(e){b.disabled=false;b.textContent='Request access';er.textContent=String(e.message||e).replace(/^Error: /,'')})}
+  }
+  window.accessLock=lock;
+  function start(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r&&r.mode==='on'&&!r.admin&&r.status!=='approved')lock(r.status)},function(){})}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+  // ---- owner: users page ----
+  var MODE='off';
+  function ak(){return(typeof ADMIN_KEY!=='undefined'&&ADMIN_KEY)||accKey()}
+  function paintMode(){var sw=$('usrSw');if(!sw)return;sw.setAttribute('aria-checked',MODE==='on'?'true':'false');$('usrMode').textContent=MODE==='on'?'Require approval is on. Only approved people can use the app.':'Require approval is off. Everyone can use the app.'}
+  function card(u){var b=u.status==='pending'?'<button class="go" onclick="usrAct(\''+u.id+'\',\'approve\')">Approve</button><button class="no" onclick="usrAct(\''+u.id+'\',\'remove\')">Reject</button>':u.status==='approved'?'<button class="no" onclick="usrAct(\''+u.id+'\',\'remove\')">Remove access</button>':'<button class="go" onclick="usrAct(\''+u.id+'\',\'restore\')">Restore</button>';
+    var lab={pending:'Pending',approved:'Approved',removed:'Removed'}[u.status]||u.status;
+    return '<div class="ucd"><div class="un">'+E(u.name)+'</div><div class="ue">'+E(u.email)+'</div><div class="ut"><span class="us '+E(u.status)+'">'+lab+'</span><span>'+E(u.at)+'</span></div>'+(u.note&&u.status==='pending'?'<div class="un2">'+E(u.note)+'</div>':'')+'<div class="ub">'+b+'</div></div>'}
+  function render(r){MODE=r.mode;paintMode();var l=r.users||[],pn=l.filter(function(u){return u.status==='pending'}).length,n=$('usrN');if(n){n.textContent=pn;n.classList.toggle('hide',!pn)}
+    $('usrList').innerHTML=l.length?l.map(card).join(''):'<div class="muted" style="font-size:13px;padding:8px 2px">No requests yet.</div>'}
+  function load(){return apiCall('accessList',[ak()]).then(render,function(e){var x=$('usrList');if(x)x.innerHTML='<div class="msg err">'+E(e.message||e)+'</div>'})}
+  window.usrOpen=function(){var d=$('admD');if(d)d.open=true;load();var b=$('usrBox');if(b)setTimeout(function(){b.scrollIntoView({behavior:'smooth',block:'start'})},60)};
+  window.usrAct=function(id,dec){if(dec==='remove'&&!confirm('Remove this person? They lose access right away.'))return;apiCall('accessDecide',[ak(),id,dec]).then(load,function(e){alert(e.message||e)})};
+  window.usrToggle=function(){var on=MODE!=='on';if(on&&!confirm('Turn on approval?\n\nEveryone, including current coworkers, will have to request access and you approve each person. Your owner link keeps working.'))return;if(!on&&!confirm('Turn approval off? Everyone can use the app again.'))return;apiCall('accessSetMode',[ak(),on]).then(load,function(e){alert(e.message||e)})};
+  function ownerInit(n){if(document.body.getAttribute('data-rl')==='owner')load();else if(n<8)setTimeout(function(){ownerInit(n+1)},1200)}
+  setTimeout(function(){ownerInit(0)},1500);
+})();
+</script>
+</body></html>
