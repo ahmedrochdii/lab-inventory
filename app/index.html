@@ -690,7 +690,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
 </section>
 
-<section id="admin" class="hide"><div id="pend"></div><div id="coaPend"></div></section>
+<section id="admin" class="hide"><div class="ctsec" style="margin:0 0 16px"><h3 style="margin:0 0 4px;font-size:16px">Contacts</h3><p class="muted" style="margin:0 0 10px;font-size:12.5px">Who gets asked for a COA. Marked contacts appear in the Ask-for-COA links.</p><div id="ctList"></div><button class="btn alt" type="button" onclick="ctEdit(-1)" style="margin-top:10px;padding:10px">+ Add contact</button><div id="ctMsg"></div></div><div id="pend"></div><div id="coaPend"></div></section>
 
 <section id="review" class="hide">
   <div id="rvStatus"></div>
@@ -896,7 +896,7 @@ function go(v,noHist){mFin();
     if(m!==1){if(v==='check'&&SCY.check){var y=SCY.check;requestAnimationFrame(function(){window.scrollTo(0,y)})}else window.scrollTo(0,0)}
     HV=v;
   }
-  if(v==='admin'){loadPending()}
+  if(v==='admin'){loadPending();if(IS_OWNER){if(!CT_LOADED)contactsLoad();else ctRender()}}
   if(m===1){muts()}
   else if(document.startViewTransition&&!RM&&from!==v){
     var H=document.documentElement;H.classList.add('vtg');H.setAttribute('data-vtk',v==='home'?'back':'fwd');
@@ -947,7 +947,7 @@ function loadInv(cb){
   else $('ckStatus').innerHTML='<div class="msg info"><span class="sp"></span>Loading materials...</div>';
   google.script.run.withSuccessHandler(function(d){INV=d;try{localStorage.setItem('inv1',JSON.stringify(d));localStorage.setItem('inv1t',String(Date.now()))}catch(e){}offUi();$('sum').textContent=d.length+' materials in the tracker';stats();offHome();$('ckStatus').innerHTML='';cb&&cb();doSearch()})
    .withFailureHandler(function(e){$('ckStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).getInventory();
-  google.script.run.withSuccessHandler(function(c){P_CONTACT=(c&&c.purchased)||{name:'',number:''}}).getCoaContacts();
+  contactsLoad();
 }
 
 // ---------- offline status, history, share ----------
@@ -1370,6 +1370,78 @@ var COA_CONTACTS = [
   {name:'Dr Omar El-salakawy', number:'201554107095', greet:'ازيك يا دكتور سلكاوي'},
   {name:'Dr Hamdy Elshall', number:'201020511735', greet:'ازيك يا دكتور حمدي'}
 ];
+/* ---- contacts: who gets asked for a COA (owner) ---- */
+var CONTACTS=[],CT_LOADED=false;
+function ctDef(){return [
+ {id:'d1',name:'Dr Mohamed El Barbary',number:'201010370291',title:'QC',kind:'qc',ask:true,greet:'ازيك يا دكتور بربري'},
+ {id:'d2',name:'Dr Omar El-salakawy',number:'201554107095',title:'QC',kind:'qc',ask:true,greet:'ازيك يا دكتور سلكاوي'},
+ {id:'d3',name:'Dr Hamdy Elshall',number:'201020511735',title:'QC',kind:'qc',ask:true,greet:'ازيك يا دكتور حمدي'}]}
+function fmtPhone(n){var d=String(n||'').replace(/\D/g,'');if(d.indexOf('20')===0&&d.length>=12)return '+'+d.slice(0,2)+' '+d.slice(2,5)+' '+d.slice(5);return d}
+function normPhone(v){var d=String(v||'').replace(/\D/g,'');if(d.indexOf('00')===0)d=d.slice(2);if(d.charAt(0)==='0')d='20'+d.slice(1);return d}
+function applyContacts(){
+  var qc=CONTACTS.filter(function(c){return c.kind!=='purchasing'&&c.ask!==false&&c.number});
+  var pu=CONTACTS.filter(function(c){return c.kind==='purchasing'&&c.ask!==false&&c.number});
+  COA_CONTACTS=qc.map(function(c){return {name:c.name,number:c.number,greet:c.greet||('ازيك يا دكتور '+String(c.name||'').replace(/^Dr\s*/,''))}});
+  P_CONTACT=pu[0]?{name:pu[0].name,number:pu[0].number,greet:pu[0].greet||('ازيك يا دكتور '+String(pu[0].name||'').replace(/^Dr\s*/,''))}:{name:'',number:''};
+}
+function contactsLoad(){
+  google.script.run.withSuccessHandler(function(c){
+    var list=(c&&c.list)||[];
+    CONTACTS=list.length?list:ctDef();
+    CT_LOADED=true;applyContacts();ctRender();
+  }).withFailureHandler(function(){CONTACTS=ctDef();CT_LOADED=true;applyContacts();ctRender()}).getCoaContacts();
+}
+function ctRender(){
+  var b=document.getElementById('ctList');if(!b)return;
+  if(!CONTACTS.length){b.innerHTML='<div class="msg info">No contacts yet. Add the QC doctors and the purchasing people you ask for a COA.</div>';return}
+  b.innerHTML=CONTACTS.map(function(c,i){
+    var on=c.ask!==false;
+    return '<div class="card ct" style="padding:12px 14px;margin-bottom:8px">'+
+      '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px">'+esc(c.name)+'</b>'+
+      (c.title?'':'<span class="muted" style="font-size:11.5px;font-weight:700;letter-spacing:.3px">'+(c.kind==='purchasing'?'PURCHASING':'QC')+'</span>')+'</div>'+
+      '<div class="muted" style="font-size:12.5px;margin-top:3px">'+esc(c.title||'')+(c.title?' &middot; ':'')+esc(fmtPhone(c.number))+'</div>'+
+      '<div style="display:flex;gap:8px;margin-top:10px">'+
+      '<button class="btn alt" type="button" style="flex:1;padding:8px;font-size:13px" onclick="ctAsk('+i+')">'+(on?'&#10003; Asked for COA':'Ask for COA off')+'</button>'+
+      '<button class="btn alt" type="button" style="flex:1;padding:8px;font-size:13px" onclick="ctEdit('+i+')">Edit</button>'+
+      '<button class="btn alt" type="button" style="flex:0 0 auto;padding:8px 12px;font-size:13px" onclick="ctDel('+i+')">Delete</button>'+
+      '</div></div>';
+  }).join('');
+}
+function ctMsg(t,ok){var e=document.getElementById('ctMsg');if(e)e.innerHTML=t?'<div class="msg '+(ok?'ok':'err')+'">'+esc(t)+'</div>':''}
+function ctAsk(i){var c=CONTACTS[i];if(!c)return;c.ask=c.ask===false;ctRender();ctSave(true)}
+function ctDel(i){var c=CONTACTS[i];if(!c)return;if(!confirm('Remove '+c.name+' from the contacts?'))return;CONTACTS.splice(i,1);ctRender();ctSave(true)}
+function ctEdit(i){
+  var c=i>=0?CONTACTS[i]:{id:'c'+Date.now().toString(36),name:'',number:'',title:'',kind:'qc',ask:true,greet:''};
+  if(document.getElementById('ctSheet'))return;
+  var d=document.createElement('div');d.id='ctSheet';
+  d.innerHTML='<div class="bk" onclick="ctClose()"></div><div class="sh">'+
+   '<h3>'+(i>=0?'Edit contact':'Add contact')+'</h3>'+
+   '<label>Name *</label><input id="ctName" value="'+esc(c.name)+'" autocomplete="off" placeholder="Dr ...">'+
+   '<label>Title / role</label><input id="ctTitle" value="'+esc(c.title||'')+'" autocomplete="off" placeholder="QC, Purchasing, Warehouse ...">'+
+   '<label>Phone (with country code)</label><input id="ctNum" value="'+esc(c.number||'')+'" inputmode="tel" autocomplete="off" placeholder="20 101 037 0291">'+
+   '<label>Type</label><select id="ctKind"><option value="qc"'+(c.kind!=='purchasing'?' selected':'')+'>QC / warehouse</option><option value="purchasing"'+(c.kind==='purchasing'?' selected':'')+'>Purchasing</option></select>'+
+   '<label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="ctAskBox" style="width:auto;margin:0"'+(c.ask!==false?' checked':'')+'> <span>Ask this person for a COA</span></label>'+
+   '<div id="ctSt"></div>'+
+   '<button class="btn" type="button" id="ctGo" onclick="ctSaveEdit('+i+')">Save</button>'+
+   '<button class="btn alt" type="button" onclick="ctClose()">Cancel</button></div>';
+  document.body.appendChild(d);
+}
+function ctClose(){var d=document.getElementById('ctSheet');if(d)d.remove()}
+function ctSaveEdit(i){
+  var name=$('ctName').value.trim(),num=normPhone($('ctNum').value),title=$('ctTitle').value.trim(),kind=$('ctKind').value,ask=$('ctAskBox').checked;
+  if(!name){$('ctSt').innerHTML='<div class="msg err">Name is required.</div>';return}
+  if(num.length<8){$('ctSt').innerHTML='<div class="msg err">Add a phone number with the country code.</div>';return}
+  var c=i>=0?CONTACTS[i]:{id:'c'+Date.now().toString(36)};
+  c.name=name;c.number=num;c.title=title;c.kind=kind;c.ask=ask;
+  if(i<0)CONTACTS.push(c);
+  ctClose();ctRender();ctSave(true);
+}
+function ctSave(quiet){
+  var btn=document.querySelector('#admin .ctsec .btn');ctMsg('',1);
+  google.script.run.withSuccessHandler(function(r){applyContacts();ctMsg(quiet?'Saved.':(r&&r.n)+' contacts saved.',1)})
+   .withFailureHandler(function(e){ctMsg('Not saved: '+(e&&e.message||e),0)})
+   .adminSaveContacts(ADMIN_KEY,JSON.stringify(CONTACTS));
+}
 var LAST=[];
 var PHOTO=null;
 function utoSrc(){var e=$('aSrc');if(!e||e.getAttribute('data-u'))return;if(e.value!=='Dispensed (from warehouse)')e.value='Dispensed (from warehouse)'}
