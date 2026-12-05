@@ -46,9 +46,13 @@ label{font-size:13px;color:var(--sub);font-weight:600;margin-left:2px}
 .sh h3{margin:0 0 2px;font-size:20px;font-weight:650}
 .wa{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;text-decoration:none;background:linear-gradient(135deg,var(--h1),var(--ac));color:var(--on);border-radius:14px;padding:15px 16px;font-size:16px;font-weight:650;margin:8px 0;box-shadow:0 6px 16px var(--acs2)}
 .wa .wl,.opt .wl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wa .wico{flex:none;margin-left:10px;opacity:.92}
-.opt{display:flex;align-items:center;gap:10px;text-align:left;padding-left:16px;padding-right:16px}
-.opt .wico{flex:none;margin-left:10px;color:var(--ac)}
+.wa .wico,.opt .wico{flex:none;width:22px;height:22px;margin-left:10px}
+.wa{padding-right:24px}
+.wa .wico{opacity:1;filter:drop-shadow(0 0 6px rgba(255,255,255,.55))}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;padding-left:16px;padding-right:24px}
+.opt .wico{color:var(--ac);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--ac) 62%,transparent))}
+svg{filter:drop-shadow(0 0 4px color-mix(in srgb,currentColor 42%,transparent))}
+img,canvas,video{filter:none}
 .wa:active{background:#e5e5ea}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fi{from{opacity:0}to{opacity:1}}
