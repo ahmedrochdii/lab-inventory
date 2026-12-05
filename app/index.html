@@ -48,15 +48,15 @@ label{font-size:13px;color:var(--sub);font-weight:600;margin-left:2px}
 .wa .wl,.opt .wl{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wa .wico,.opt .wico{flex:none;width:22px;height:22px;margin-left:10px;stroke-width:2.1}
 .wa{padding-right:24px}
-.wa .wico{color:#fff;opacity:1;filter:drop-shadow(0 0 5px rgba(255,255,255,.85)) drop-shadow(0 0 13px var(--ac))}
+.wa .wico{color:#fff;opacity:1}
 .opt{display:flex;align-items:center;gap:10px;text-align:left;padding-left:16px;padding-right:24px}
-.opt .wico{color:var(--ac);filter:drop-shadow(0 0 6px var(--ac)) drop-shadow(0 0 12px var(--ac))}
-svg{filter:drop-shadow(0 0 5px var(--ac))}
+.opt .wico{color:var(--ac)}
+html.dk svg{filter:drop-shadow(0 0 5px var(--ac))}
 img,canvas,video{filter:none}
 html.dk .wa{background:linear-gradient(135deg,color-mix(in srgb,var(--h1) 26%,#0b1210),color-mix(in srgb,var(--ac) 22%,#0b1210))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 16px rgba(0,0,0,.32)!important}
-html.dk .wa .wico{filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px color-mix(in srgb,var(--ac) 85%,#fff))}
+html.dk .wa .wico{filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px var(--ac))}
 html.dk .opt{color:color-mix(in srgb,var(--ac) 40%,#fff)!important}
-html.dk .opt .wico{color:color-mix(in srgb,var(--ac) 55%,#fff)}
+html.dk .opt .wico{color:color-mix(in srgb,var(--ac) 55%,#fff);filter:drop-shadow(0 0 6px var(--ac)) drop-shadow(0 0 12px var(--ac))}
 .wa:active{background:#e5e5ea}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fi{from{opacity:0}to{opacity:1}}
@@ -891,18 +891,20 @@ function shDo(i,mode,v){var r=LAST[i];if(!r)return;var txt=shText(r,v&&v.link);
   navigator.share({files:[v.file],title:r.n}).then(function(){shAuto2(r,txt)},function(e){if(e&&e.name==='AbortError')return;fb()});return}
  if(mode==='wa'){shareCard(i);return}
  if(navigator.share){navigator.share({title:r.n,text:txt}).catch(function(e){if(e&&e.name==='AbortError')return;shCopy(txt)})}else shCopy(txt)}
-function shAuto2(r,txt){
- shToast('Sending the details...');
- var p=null;
- try{p=navigator.share({title:r.n,text:txt})}catch(e){p=null}
- if(!p){shStep2(r,txt);return}
- p.then(function(){var t=document.getElementById('shToast');if(t)t.remove()},
-  function(e){if(e&&e.name==='AbortError')return;shStep2(r,txt)});
-}
+function shAuto2(r,txt){shStep2(r,txt)}
+// one-tap WhatsApp deep links: chat opens with the details already typed, he only presses send
+function shWaRows(r,txt){
+ var p=purchasedContact()[0],docs=COA_CONTACTS.filter(function(c){return c.number});
+ var list=r.src==='Purchased'?(p?[p].concat(docs):docs):(p?docs.concat([p]):docs);
+ var seen={},out=[];
+ list.forEach(function(c){var n=String(c.number||'').replace(/\D/g,'');if(!n||seen[n])return;seen[n]=1;out.push({name:c.name||'',number:n})});
+ var W='<svg class="wico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg>';
+ return out.map(function(c){return '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+c.number+'?text='+encodeURIComponent(txt)+'">'+W+'<span class="wl">'+esc(c.name)+'</span></a>'}).join('')}
 function shStep2(r,txt){
  var o=$('sheet');if(o)o.remove();
+ var rows=shWaRows(r,txt);
  var d=document.createElement('div');d.id='sheet';
- d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>PDF sent</h3><div class="msg ok">Now send the details in the same chat.</div><button class="btn" id="sh2Go">Send the details</button><button class="btn alt" onclick="closeSheet()">Done</button></div>';
+ d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>PDF sent</h3><div class="msg ok">Now send the details in the same chat.</div>'+(rows?'<p class="muted">Tap who you sent it to. WhatsApp opens with the details ready - you only press send.</p>'+rows:'')+'<button class="btn alt" id="sh2Go">Send the details another way</button><button class="btn alt" onclick="closeSheet()">Done</button></div>';
  document.body.appendChild(d);
  var g=document.getElementById('sh2Go');
  g.onclick=function(){
