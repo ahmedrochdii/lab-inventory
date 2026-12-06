@@ -71,7 +71,7 @@ section{animation:pageIn .22s cubic-bezier(.2,.8,.2,1)}
 .sbox .in{flex:1;position:relative}
 .sbox .in span{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;opacity:.5;pointer-events:none}
 .sbox input{padding:16px 92px 16px 42px;margin:0;font-size:15px;text-overflow:ellipsis;border-radius:16px;box-shadow:0 1px 2px #0000000d,0 6px 18px #0000000a}
-#check:not(.hide){display:flex;flex-direction:column;min-height:calc(100dvh - 150px)}#check #offb{margin-top:auto!important}
+#check:not(.hide){display:flex;flex-direction:column;min-height:calc(100dvh - 78px)}#check #offb{margin-top:auto!important}
 .cam{width:56px;height:56px;flex:none;border:0;border-radius:16px;background:var(--ac);color:var(--on);font-size:24px;box-shadow:0 6px 16px var(--acs2);transition:transform .15s}
 .cam:active{transform:scale(.94)}
 .cam .ico{display:block;margin:auto}.ibt{display:inline-flex;align-items:center;gap:8px;justify-content:center}.ibt .ico{flex:none}
@@ -704,7 +704,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div>&#129514;</div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-06 03:26</span>
+  <span class="bld" id="bld">build 2026-12-06 03:40</span>
 </section>
 
 <section id="add" class="hide">
@@ -1493,10 +1493,12 @@ function coaGestures(){
 
 function coaSave(f,bytes){var url=URL.createObjectURL(new Blob([bytes],{type:f.mime||'application/pdf'}));var a=document.createElement('a');a.href=url;a.download=f.name||'COA.pdf';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(url)},4000)}
 function coaDl(k,btn){if(btn)btn.disabled=true;google.script.run.withSuccessHandler(function(f){if(btn)btn.disabled=false;f.name=coaFname(k,'',f.name);coaSave(f,Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)}))}).withFailureHandler(function(e){if(btn)btn.disabled=false;alert(e.message||e)}).getCoa(k,'')}
+function coaSlow(id,btn){try{var row=btn.parentNode;var d=document.createElement('div');d.className='cvL';var p=document.createElement('p');p.textContent='This file is taking too long to open here.';var b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Download the COA';b.onclick=function(){try{coaDl(id)}catch(e){}};d.appendChild(p);d.appendChild(b);row.parentNode.insertBefore(d,row.nextSibling)}catch(e){}}
 function openCoa2(id,btn){
   var old=btn.textContent;btn.textContent='Loading COA...';btn.disabled=true;
+  var done=false,tm=setTimeout(function(){if(done)return;done=true;btn.textContent=old;btn.disabled=false;coaSlow(id,btn)},6000);
   google.script.run.withSuccessHandler(function(f){
-    btn.textContent=old;btn.disabled=false;
+    done=true;clearTimeout(tm);btn.textContent=old;btn.disabled=false;
     var bytes=Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)});
     var url=URL.createObjectURL(new Blob([bytes],{type:f.mime}));
     coaView(f,bytes,url);
@@ -1526,7 +1528,7 @@ function lotQcHtml(l){
 
 function detailHtml(r,c,noQty){
   var sup=r.cs?'<br>Supplier: <b>'+esc(r.cs)+'</b> <span class="muted">(from COA)</span>':(r.ts?'<br>Supplier: <b>'+esc(r.ts)+'</b>':(r.sp?'<br>Supplier (sheet): <b>'+esc(r.sp)+'</b>':(r.spn?'<br>Supplier (usual): <b>'+esc(r.spn)+'</b>':'')));
-  return '<div class="kv"><span class="tag '+c+'">'+esc(c?(r.dt==='Retest'&&c==='red'?'Retest overdue':(r.dt==='Retest'&&c==='yel'?'Retest due soon':CLBL[c])):'No date')+'</span><span class="tag" style="background:#44625a">'+esc(r.src)+'</span><br>'+
+  return '<div class="kv"><span class="tagrow"><span class="tag '+c+'">'+esc(c?(r.dt==='Retest'&&c==='red'?'Retest overdue':(r.dt==='Retest'&&c==='yel'?'Retest due soon':CLBL[c])):'No date')+'</span><span class="tag" style="background:#44625a">'+esc(r.src)+'</span></span><br>'+
    lotQcHtml(r.l)+'MFG: '+esc(r.m)+' &nbsp; '+dl(r)+': <b class="c-'+c+'">'+esc(r.e)+'</b>'+(noQty?'':'<br>Quantity: <b>'+esc(r.q)+' '+esc(r.u)+'</b>')+sup+'</div>';
 }
 function lockScroll(){try{if(document.body.classList.contains('cdl'))return;var y=window.scrollY||window.pageYOffset||0;window.__lky=y;document.body.style.top=(-y)+'px';document.body.classList.add('cdl')}catch(e){}}
@@ -1623,7 +1625,9 @@ function thCustom(h){TH_SEL=[h,thMix(h,255,.88),thMix(h,255,.14),thMix(h,0,.14)]
 function thSave(){if(!TH_SEL){$('thSt').textContent='Pick a colour first.';return}$('thSt').textContent='Saving...';var t=TH_SEL;
   google.script.run.withSuccessHandler(function(){try{localStorage.setItem('thm1',JSON.stringify(t))}catch(e){}$('thSt').textContent='Saved. All phones will show it the next time they open the app.'}).withFailureHandler(function(e){$('thSt').textContent='Error: '+(e.message||e)}).adminSetTheme(ADMIN_KEY,JSON.stringify(t))}
 (function(){try{thApply(JSON.parse(localStorage.getItem('thm1')||'null'))}catch(e){}})();
-window.addEventListener('load',function(){try{google.script.run.withSuccessHandler(function(r){var t=null;try{t=r&&JSON.parse(r)}catch(e){}if(t&&t.length>=4){thApply(t);try{localStorage.setItem('thm1',r)}catch(e){}}else{try{localStorage.removeItem('thm1')}catch(e){}}}).getTheme()}catch(e){}});
+function fitCheck(){try{var c=document.getElementById('check');if(!c||c.classList.contains('hide'))return;c.style.minHeight=Math.max(0,window.innerHeight-c.getBoundingClientRect().top)+'px'}catch(e){}}
+window.addEventListener('resize',fitCheck);window.addEventListener('orientationchange',function(){setTimeout(fitCheck,120)});
+window.addEventListener('load',function(){setTimeout(fitCheck,60);try{google.script.run.withSuccessHandler(function(r){var t=null;try{t=r&&JSON.parse(r)}catch(e){}if(t&&t.length>=4){thApply(t);try{localStorage.setItem('thm1',r)}catch(e){}}else{try{localStorage.removeItem('thm1')}catch(e){}}}).getTheme()}catch(e){}});
 function render(list,note){LAST=list;$('results').classList.remove('em');
   if(!list.length){$('results').innerHTML='<div class="msg info">No match found in the tracker.</div>';return}
   $('results').innerHTML=(note?'<p class="muted">'+note+'</p>':'')+list.map(function(r,i){
@@ -1811,8 +1815,9 @@ function hap(){try{if(navigator.vibrate)navigator.vibrate(10)}catch(e){}}
 function closeSheet(){var s=document.getElementById('sheet');if(!s)return;if(s.classList.contains('xo'))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){s.remove();return}s.id='sheetX';s.classList.add('xo');setTimeout(function(){try{s.remove()}catch(e){}},190)}
 function openCoa(k,btn,which){
   var old=btn.textContent;btn.textContent='Loading COA...';btn.disabled=true;
+  var done=false,tm=setTimeout(function(){if(done)return;done=true;btn.textContent=old;btn.disabled=false;coaSlow(k,btn)},6000);
   google.script.run.withSuccessHandler(function(f){
-    btn.textContent=old;btn.disabled=false;
+    done=true;clearTimeout(tm);btn.textContent=old;btn.disabled=false;
     var bytes=Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)});
     var url=URL.createObjectURL(new Blob([bytes],{type:f.mime}));
     f.name=coaFname(k,which,f.name);coaView(f,bytes,url);
@@ -2789,7 +2794,7 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;
 .bk2{background:rgba(15,25,35,.30)}
 @keyframes scIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
 header{transform:translateZ(0)}
-#check:not(.hide){display:flex;flex-direction:column;min-height:calc(100dvh - 150px)}
+#check:not(.hide){display:flex;flex-direction:column;min-height:calc(100dvh - 78px)}
 #check #results{flex:1 0 auto}
 #check .hisB{margin-top:12px!important}
 #offb.offl{background:none!important;border:0!important;box-shadow:none!important;padding:8px 0 4px!important;margin:0!important;text-align:center;font-size:12px;font-weight:400;color:var(--sub);opacity:.8}
@@ -2800,6 +2805,18 @@ header{transform:translateZ(0)}
 .cd .btn{min-height:58px;font-size:17.5px}
 .cd .btn.sq{min-width:58px}
 .cd .tag{font-size:14px}
+/* compact result card + tight action cluster */
+#results .card{padding:13px 14px;margin:9px 0;border-radius:16px}
+#results .card h3{font-size:17px;margin:0 0 4px}
+#results .card .kv{line-height:1.5;font-size:13.5px}
+#results .card .tag{padding:2px 9px;font-size:11.5px}
+#results .card .more{margin-top:6px;font-size:12px}
+.cd .crow{gap:6px;align-items:center;justify-content:flex-start;margin:6px 0}
+.cd .crow .pri{flex:0 0 auto;width:auto;min-height:44px;padding:0 40px 0 15px;font-size:15.5px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.cd .crow .sq{width:44px;min-width:44px;height:44px;min-height:44px;flex:0 0 auto}
+.cd .crow .sq svg{width:18px;height:18px}
+.cd .btn{min-height:46px;font-size:16px}
+.cd .btn.sq{min-width:46px}
 
 .usrn{min-width:22px;height:22px;border-radius:11px;background:#e5484d;color:#fff;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
 .usrsw{width:52px;height:30px;border-radius:15px;border:0;background:rgba(120,120,128,.32);position:relative;flex:0 0 auto;padding:0;transition:background .2s}
@@ -3514,7 +3531,8 @@ html.dk #check.sm .sbox{background:#000!important}
 #check .empty b{font-size:16px;margin-bottom:2px}
 #check .empty span{font-size:13.5px;line-height:1.45;display:block;max-width:270px;margin:0 auto}
 #check #offb{padding-bottom:0!important}
-.bld{display:block;text-align:center;font-size:10.5px;font-weight:500;color:var(--sub);opacity:.6;letter-spacing:.02em;padding:4px 0 calc(8px + env(safe-area-inset-bottom,0px))}
+.bld{display:block;text-align:center;font-size:10.5px;font-weight:500;color:var(--sub);opacity:.6;letter-spacing:.02em;padding:4px 0 0}
+#check .hisB{order:99;margin-top:12px!important;margin-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
 @media (prefers-reduced-motion:reduce){#check.smi .sbox .in{animation:none}}
 
 #check .sbox .in{position:relative}
@@ -3544,5 +3562,23 @@ html.dk #check.sm .sbox::before{background:#050706;border-bottom:1px solid rgba(
 #ctNum::placeholder,#ctName::placeholder{color:var(--sub);opacity:.55}
 .ctpick{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 6px}
 .ctph{margin-bottom:14px;display:flex;align-items:center;border:1px solid var(--line,rgba(128,128,128,.3));border-radius:14px;background:var(--card,transparent);overflow:hidden}.ctph .ctcc{padding:0 4px 0 14px;font-weight:600;color:var(--sub);user-select:none}.ctph input{border:0!important;background:transparent!important;box-shadow:none!important;margin:0!important;flex:1;min-width:0;padding-left:8px!important}
+</style>
+<style id="btnsys">
+:root{--btnH:44px;--btnR:14px;--btnPx:15px;--sbth:rgba(10,122,92,.55)}
+html.dk{--sbth:rgba(63,191,149,.55)}
+.btn,.cvB,#coaV .cvZ button,.setrow,.dkb,.hisB{min-height:var(--btnH);border-radius:var(--btnR)}
+.btn{padding:12px var(--btnPx);font-size:16px}
+.cd .btn{min-height:46px}
+#coaV .cvB,#coaV .cvZ button{min-height:44px;height:44px;border-radius:var(--btnR);font-size:14.5px;padding:0 var(--btnPx)}
+#coaV .cvZ button{width:44px;min-width:44px;padding:0}
+#coaV .cvZ button svg{width:18px;height:18px}
+.cam{border-radius:var(--btnR)}
+.dkb{height:44px;border-radius:var(--btnR)}
+*{scrollbar-width:thin;scrollbar-color:var(--sbth) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--sbth);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background:var(--ac);border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
 </style>
 </body></html>
