@@ -692,7 +692,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 03:00</span>
+  <span class="bld" id="bldH">build 2026-12-07 03:30</span>
 </section>
 
 <section id="check" class="hide">
@@ -709,7 +709,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 03:00</span>
+  <span class="bld" id="bld">build 2026-12-07 03:30</span>
 </section>
 
 <section id="add" class="hide">
@@ -3851,5 +3851,42 @@ window.offRowSt=function(){
 };
 var c=window.offCtl;if(typeof c==='function'){window.offCtl=function(){var r=c.apply(null,arguments);try{offRowSt()}catch(e){}return r}}
 var g=window.offGo;if(typeof g==='function'){window.offGo=function(){var r=g.apply(null,arguments);try{offRowSt()}catch(e){}return r}}
+})();</script>
+<style id="mp1">
+.mpS{display:flex;gap:8px;margin:8px 0 2px;flex-wrap:wrap;align-items:center}
+.mpB{font-family:inherit;font-size:12.5px;font-weight:700;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);color:var(--acx);cursor:pointer;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.mpB:active{transform:scale(.94)}
+.mpMsg{font-size:12.5px;color:var(--sub);flex-basis:100%}
+#mpV{position:fixed;inset:0;z-index:99995;background:rgba(8,12,16,.92);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;touch-action:pinch-zoom}
+#mpV.on{opacity:1}
+#mpV img{max-width:100%;max-height:100%;object-fit:contain}
+#mpV .mpX{position:absolute;top:12px;right:12px;font-family:inherit;font-size:13px;font-weight:700;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.16);color:#fff}
+#mpV .mpC{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:13px;color:#fff;opacity:.85}
+@media (prefers-reduced-motion:reduce){.mpB,#mpV{transition:none}}
+</style>
+<script id="mpjs">(function(){
+var o=window.offPhoto;if(typeof o!=='function')return;
+function closeV(){var v=document.getElementById('mpV');if(!v)return;v.classList.remove('on');setTimeout(function(){v.remove()},200)}
+function openV(p,i,n){
+ closeV();var v=document.createElement('div');v.id='mpV';
+ v.innerHTML='<button type="button" class="mpX">Close</button><div class="mpC">Photo '+(i+1)+' of '+n+'</div>';
+ var im=new Image();im.src='data:'+(p.mime||'image/jpeg')+';base64,'+p.b64;v.insertBefore(im,v.firstChild);
+ v.onclick=closeV;document.body.appendChild(v);requestAnimationFrame(function(){v.classList.add('on')});
+}
+window.offPhoto=function(k){
+ o.apply(null,arguments);
+ try{google.script.run.withSuccessHandler(function(r){
+   var n=r&&+r.n;if(!(n>1&&n<=4))return;
+   var e=document.getElementById('cdph');if(!e||!e.parentNode)return;
+   var old=document.getElementById('mpS');if(old)old.remove();
+   var bar=document.createElement('div');bar.className='mpS';bar.id='mpS';
+   var msg=document.createElement('div');msg.className='mpMsg';
+   for(var i=0;i<n;i++){(function(i){var b=document.createElement('button');b.type='button';b.className='mpB';b.textContent='Photo '+(i+1)+' of '+n;
+     b.onclick=function(){msg.textContent='Loading photo '+(i+1)+'...';
+      google.script.run.withSuccessHandler(function(p){msg.textContent='';if(!p||!p.b64){msg.textContent='This photo could not be loaded';return}openV(p,i,n)}).withFailureHandler(function(){msg.textContent='This photo could not be loaded'}).getPhoto(k,i)};
+     bar.appendChild(b)})(i)}
+   bar.appendChild(msg);e.parentNode.insertBefore(bar,e.nextSibling);
+ }).withFailureHandler(function(){}).getPhotos(k)}catch(e){}
+};
 })();</script>
 </body></html>
