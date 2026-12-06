@@ -1381,10 +1381,10 @@ function lotQcHtml(l){
   return h||('Lot / QC: <b>'+esc(l)+'</b><br>');
 }
 
-function detailHtml(r,c){
+function detailHtml(r,c,noQty){
   var sup=r.cs?'<br>Supplier: <b>'+esc(r.cs)+'</b> <span class="muted">(from COA)</span>':(r.ts?'<br>Supplier: <b>'+esc(r.ts)+'</b>':(r.sp?'<br>Supplier (sheet): <b>'+esc(r.sp)+'</b>':(r.spn?'<br>Supplier (usual): <b>'+esc(r.spn)+'</b>':'')));
   return '<div class="kv"><span class="tag '+c+'">'+esc(c?(r.dt==='Retest'&&c==='red'?'Retest overdue':(r.dt==='Retest'&&c==='yel'?'Retest due soon':CLBL[c])):'No date')+'</span><span class="tag" style="background:#44625a">'+esc(r.src)+'</span><br>'+
-   lotQcHtml(r.l)+'MFG: '+esc(r.m)+' &nbsp; '+dl(r)+': <b class="c-'+c+'">'+esc(r.e)+'</b><br>Quantity: <b>'+esc(r.q)+' '+esc(r.u)+'</b>'+sup+'</div>';
+   lotQcHtml(r.l)+'MFG: '+esc(r.m)+' &nbsp; '+dl(r)+': <b class="c-'+c+'">'+esc(r.e)+'</b>'+(noQty?'':'<br>Quantity: <b>'+esc(r.q)+' '+esc(r.u)+'</b>')+sup+'</div>';
 }
 function lockScroll(){try{if(document.body.classList.contains('cdl'))return;var y=window.scrollY||window.pageYOffset||0;window.__lky=y;document.body.style.top=(-y)+'px';document.body.classList.add('cdl')}catch(e){}}
 function unlockScroll(){try{if(!document.body.classList.contains('cdl'))return;document.body.classList.remove('cdl');document.body.style.top='';var y=window.__lky||0;requestAnimationFrame(function(){window.scrollTo(0,y);setTimeout(function(){window.scrollTo(0,y)},60)})}catch(e){}}
@@ -1485,7 +1485,7 @@ function render(list,note){LAST=list;
   if(!list.length){$('results').innerHTML='<div class="msg info">No match found in the tracker.</div>';return}
   $('results').innerHTML=(note?'<p class="muted">'+note+'</p>':'')+list.map(function(r,i){
     var c=cls(r);
-    return '<div class="card in '+c+'" id="rc'+i+'" onclick="openCard('+i+')" style="animation-delay:'+(Math.min(i,8)*45)+'ms"><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+'<div class="more">Tap for details, label photo and COA</div></div>';
+    return '<div class="card in '+c+'" id="rc'+i+'" onclick="openCard('+i+')" style="animation-delay:'+(Math.min(i,8)*45)+'ms"><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c,true)+'<div class="more">Tap for details, label photo and COA</div></div>';
   }).join('');
 }
 
