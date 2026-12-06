@@ -1,4 +1,4 @@
-var C = 'labinv-shell-v2';
+var C = 'labinv-shell-v3';
 var ROOT = '/lab-inventory/app/';
 var KEY = self.location.origin + ROOT + 'index.html';
 
@@ -33,7 +33,7 @@ self.addEventListener('fetch', function (e) {
     // fresh page when the network answers quickly, saved copy when it does not
     var race = await Promise.race([
       net.catch(function () { return null; }),
-      timeout(1600, null)
+      timeout(3500, null)
     ]);
     if (race && race.ok) return race;
     if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
