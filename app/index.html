@@ -689,7 +689,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-06 15:00</span>
+  <span class="bld" id="bldH">build 2026-12-06 15:05</span>
 </section>
 
 <section id="check" class="hide">
@@ -706,7 +706,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div>&#129514;</div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History &#128340;</button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-06 15:00</span>
+  <span class="bld" id="bld">build 2026-12-06 15:05</span>
 </section>
 
 <section id="add" class="hide">
@@ -3140,7 +3140,7 @@ function dkSet(m){try{localStorage.setItem('dk',m)}catch(e){}dkApply()}
 (function(){var b=$('dkb'),tm=0,lp=0;if(!b)return;
 b.addEventListener('pointerdown',function(){lp=0;clearTimeout(tm);tm=setTimeout(function(){lp=1;dkSet('a');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}},550)});
 ['pointerup','pointerleave','pointercancel'].forEach(function(n){b.addEventListener(n,function(){clearTimeout(tm)})});
-b.addEventListener('click',function(){if(lp){lp=0;return}var de=document.documentElement,nd=!de.classList.contains('dk');de.classList.toggle('dk',nd);try{b.setAttribute('data-e',nd?'d':'l');b.setAttribute('data-m',nd?'d':'l')}catch(e){}try{var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',nd?'#000':(getComputedStyle(de).getPropertyValue('--ac').trim()||'#0a7a5c'))}catch(e){}try{dkSet(nd?'d':'l')}catch(e){}})
+b.addEventListener('click',function(){if(lp){lp=0;return}var de=document.documentElement,nd=!de.classList.contains('dk');de.classList.toggle('dk',nd);try{b.setAttribute('data-e',nd?'d':'l');b.setAttribute('data-m',nd?'d':'l')}catch(e){}try{var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',nd?'#000':(getComputedStyle(de).getPropertyValue('--ac').trim()||'#0a7a5c'))}catch(e){}try{dkSet(nd?'d':'l')}catch(e){}})})();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(dkMode()==='a')dkApply()})}catch(e){}
 dkApply();
 </script>
