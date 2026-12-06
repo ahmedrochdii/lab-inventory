@@ -692,7 +692,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 02:00</span>
+  <span class="bld" id="bldH">build 2026-12-07 02:30</span>
 </section>
 
 <section id="check" class="hide">
@@ -709,7 +709,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 02:00</span>
+  <span class="bld" id="bld">build 2026-12-07 02:30</span>
 </section>
 
 <section id="add" class="hide">
@@ -3790,4 +3790,47 @@ function freshMat(){
 (function(){var rt=renderThumbs;renderThumbs=function(){rt.apply(this,arguments);var h=$('phHint'),t=$('thumbs');if(!t)return;if(!h){h=document.createElement('div');h.id='phHint';h.style.cssText='font-size:12.5px;color:var(--sub);margin:2px 2px 8px;line-height:1.4';t.parentNode.insertBefore(h,t.nextSibling)}h.textContent=photos.length?'These photos are one label. The camera and clip buttons above add another photo to this label. Scan label starts a new material.':'';h.style.display=photos.length?'block':'none'}})();
 (function(){var b=document.querySelector('#aMat .gmini');if(b)b.setAttribute('aria-label','Add another photo of this label')})();
 </script>
+<style id="hdr1">
+header::after{display:none!important}
+header #hdrR{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:76px;flex:none}
+body:has(#home:not(.hide)) header #hdrR{margin-right:80px;min-width:0}
+header #hdrR button{font-size:inherit;width:auto;padding:0}
+#hdrDot{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:none;border:0;cursor:default;-webkit-tap-highlight-color:transparent}
+#hdrDot i{width:9px;height:9px;border-radius:50%;background:#2fa866;display:block;transition:background-color .2s,transform .2s,opacity .2s}
+#hdrDot.off i{background:#d9534f}
+#hdrDot.chk i{background:#e0a030;opacity:.75;transform:scale(.8)}
+#hdrRe{display:none;font-family:inherit;font-size:12px;font-weight:700;line-height:1;padding:7px 11px;border-radius:999px;border:1px solid var(--bd);background:var(--sf);color:var(--acx);cursor:pointer;white-space:nowrap;opacity:0;transform:translateX(6px);transition:opacity .2s,transform .2s;-webkit-tap-highlight-color:transparent}
+#hdrR.off #hdrRe{display:inline-block;opacity:1;transform:none}
+#hdrRe:disabled{opacity:.6}
+@media (prefers-reduced-motion:reduce){#hdrDot i,#hdrRe{transition:none}}
+</style>
+<script id="hdrjs">(function(){
+var h=document.querySelector('header');if(!h||document.getElementById('hdrR'))return;
+var box=document.createElement('div');box.id='hdrR';
+box.innerHTML='<button type="button" id="hdrRe">Reconnect</button><span id="hdrDot" role="img" aria-label="Online"><i></i></span>';
+h.appendChild(box);
+var dot=document.getElementById('hdrDot'),re=document.getElementById('hdrRe'),bad=0,busy=false;
+function set(on,chk){box.classList.toggle('off',!on&&!chk);dot.className=chk?'chk':(on?'':'off');dot.setAttribute('aria-label',chk?'Checking':(on?'Online':'Offline'))}
+function ping(){
+ if(busy)return Promise.resolve();busy=true;
+ if(navigator.onLine===false){bad=2;busy=false;set(false);return Promise.resolve(false)}
+ var done=false,c=window.AbortController?new AbortController():null;
+ var tm=setTimeout(function(){if(c)c.abort()},7000);
+ return fetch(API_URL+'?ping=1&hd='+Date.now(),{cache:'no-store',signal:c?c.signal:undefined}).then(function(r){return r.text()}).then(function(){bad=0;set(true);return true},function(){bad++;if(bad>=2)set(false);return false}).then(function(v){clearTimeout(tm);busy=false;return v});
+}
+re.onclick=function(){
+ re.disabled=true;re.textContent='Checking...';set(false,true);
+ ping().then(function(ok){
+  re.disabled=false;re.textContent='Reconnect';
+  if(ok){try{if(typeof qGet==='function'&&qGet().length)qRun(1)}catch(e){}try{INV=null;loadInv()}catch(e){}}
+  else set(false);
+ });
+};
+window.addEventListener('online',function(){bad=0;ping()});
+window.addEventListener('offline',function(){bad=2;set(false)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)ping()});
+setInterval(function(){if(!document.hidden)ping()},60000);
+setTimeout(ping,1500);
+window.__hdrPing=ping;
+})();</script>
 </body></html>
