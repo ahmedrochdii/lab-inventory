@@ -56,10 +56,10 @@ label{font-size:13px;color:var(--sub);font-weight:600;margin-left:2px}
 .opt .wico{color:var(--ac)}
 html.dk svg{filter:drop-shadow(0 0 5px var(--ac))}
 img,canvas,video{filter:none}
-html.dk .wa{background:linear-gradient(135deg,color-mix(in srgb,var(--h1) 26%,#0b1210),color-mix(in srgb,var(--ac) 22%,#0b1210))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 16px rgba(0,0,0,.32)!important}
+html.dk .wa{background:linear-gradient(135deg,#0c382d,#0b2921)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 16px rgba(0,0,0,.32)!important}
 html.dk .wa .wico{filter:drop-shadow(0 0 6px rgba(255,255,255,.9)) drop-shadow(0 0 14px var(--ac))}
-html.dk .opt{color:color-mix(in srgb,var(--ac) 40%,#fff)!important}
-html.dk .opt .wico{color:color-mix(in srgb,var(--ac) 55%,#fff);filter:drop-shadow(0 0 6px var(--ac)) drop-shadow(0 0 12px var(--ac))}
+html.dk .opt{color:#9dcabe!important}
+html.dk .opt .wico{color:#78b6a5;filter:drop-shadow(0 0 6px var(--ac)) drop-shadow(0 0 12px var(--ac))}
 .wa:active{background:#e5e5ea}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
 @keyframes fi{from{opacity:0}to{opacity:1}}
@@ -106,7 +106,7 @@ section{animation:pageIn .22s cubic-bezier(.2,.8,.2,1)}
 #home{min-height:calc(100vh - 110px);display:flex;flex-direction:column}
 .hb{flex:1;min-height:400px;border:0;border-radius:28px;background:linear-gradient(160deg,var(--h1),var(--h2));color:var(--on);text-align:left;padding:30px 26px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 14px 34px #0a7a5c45;transition:transform .18s;position:relative;overflow:hidden;font-family:inherit}
 .hb:active{transform:scale(.985)}
-.hb .ic{position:absolute;top:26px;left:26px;width:64px;height:64px;border-radius:20px;background:color-mix(in srgb,var(--on) 22%,transparent);display:flex;align-items:center;justify-content:center;font-size:32px}
+.hb .ic{position:absolute;top:26px;left:26px;width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-size:32px}
 .hb b{font-size:40px;font-weight:700;letter-spacing:-.03em;display:block}
 .hb small{display:block;font-size:16px;margin-top:8px;opacity:.88;line-height:1.45;font-weight:400}
 .hello{margin:2px 4px 14px}.hello b{display:block;font-size:15px;color:#0a6b52;letter-spacing:.02em;text-transform:uppercase;font-weight:700}.hello span{font-size:22px;font-weight:650;letter-spacing:-.02em}
@@ -189,7 +189,7 @@ section{animation:pageIn .22s cubic-bezier(.2,.8,.2,1)}
 .gtile .ico{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}.atw.on .gtile .ico{transform:rotate(-30deg) scale(1.1)}
 html.dk{color-scheme:dark;--ink:#eef2f0;--sub:#aab5af;--bg:#0b100e;--line:#ffffff1f;--act:var(--acx);background:#0b100e}
 html.dk body{background:#0b100e!important;color:var(--ink)}
-html.dk body::before{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--h1) 26%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--h2) 24%,transparent),transparent 55%),linear-gradient(180deg,#0e1512,#0b1014 60%,#0f0d12)}
+html.dk body::before{background:radial-gradient(1200px 600px at 10% -10%,rgba(16,163,127,0.26),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(10,107,82,0.24),transparent 55%),linear-gradient(180deg,#0e1512,#0b1014 60%,#0f0d12)}
 html.dk header{background:linear-gradient(180deg,#0e1512ee,#0e151299)!important;border-color:#ffffff14}
 html.dk .mov{background:linear-gradient(180deg,#0e1512,#0b1014 60%,#0f0d12) fixed}
 html.dk .card,html.dk .stats .chip,html.dk .chip{background:rgba(32,42,38,.62);border-color:#ffffff1a;box-shadow:0 8px 28px #0006,inset 0 1px 0 #ffffff1f}
@@ -221,7 +221,7 @@ html.dk #offCard{background:rgba(255,255,255,.06)!important}
 html.dk [style*="0b57d0"]{color:var(--act)!important}
 html.dk{--bg:#000;--line:#ffffff17;background:#000}
 html.dk body{background:#000!important}
-html.dk body::before{background:radial-gradient(900px 420px at 15% -8%,color-mix(in srgb,var(--h1) 11%,transparent),transparent 65%),#000}
+html.dk body::before{background:radial-gradient(900px 420px at 15% -8%,rgba(16,163,127,0.11),transparent 65%),#000}
 html.dk header{background:#000000e8!important;border-color:#ffffff10}
 html.dk .mov{background:#000 fixed}
 html.dk .card,html.dk .stats .chip,html.dk .chip{background:rgba(255,255,255,.045);border-color:#ffffff12;box-shadow:inset 0 1px 0 #ffffff12}
@@ -242,10 +242,10 @@ html.dk .info{background:#08121f}
 html.dk .dup{background:#1e1507;border-color:#5a4210}
 html.dk #offCard{background:rgba(255,255,255,.04)!important}
 html.dk .cd .ph.pz{background:#0b0e0d!important}
-html.dk .hb2.c1,html.dk .c1,html.dk .big{background:linear-gradient(135deg,color-mix(in srgb,var(--h1) 52%,#000),color-mix(in srgb,var(--ac) 52%,#000))!important}
-html.dk .hb2.c2,html.dk .c2{background:linear-gradient(135deg,color-mix(in srgb,var(--h2) 52%,#000),#1c3550)!important}
+html.dk .hb2.c1,html.dk .c1,html.dk .big{background:linear-gradient(135deg,#085542,#053f30)!important}
+html.dk .hb2.c2,html.dk .c2{background:linear-gradient(135deg,#05382b,#1c3550)!important}
 html.dk .hb2,html.dk .big{box-shadow:none!important}
-html.dk .btn:not(.alt):not(.red),html.dk .gprim{background:linear-gradient(135deg,color-mix(in srgb,var(--h1) 52%,#000),color-mix(in srgb,var(--ac) 52%,#000))!important;box-shadow:none}
+html.dk .btn:not(.alt):not(.red),html.dk .gprim{background:linear-gradient(135deg,#085542,#053f30)!important;box-shadow:none}
 .hello{position:relative;padding-right:92px}
 .dkw{position:absolute;right:0;top:0;z-index:30}
 .dkb{position:relative;width:76px;height:38px;border-radius:14px;padding:0 10px;display:flex;align-items:center;gap:16px;border:1px solid #fffe;background:linear-gradient(150deg,rgba(255,255,255,.95),rgba(255,255,255,.55));box-shadow:0 4px 12px rgba(20,60,45,.12),inset 0 1px 0 #fff;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -257,9 +257,9 @@ html.dk .btn:not(.alt):not(.red),html.dk .gprim{background:linear-gradient(135de
 .dkA{display:none;position:absolute;right:-5px;top:-7px;font:800 10px/1 inherit;font-style:normal;background:var(--ink);color:var(--bg);border-radius:8px;padding:3px 6px}
 .dkb[data-m=a] .dkA{display:block}
 html.dk .dkb{background:rgba(255,255,255,.07);border-color:#ffffff1a;box-shadow:0 4px 14px #000a,inset 0 1px 0 #ffffff14}
-html.dk .dkk{background:linear-gradient(150deg,color-mix(in srgb,var(--h1) 52%,#000),color-mix(in srgb,var(--ac) 52%,#000));box-shadow:none}
-html.dk .cam,html.dk .wa,html.dk #upd button,html.dk #dock i,html.dk [data-role=owner]{background:linear-gradient(135deg,color-mix(in srgb,var(--h1) 52%,#000),color-mix(in srgb,var(--ac) 52%,#000))!important;box-shadow:none}
-.gprim,.btn:not(.alt):not(.red),.big,.hb2,.cam,.wa,[data-role=owner],.dkk{outline:1px solid color-mix(in srgb,var(--acx) 30%,transparent);outline-offset:-1px}
+html.dk .dkk{background:linear-gradient(150deg,#085542,#053f30);box-shadow:none}
+html.dk .cam,html.dk .wa,html.dk #upd button,html.dk #dock i,html.dk [data-role=owner]{background:linear-gradient(135deg,#085542,#053f30)!important;box-shadow:none}
+.gprim,.btn:not(.alt):not(.red),.big,.hb2,.cam,.wa,[data-role=owner],.dkk{outline:1px solid rgba(10,122,92,0.30);outline-offset:-1px}
 .card.ct{padding:12px 14px;margin-bottom:8px;min-width:0;max-width:100%;overflow:hidden}
 .card.ct .ctTop{display:flex;align-items:center;gap:8px;min-width:0}
 .card.ct .ctName{flex:1 1 0;min-width:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -299,9 +299,9 @@ html.dk .setrow[data-role=owner]{background:rgba(255,255,255,.04)!important;box-
 #setPanel .ha{padding:14px 16px!important}
 @media (prefers-reduced-motion:reduce){#setPanel{animation:none}.setrow{transition:none}}
 </style><style id="rich">
-body{background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--h1) 20%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--h2) 18%,transparent),transparent 55%),radial-gradient(800px 600px at 50% 110%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 60%),linear-gradient(180deg,#f6fbf9,#eef3fb 60%,#f7efe9) fixed}
+body{background:radial-gradient(1200px 600px at 10% -10%,rgba(16,163,127,0.20),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(10,107,82,0.18),transparent 55%),radial-gradient(800px 600px at 50% 110%,rgba(10,122,92,0.14),transparent 60%),linear-gradient(180deg,#f6fbf9,#eef3fb 60%,#f7efe9) fixed}
 .big{background:linear-gradient(135deg,var(--h1),var(--ac) 55%,var(--h2))!important;color:var(--on)!important;border:0;box-shadow:0 14px 34px var(--acs2),inset 0 1px 0 #ffffff55!important;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s!important;will-change:transform}
-.big small{color:color-mix(in srgb,var(--on) 87%,transparent)!important}
+.big small{color:rgba(255,255,255,0.87)!important}
 .big:active{transform:scale(.96)!important;box-shadow:0 6px 14px var(--acs2)!important}
 .btn{background:linear-gradient(135deg,var(--h1),var(--ac))!important;box-shadow:0 8px 20px var(--acs2);transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .2s!important}
 .btn:active{transform:scale(.95)!important}
@@ -355,7 +355,7 @@ main{padding-bottom:104px!important}
 .hb2:active{transform:scale(.98)}
 .hb2.c1{background:linear-gradient(135deg,var(--h1),var(--ac))}
 .hb2.c2{background:linear-gradient(135deg,var(--h2),#3a6ea5);}
-.hb2 .ic2{flex:0 0 56px;height:56px;border-radius:18px;background:color-mix(in srgb,var(--on) 22%,transparent);display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1}
+.hb2 .ic2{flex:0 0 56px;height:56px;border-radius:18px;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1}
 .hb2 .tx{display:block;min-width:0}
 .hb2 b{display:block;font-size:22px;font-weight:700;line-height:1.2}
 .hb2 small{display:block;font-size:14px;line-height:1.35;margin-top:4px;opacity:.92;font-weight:400}
@@ -414,7 +414,7 @@ button,.btn,.chip,.ha,.fb,.card,.thm button{-webkit-tap-highlight-color:transpar
 html.mvg header,html.mvg #cbar,html.mvg .card,html.mvg .gl,html.mvg .cc{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.mvg header,html.mvg #cbar{background:var(--sf)!important}
 .mgh .mgi{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:20px 22px;box-sizing:border-box}
-.mgh .ic2{width:72px;height:72px;font-size:38px;border-radius:22px;background:color-mix(in srgb,var(--on) 22%,transparent);display:flex;align-items:center;justify-content:center;line-height:1}
+.mgh .ic2{width:72px;height:72px;font-size:38px;border-radius:22px;background:rgba(255,255,255,0.22);display:flex;align-items:center;justify-content:center;line-height:1}
 .mgh b{display:block;font-size:28px;font-weight:700;line-height:1.2}.mgh small{display:block;font-size:16px;line-height:1.35;opacity:.92;font-weight:400}
 </style>
 <style id="cert1">
@@ -481,13 +481,13 @@ header h1{letter-spacing:-.015em;font-weight:650;white-space:nowrap;overflow:hid
 html #hbs .hb2,html.dk #hbs .hb2{border:0!important;outline:none!important;box-shadow:none!important}
 html #hbs .hb2.c1,html #hbs .hb2.c1.big{background:var(--ac)!important}
 html #hbs .hb2.c2{background:var(--h1)!important}
-html.dk #hbs .hb2.c1,html.dk #hbs .hb2.c1.big{background:color-mix(in srgb,var(--ac) 52%,#000)!important}
-html.dk #hbs .hb2.c2{background:color-mix(in srgb,var(--h1) 52%,#000)!important}
-.hb2 .ic2{box-shadow:none!important;background:color-mix(in srgb,var(--on) 16%,transparent)}
+html.dk #hbs .hb2.c1,html.dk #hbs .hb2.c1.big{background:#053f30!important}
+html.dk #hbs .hb2.c2{background:#085542!important}
+.hb2 .ic2{box-shadow:none!important;background:rgba(255,255,255,0.16)}
 .hb2 .ic2{transition:transform .22s var(--mo)}.hb2:active .ic2{transform:scale(.94)}
 .btn{font-weight:600;letter-spacing:-.005em;border-radius:14px}
 .btn:not(.alt):not(.red),html.dk .btn:not(.alt):not(.red){box-shadow:none!important}
-html.dk .btn:not(.alt):not(.red){background:color-mix(in srgb,var(--ac) 52%,#000)}
+html.dk .btn:not(.alt):not(.red){background:#053f30}
 input,select,textarea{border-radius:14px;background:var(--sf)!important;border:1px solid var(--bd);transition:border-color .18s var(--mo-out),box-shadow .2s var(--mo-out)}
 input:focus,select:focus,textarea:focus{border-color:var(--acx);box-shadow:0 0 0 3px var(--acs)}
 .cc{overflow:hidden}
@@ -674,8 +674,8 @@ body.cb main{padding-bottom:110px!important}</style>
     <div data-role="adminnav" style="display:none"><button class="setrow" onclick="go('admin')"><span class="stx"><b>Pending approvals</b><small>Review what people added</small></span><span class="chv">&#8250;</span></button>
   
 <div id="admPool" style="display:none"><div class="ctsec" style="margin:0 0 16px"><h3 style="margin:0 0 4px;font-size:16px">Contacts</h3><p class="muted" style="margin:0 0 10px;font-size:12.5px">Who gets asked for a COA.</p><div id="ctList"></div><button class="btn alt" type="button" onclick="ctEdit(-1)" style="margin-top:10px;padding:10px">+ Add contact</button><div id="ctMsg"></div></div><div id="setRows"><button id="usrBtn" class="setrow" data-role="owner" style="display:none" onclick="setOpen('acc')"><span class="stx"><b>Access and approvals</b><small id="stAcc">Approval</small></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowUa" data-role="owner" style="display:none" onclick="setOpen('ua')"><span class="stx"><b>Users and admin</b><small id="stUa">Users, co-admins, codes</small></span><span id="usrN" class="usrn hide"></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowCt" data-role="owner" style="display:none" onclick="setOpen('ct')"><span class="stx"><b>Contacts for COAs request</b><small id="stCt">Who gets asked</small></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowRk" data-role="owner" style="display:none" onclick="setOpen('rk')"><span class="stx"><b>Reader and keys</b><small id="stRk"><i class="lamp y"></i>Checking</small></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowAp" data-role="owner" style="display:none" onclick="setOpen('ap')"><span class="stx"><b>Appearance</b><small id="stAp">App colour</small></span><span class="chv">&#8250;</span></button></div><div class="ha" id="usrBox" style="font-size:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Users &amp; access</b><button type="button" id="usrSw" class="usrsw" role="switch" aria-checked="false" aria-label="Require approval" onclick="usrToggle()"><span></span></button></div><div id="usrMode" class="muted" style="font-size:12.5px;margin:4px 0 10px">Require approval is off. Everyone can use the app.</div></div><div class="ha" id="uaBox" style="font-size:14px"><div id="usrList"></div></div><div class="ha" id="ptkBox" style="font-size:14px"><div class="muted" style="font-size:12.5px;margin:0 0 8px">Everyone can record the remaining quantity. Each update keeps who, when, and the number it replaced.</div><div id="ptk"></div></div><div class="ha" id="coBox" style="font-size:14px"><h3 style="margin:6px 0 4px;font-size:15px">Generate code</h3><div class="muted" style="font-size:12.5px;margin:0 0 10px">Give the code to anyone. They enter it in the code field in the app and become co-admin. Each code works for 24 hours. Co-admins can approve what people add, not settings.</div><label>Person's name</label><input id="coName" placeholder="Who is it for?" autocomplete="off" style="margin:6px 0 10px"><button class="btn" type="button" onclick="coMake()">Generate code</button><div id="coOut"></div><h3 style="margin:18px 0 6px;font-size:14px">Active codes</h3><div id="coList"></div></div><div class="ha" id="gkBox" style="font-size:14px"><button class="btn alt" type="button" onclick="gkOpen()" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><span>Gemini label reader</span><span id="gkSt" class="muted" style="font-size:12px;font-weight:600"><i class="lamp y"></i>Checking</span></button></div><div class="ha" id="coaBox" style="font-size:14px"><span id="coaSt">Suppliers from COA files: not read yet</span><button class="btn alt" onclick="readCoas()">Read suppliers from COAs</button></div><div class="ha" id="thmBox" style="font-size:14px"><b>App colour</b><div class="muted" style="font-size:12px;margin:2px 0 6px">Pick a colour to preview it, then tap Save. Everyone sees it.</div><div class="thm"><button style="background:#0a7a5c" onclick="thPick('green')">Green</button><button style="background:#0a63c9" onclick="thPick('blue')">Blue</button><button style="background:#6d3fc8" onclick="thPick('purple')">Purple</button><button style="background:#d9650a" onclick="thPick('orange')">Orange</button><button style="background:#0c6b7d" onclick="thPick('teal')">Teal navy</button><button style="background:#3a3f47" onclick="thPick('graphite')">Graphite</button></div><div class="cc" id="cc"><input id="thCustom" type="hidden" value="#0a7a5c"><button type="button" class="ccrow" onclick="ccTog()" aria-expanded="false"><span class="ccdot"><i id="ccDot"></i></span><span class="cct"><b>Custom colour</b><small id="ccHex">#0a7a5c</small></span><span class="ccch">&#8250;</span></button><div class="ccp"><div class="ccin"><div class="ccsv" id="ccSV"><u id="ccK"></u></div><div class="cch" id="ccH"><u id="ccHK"></u></div><div class="ccf"><span>#</span><input id="ccIn" maxlength="6" autocapitalize="off" autocomplete="off" spellcheck="false" oninput="ccType(this.value)"></div></div></div></div><button class="btn alt" id="thSave" onclick="thSave()">Save colour</button><div id="thSt" class="muted" style="font-size:12px;margin-top:6px"></div></div></div></div>
-  <button class="btn alt" onclick="ALL=1;CAT='';FILTER='';go('check');$('q').value='';syncF();loadInv(doSearch)" style="margin-top:14px;font-size:14px;padding:10px">&#128203; All materials</button>
-  <button class="btn alt" id="setBtn" data-role="owner" style="display:none;width:100%;margin-top:10px;font-size:14px;padding:10px;justify-content:center" onclick="setOpen('root')">&#9881; Settings</button>
+  <button class="btn alt" onclick="ALL=1;CAT='';FILTER='';go('check');$('q').value='';syncF();loadInv(doSearch)" style="margin-top:14px;font-size:14px;padding:10px">All materials &#128203;</button>
+  <button class="btn alt" id="setBtn" data-role="owner" style="display:none;width:100%;margin-top:10px;font-size:14px;padding:10px;justify-content:center" onclick="setOpen('root')">Settings &#9881;</button>
   <button id="instBtn" class="btn alt hide" onclick="doInstall()" style="margin-top:12px;font-size:14px;padding:11px">Install app on this phone (no address bar)</button>
   <div id="offCard" style="margin-top:12px;border:1px solid var(--acs);border-radius:16px;padding:12px;background:rgba(255,255,255,.55)">
    <div style="display:flex;align-items:center;gap:10px">
@@ -684,12 +684,12 @@ body.cb main{padding-bottom:110px!important}</style>
    </div>
    <div id="offBarWrap" class="hide" style="margin-top:10px"><div style="height:8px;border-radius:999px;background:var(--acs);overflow:hidden"><div id="offBar" style="height:100%;width:0;background:var(--ac);transition:width .25s"></div></div><div id="offProg" class="muted" style="font-size:12px;margin-top:4px"></div></div>
   </div>
-  <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
+  <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History &#128340;</button>
   <div data-role="notadmin" style="display:none"><button id="siBtn" onclick="$('siBox').classList.toggle('hide')" style="display:block;margin:16px auto 0;background:none;border:0;color:var(--sub);font-size:13px;text-decoration:underline;font-family:inherit">Admin sign-in</button>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-06 11:15</span>
+  <span class="bld" id="bldH">build 2026-12-06 12:00</span>
 </section>
 
 <section id="check" class="hide">
@@ -704,9 +704,9 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="pvbox"></div>
   <div id="ckStatus"></div><div id="synSt"></div>
   <div id="results"><div class="empty"><div>&#129514;</div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
-  <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
+  <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History &#128340;</button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-06 11:15</span>
+  <span class="bld" id="bld">build 2026-12-06 12:00</span>
 </section>
 
 <section id="add" class="hide">
@@ -747,7 +747,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <button class="btn" id="cGo" onclick="sendCert()">Save certificate</button>
   <div id="cWait"></div>
 </div>
-  <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
+  <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History &#128340;</button>
 </section>
 
 <section id="admin" class="hide"><div id="pend"></div><div id="coaPend"></div></section>
@@ -2807,7 +2807,7 @@ function offPhoto(k){
 <style id="perf">
 html{background:#eef3fb}
 body{background:none!important}
-body::before{content:"";position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;transform:translateZ(0);background:radial-gradient(1200px 600px at 10% -10%,color-mix(in srgb,var(--h1) 20%,transparent),transparent 60%),radial-gradient(900px 500px at 100% 0%,color-mix(in srgb,var(--h2) 18%,transparent),transparent 55%),radial-gradient(800px 600px at 50% 110%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 60%),linear-gradient(180deg,#f6fbf9,#eef3fb 60%,#f7efe9)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;bottom:0;z-index:-1;pointer-events:none;transform:translateZ(0);background:radial-gradient(1200px 600px at 10% -10%,rgba(16,163,127,0.20),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(10,107,82,0.18),transparent 55%),radial-gradient(800px 600px at 50% 110%,rgba(10,122,92,0.14),transparent 60%),linear-gradient(180deg,#f6fbf9,#eef3fb 60%,#f7efe9)}
 .card{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--sf)!important;will-change:auto}
 #results .card:nth-child(n+12){content-visibility:auto;contain-intrinsic-size:auto 120px}
 #results .card:nth-child(n+13){animation:none!important}
