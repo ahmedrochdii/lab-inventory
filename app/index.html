@@ -692,7 +692,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 02:30</span>
+  <span class="bld" id="bldH">build 2026-12-07 03:00</span>
 </section>
 
 <section id="check" class="hide">
@@ -709,7 +709,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 02:30</span>
+  <span class="bld" id="bld">build 2026-12-07 03:00</span>
 </section>
 
 <section id="add" class="hide">
@@ -3832,5 +3832,24 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)ping
 setInterval(function(){if(!document.hidden)ping()},60000);
 setTimeout(ping,1500);
 window.__hdrPing=ping;
+})();</script>
+<style id="ov1">
+html body #offCard,html.dk body #offCard{flex-wrap:wrap!important;height:auto!important;padding-top:12px!important;padding-bottom:12px!important;row-gap:0}
+html body #offCard #offBarWrap{position:static!important;flex:0 0 100%;width:100%;padding:10px 0 0!important;margin:0!important;box-sizing:border-box}
+html body #offCard #offBarWrap.hide{display:none!important}
+html body #offCard #offProg{line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+html body #offCard .offctl{margin-top:8px;gap:10px}
+html body #offCard .offstt{line-height:1.2}
+</style>
+<script id="ovjs">(function(){
+var o=window.offRowSt;if(typeof o!=='function')return;
+window.offRowSt=function(){
+ o.apply(null,arguments);
+ try{var w=document.getElementById('offRight');if(!w)return;
+  if(window.OFF_RUN===true){var p=window.OFF_PAUSE===true;w.innerHTML='<span class="offpill"><i></i>'+(p?'Pausing':'Running')+'</span><span class="chv">&#8250;</span>'}
+ }catch(e){}
+};
+var c=window.offCtl;if(typeof c==='function'){window.offCtl=function(){var r=c.apply(null,arguments);try{offRowSt()}catch(e){}return r}}
+var g=window.offGo;if(typeof g==='function'){window.offGo=function(){var r=g.apply(null,arguments);try{offRowSt()}catch(e){}return r}}
 })();</script>
 </body></html>
