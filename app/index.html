@@ -29,6 +29,9 @@ label{font-size:13px;color:var(--sub);font-weight:600;margin-left:2px}
 .card h3{margin:0 0 8px;font-size:18px;font-weight:650}
 .kv{font-size:14.5px;color:#3c3c43;line-height:1.7}
 .tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;color:#fff;background:#8e8e93;margin-right:6px}
+.tag{align-self:flex-start;justify-self:start;flex:0 0 auto;width:auto;max-width:100%;box-sizing:border-box}
+.tagrow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:0 0 6px}
+.tagrow>.tag{margin-right:0}
 .Valid{background:#2fa66a}.Expired{background:#d64545}.soon{background:#d48806}
 .msg{padding:13px 14px;border-radius:14px;margin:12px 0;font-size:15px;line-height:1.45;direction:ltr;text-align:left}
 .ok{background:#e6f5ec;color:#14532d}.err{background:#fdeceb;color:#8a1c1c}.info{background:#eaf1fb;color:#1e3a5f}
@@ -701,7 +704,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div>&#129514;</div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-06 03:22</span>
+  <span class="bld" id="bld">build 2026-12-06 03:26</span>
 </section>
 
 <section id="add" class="hide">
@@ -1448,10 +1451,11 @@ function coaView(f,bytes,url){
  v.innerHTML='<div class="cvH"><button type="button" class="cvB" onclick="coaClose()">&#8249; Back</button><b>'+esc(f.name||'COA')+'</b><span class="cvZ"><button type="button" onclick="coaSaveCur()" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button></span></div><div class="cvW"><div class="cvS" id="cvS"><div class="cvP" id="cvP"><div class="cvL"><span class="sp"></span> Opening COA...</div></div></div><div class="cvT" id="cvT"><i></i></div><div class="cvN" id="cvN"></div></div>';
  document.body.appendChild(v);COAV=1;try{history.pushState({v:HV,coav:1},'','#'+HV)}catch(e){}
  window.__cvz=1;COACUR={f:f,b:bytes};var P=document.getElementById('cvP');coaGestures();
- var fail=function(){P.innerHTML='<div class="cvL"><p>Could not show this file here.</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+url+'" target="_blank" download="'+esc(f.name||'COA.pdf')+'">Download the COA</a></div>'};
+ var fail=function(msg){P.innerHTML='<div class="cvL"><p>'+(msg||'Could not show this file here.')+'</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+url+'" target="_blank" download="'+esc(f.name||'COA.pdf')+'">Download the COA</a></div>'};
  if(/^image\//i.test(f.mime||'')){P.innerHTML='<img class="cvC" src="'+url+'" alt="">';return}
+ var done=false,tm=setTimeout(function(){if(done)return;done=true;fail('This file is taking too long to open here.')},6000);
  pdfjsLoad().then(function(lib){return lib.getDocument({data:bytes.slice(0)}).promise}).then(function(doc){
-  P.innerHTML='';var W=Math.min(P.clientWidth||innerWidth,900),dpr=Math.min(window.devicePixelRatio||1,2);
+  if(done)return;done=true;clearTimeout(tm);P.innerHTML='';var W=Math.min(P.clientWidth||innerWidth,900),dpr=Math.min(window.devicePixelRatio||1,2);
   var chain=Promise.resolve();
   for(var n=1;n<=doc.numPages;n++)(function(n){chain=chain.then(function(){if(!document.getElementById('cvP'))return;return doc.getPage(n).then(function(pg){
    var vp0=pg.getViewport({scale:1}),sc=(W/vp0.width)*dpr*1.6,vp=pg.getViewport({scale:sc});
