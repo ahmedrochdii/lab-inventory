@@ -685,14 +685,14 @@ body.cb main{padding-bottom:110px!important}</style>
    <span class="offlb"><b>Download offline</b></span>
    <span class="offright" id="offRight"><span class="offpill offmut"><i></i>Not saved</span><span class="chv">&#8250;</span></span>
    <div id="offRow" style="display:none"><div id="offLine" class="muted"></div></div>
-   <button id="offBtn" type="button" style="display:none" onclick="offOpen()">Choose</button>
+   
    <div id="offBarWrap" class="hide"><div style="height:8px;border-radius:999px;background:var(--acs);overflow:hidden"><div id="offBar" style="height:100%;width:0;background:var(--ac);transition:width .25s"></div></div><div id="offProg" class="muted" style="font-size:12px;margin-top:4px"></div></div>
   </div>
   <div data-role="notadmin" style="display:none"><button id="siBtn" onclick="$('siBox').classList.toggle('hide')" style="display:block;margin:16px auto 0;background:none;border:0;color:var(--sub);font-size:13px;text-decoration:underline;font-family:inherit">Admin sign-in</button>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-06 20:10</span>
+  <span class="bld" id="bldH">build 2026-12-06 21:00</span>
 </section>
 
 <section id="check" class="hide">
@@ -709,7 +709,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-06 20:10</span>
+  <span class="bld" id="bld">build 2026-12-06 21:00</span>
 </section>
 
 <section id="add" class="hide">
@@ -2744,32 +2744,7 @@ function offWhen(ts){try{var d=new Date(ts);return d.toLocaleTimeString([],{hour
 function offCatSaved(k){var mt=offMeta();return (mt&&mt.cats&&mt.cats[k])||null}
 function offCatNew(k,man){var n=0;(INV||[]).forEach(function(r){if((r.c||'Other')!==k)return;if(offChanged(r,man))n++});return n}
 function offAllSaved(){var mt=offMeta();return !!(mt&&mt.cats&&Object.keys(mt.cats).length)}
-function offOpen(){if($('sheet'))return;if(!INV){loadInv(offOpen);return}
- var m=offCats(),ks=Object.keys(m).sort(),mt=offMeta();OFF_PICK={};OFF_PH=true;ks.forEach(function(k){OFF_PICK[k]=true});
- var nw=offNewCount();OFF_MODE=!mt?'all':(nw?'update':'none');OFF_PH=mt?(mt.ph!==false):true;
- var anySaved=offAllSaved();
- if(!anySaved)OFF_MODE='all';else OFF_MODE=nw?'update':'none';
- var head=!anySaved?'Nothing is saved for offline use on this phone yet. Choose what to keep so the app opens without internet.'
-  :(nw?'<b style="color:var(--acx)">'+nw+' new or changed</b> since your last download. Only those get added; everything already saved stays.'
-      :'<b style="color:var(--acx)">All up to date.</b> Nothing has changed since your last download.');
- var d=document.createElement('div');d.id='sheet';
- d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>'+(OFF_MODE==='update'?'Update offline copy':'Download offline')+'</h3>'+
- '<p class="muted" style="font-size:13px;margin:0 0 8px">'+head+'</p>'+
- '<div id="offCatList">'+ks.map(function(k,ix){var sv=offCatSaved(k),cn=offCatNew(k,offMan()),line='';
-   if(!sv) line='<span style="color:var(--sub)">Not saved yet</span>';
-   else if(cn) line='<span style="color:var(--acx);font-weight:650">'+cn+' new or changed</span> <span style="color:var(--sub)">&middot; updated '+offWhen(sv.ts)+'</span>';
-   else line='<span style="color:var(--acx);font-weight:650">Updated</span> <span style="color:var(--sub)">&middot; '+sv.n+' materials'+(sv.ph?' &middot; '+sv.ph+' photos':'')+' &middot; '+offWhen(sv.ts)+'</span>';
-   return '<label style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--acs)"><input type="checkbox" checked data-c="'+esc(k)+'" onchange="offTog(this)" style="width:20px;height:20px;flex:none;margin:2px 0 0;padding:0;background:transparent;-webkit-appearance:auto;appearance:auto;accent-color:var(--ac)"><span style="flex:1;min-width:0;font-size:14px"><b>'+esc(k)+'</b><br><span class="muted" style="font-size:12px">'+m[k].n+' materials &middot; '+m[k].ph+' label photos</span><br><span style="font-size:12px">'+line+'</span></span><span id="offSz'+ix+'" class="muted" style="font-size:12px;white-space:nowrap;padding-top:2px">'+mb(offSize(m[k]))+'</span></label>'}).join('')+'</div>'+
- '<div style="display:flex;gap:8px;margin:10px 0 2px">'+
- '<button id="offM1" class="btn alt" onclick="offMode(0)" style="margin:0;font-size:13px;padding:10px 6px;line-height:1.35">Data only<br><span style="font-size:11px;font-weight:400">tiny, no photos</span></button>'+
- '<button id="offM2" class="btn" onclick="offMode(1)" style="margin:0;font-size:13px;padding:10px 6px;line-height:1.35">Data + label photos<br><span id="offM2s" style="font-size:11px;font-weight:400;opacity:.9">loading size</span></button>'+
- '</div>'+
- '<div id="offTot" style="font-size:13px;margin:6px 0 10px"></div>'+
- (OFF_MODE==='none'?'<button class="btn" disabled style="opacity:.45">Updated</button>':'<button class="btn" onclick="offGo()">'+(OFF_MODE==='update'?'Update':'Download')+'</button>')+
- '<button class="btn alt" onclick="closeSheet()">Cancel</button>'+
- (mt?'<p class="muted" style="font-size:12px;margin-top:8px">Last download: '+new Date(mt.ts).toLocaleString()+' &middot; '+mb(mt.bytes)+' on this phone'+(mt.photos?' &middot; '+mt.photos+' photos':'')+'</p>':'')+
- '</div>';
- document.body.appendChild(d);offMode(OFF_PH?1:0)}
+function offOpen(){if(!INV){loadInv(offSheet);return}offSheet()}
 function offTog(el){OFF_PICK[el.getAttribute('data-c')]=el.checked;offSum()}
 function offMode(v){OFF_PH=!!v;var a=$('offM1'),b=$('offM2');if(a)a.className='btn '+(OFF_PH?'alt':'');if(b)b.className='btn '+(OFF_PH?'':'alt');offSum()}
 function offTogPh(el){OFF_PH=el.checked;offSum()}
@@ -2825,7 +2800,7 @@ function offGo(){var keys=Object.keys(OFF_PICK).filter(function(k){return OFF_PI
   google.script.run.withSuccessHandler(function(f){if(f&&f.b64){var b=Math.round(f.b64.length*0.75);offCoaPut({k:offCoaKey(r.k,which),mime:f.mime||'application/pdf',b64:f.b64,name:f.name||''}).then(function(){nx(true,b)},function(){nx(false)})}else nx(false)})
    .withFailureHandler(function(){nx(false)}).getCoa(r.k,which)}
  if(!phs.length)return coaStart();if($('offBar'))$('offBar').style.width='0%';step()}
-function offResume(){var run=null;try{run=JSON.parse(localStorage.getItem('offRun')||'null')}catch(e){}if(!run||!INV){offOpen();return}
+function offResume(){var run=null;try{run=JSON.parse(localStorage.getItem('offRun')||'null')}catch(e){}if(!run||!INV){offSheet();return}
  OFF_PICK={};run.keys.forEach(function(k){OFF_PICK[k]=true});OFF_PH=run.ph!==false;if(run.coa!==undefined){OFF_COA=!!run.coa}OFF_MODE='update';offGo()}
 function offMig(){try{if(localStorage.getItem('offPh')!==null)return;offIdb().then(function(d){var t=d.transaction('ph','readonly').objectStore('ph').getAllKeys();t.onsuccess=function(){var m={};(t.result||[]).forEach(function(k){m[k]=1});try{localStorage.setItem('offPh',JSON.stringify(m))}catch(e){}offHome()}})}catch(e){}}
 function offHome(){var el=$('offLine');if(!el)return;var mt=offMeta(),btn=$('offBtn');
@@ -3699,14 +3674,15 @@ html.dk body .fb.on,html.dk body #cbar button.on{border-color:#e9edeb!important}
 html{color-scheme:light}
 html.dk{color-scheme:dark}
 </style>
-<style id="fix1720">html body #hbs .hb2{margin:0!important}html body #hbs{margin-bottom:28px!important}html.dk body #hbs .hb2,html.dk body #hbs .hb2.c1,html.dk body #hbs .hb2.c2,html body #hbs .hb2{box-shadow:none!important;filter:none!important}html body #dkb .dkn{transform:translateX(-0.8px)!important}html body #dkb{border:1px solid var(--bdr)!important}html body #dkb .dkk{outline:1px solid var(--bdr)!important}html body #dkb[data-e=d] .dkk{transform:translateX(34px)!important}</style><style id="fix1740">html body svg,html.dk body svg,html body .wa .wico,html body .opt .wico{filter:none!important}html body .cam,html body .dkk,html body .btn,html body #dock i,html body .hb2,html body .big,html.dk body #hbs .hb2.c1,html.dk body #hbs .hb2.c2{box-shadow:none!important}html body .hb2::after{display:none!important}html body .plrow .icv,html body .plrow .pi svg,html body .plrow .pi svg *,html body .setrow .chv svg,html body .setrow .chv svg *,html body #offRow .icv,html body #offRow .icv *{stroke-width:2.6!important}html body .hb2 .ic2 svg.icv,html body .hb2 .ic2 svg.icv *{stroke-width:2.5!important}</style><style id="fix1750">html body .plrow .icv,html body .plrow .pi svg,html body .setrow .chv svg,html body #offRow .icv,html body #coaV .cvZ button svg{width:22px!important;height:22px!important}html body .hb2 .ic2 svg.icv{width:36px!important;height:36px!important}html body .cam .ico{width:29px!important;height:29px!important}html body .plrow .icv,html body .plrow .pi svg,html body .plrow .pi svg *,html body .setrow .chv svg,html body .setrow .chv svg *,html body #offRow .icv,html body #offRow .icv *,html body #coaV .cvZ button svg,html body #coaV .cvZ button svg *{stroke-width:2.2!important}html body .hb2 .ic2 svg.icv,html body .hb2 .ic2 svg.icv *{stroke-width:2.1!important}html body .cam .ico,html body .cam .ico *{stroke-width:1.8!important}</style><script>function offCalc(){
+<style id="fix1720">html body #hbs .hb2{margin:0!important}html body #hbs{margin-bottom:28px!important}html.dk body #hbs .hb2,html.dk body #hbs .hb2.c1,html.dk body #hbs .hb2.c2,html body #hbs .hb2{box-shadow:none!important;filter:none!important}html body #dkb .dkn{transform:translateX(-0.8px)!important}html body #dkb{border:1px solid var(--bdr)!important}html body #dkb .dkk{outline:1px solid var(--bdr)!important}html body #dkb[data-e=d] .dkk{transform:translateX(34px)!important}</style><style id="fix1740">html body svg,html.dk body svg,html body .wa .wico,html body .opt .wico{filter:none!important}html body .cam,html body .dkk,html body .btn,html body #dock i,html body .hb2,html body .big,html.dk body #hbs .hb2.c1,html.dk body #hbs .hb2.c2{box-shadow:none!important}html body .hb2::after{display:none!important}html body .plrow .icv,html body .plrow .pi svg,html body .plrow .pi svg *,html body .setrow .chv svg,html body .setrow .chv svg *,html body #offRow .icv,html body #offRow .icv *{stroke-width:2.6!important}html body .hb2 .ic2 svg.icv,html body .hb2 .ic2 svg.icv *{stroke-width:2.5!important}</style><style id="fix1750">html body .plrow .icv,html body .plrow .pi svg,html body .setrow .chv svg,html body #offRow .icv,html body #coaV .cvZ button svg{width:22px!important;height:22px!important}html body .hb2 .ic2 svg.icv{width:36px!important;height:36px!important}html body .cam .ico{width:29px!important;height:29px!important}html body .plrow .icv,html body .plrow .pi svg,html body .plrow .pi svg *,html body .setrow .chv svg,html body .setrow .chv svg *,html body #offRow .icv,html body #offRow .icv *,html body #coaV .cvZ button svg,html body #coaV .cvZ button svg *{stroke-width:2.2!important}html body .hb2 .ic2 svg.icv,html body .hb2 .ic2 svg.icv *{stroke-width:2.1!important}html body .cam .ico,html body .cam .ico *{stroke-width:1.8!important}</style><script>function offAll(){var m=offCats(),ks=Object.keys(m);OFF_PICK={};ks.forEach(function(k){OFF_PICK[k]=true});OFF_PH=true;OFF_MODE='save';offGo()}
+function offCalc(){
  var mt=offMeta(),pm=offPhMap(),man=offMan(),wp=!mt||mt.ph!==false;
  var run=null;try{run=JSON.parse(localStorage.getItem('offRun')||'null')}catch(e){}
  var tot=(INV||[]).length,okd=0,totp=0,okp=0,coaFiles=0;
  (INV||[]).forEach(function(r){if(r.coa)coaFiles++;if(r.rc)coaFiles++;if(!offDataNeed(r,man))okd++;if(r.ph){totp++;if(pm[r.k])okp++}});
  if(!INV&&mt){tot=mt.items;okd=mt.items;totp=mt.photos;okp=mt.photos}
  var coaOK=(mt&&mt.coa)?mt.coa:0,coaNeed=OFF_COA?Math.max(0,coaFiles-coaOK):0;
- var state='',act='Choose',fn='offOpen()';
+ var state='',act='Choose',fn='offAll()';
  if(!mt){state='Nothing is saved on this phone yet.'}
  else{var need=(tot-okd)+(wp?(totp-okp):0)+coaNeed;
   if(!need){state='All up to date';act='Updated'}
@@ -3758,7 +3734,7 @@ function offRowSt(){
    INV.forEach(function(r){if(!offDataNeed(r,man))okd++;if(r.ph){totp++;if(pm[r.k])okp++}});
    need=(tot-okd)+(wp?(totp-okp):0)}
   if(run){btn='Resume';fn='offResume()'}
-  else if(need){btn='Update';fn='offOpen()'}
+  else if(need){btn='Update';fn='offAll()'}
   else st='Updated';
  }
  var h=btn?('<button class="offupd" type="button" onclick="event.stopPropagation();'+fn+'">'+btn+'</button>')
