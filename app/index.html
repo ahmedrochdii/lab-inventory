@@ -1004,7 +1004,7 @@ function loadInv(cb){
   var cached=null;try{cached=JSON.parse(localStorage.getItem('inv1')||'null')}catch(e){}
   if(cached&&cached.length){INV=cached;window.__tCache=performance.now();$('sum').textContent=INV.length+' materials in the tracker';stats();offHome();cb&&cb();doSearch();cb=null}
   else $('ckStatus').innerHTML='<div class="msg info"><span class="sp"></span>Loading materials...</div>';
-  google.script.run.withSuccessHandler(function(d){INV=d;try{localStorage.setItem('inv1',JSON.stringify(d));localStorage.setItem('inv1t',String(Date.now()))}catch(e){}offUi();$('sum').textContent=d.length+' materials in the tracker';stats();offHome();$('ckStatus').innerHTML='';cb&&cb();doSearch()})
+  google.script.run.withSuccessHandler(function(d){INV=d;try{localStorage.setItem('inv1',JSON.stringify(d));localStorage.setItem('inv1t',String(Date.now()))}catch(e){}offUi();try{dupLive()}catch(e){}$('sum').textContent=d.length+' materials in the tracker';stats();offHome();$('ckStatus').innerHTML='';cb&&cb();doSearch()})
    .withFailureHandler(function(e){$('ckStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).getInventory();
   contactsLoad();
 }
