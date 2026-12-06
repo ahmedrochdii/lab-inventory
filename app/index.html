@@ -692,7 +692,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 00:00</span>
+  <span class="bld" id="bldH">build 2026-12-07 00:30</span>
 </section>
 
 <section id="check" class="hide">
@@ -709,7 +709,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 00:00</span>
+  <span class="bld" id="bld">build 2026-12-07 00:30</span>
 </section>
 
 <section id="add" class="hide">
@@ -2309,6 +2309,10 @@ function finishRead(idx,resolve){
   $('aStatus').innerHTML=summary();try{updOffer()}catch(e){}resolve();
 }
 function gemPrep(c){var o=c;try{o=enhance(c)||c}catch(e){o=c}return o}
+function gemRead2s(f,b64,mt,setKb){
+  if(!f||f.size<350000)return gemRead2(b64,mt);
+  return shrink(f,1800).then(function(c){var d=c.toDataURL('image/jpeg',0.85).split(',')[1];if(d&&d.length<b64.length){setKb(Math.round(d.length*.75/1024));return gemRead2(d,'image/jpeg')}return gemRead2(b64,mt)},function(){return gemRead2(b64,mt)});
+}
 function gemRead2(b64,mt){
   function hedged(){return new Promise(function(res){
     var n=0,done=0,t;function ok(g){if(done)return;if(g){done=1;clearTimeout(t);res(g)}else if(++n>=2){done=1;clearTimeout(t);res(null)}}
@@ -2353,7 +2357,7 @@ function addRaw0(f,err){
       photos.push(b64);var idx=photos.length-1;PMIME[idx]=mt;PINFO[idx]={st:'read'};renderThumbs();if(isHeicMime(mt))heicThumb(f,b64,function(){renderThumbs()});
       var t0=Date.now(),kb=Math.round(b64.length*0.75/1024),iv=setInterval(function(){var sc=Math.round((Date.now()-t0)/1000);$('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Sent '+kb+' KB, reading the label... '+sc+'s</div>'},500);
       $('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Sent '+kb+' KB, reading the label... 0s</div>';
-      gemRead2(b64,mt).then(function(g){
+      gemRead2s(f,b64,mt,function(n){kb=n}).then(function(g){
         clearInterval(iv);
         var good=g&&(g.name||g.lot||g.exp||g.mfg||g.qty);
         if(good)PGEM[idx]=1;
@@ -2456,6 +2460,12 @@ function g2date(s){
   if((m=c.match(/^([A-Za-z]{3,9})\.?[\-\/. ]?(\d{4})$/))&&MN[m[1].slice(0,3).toLowerCase()])return iso(m[2],MN[m[1].slice(0,3).toLowerCase()],0);
   if((m=c.match(/^(\d{1,2})[\-\/.](\d{1,2})[\-\/.](\d{4})$/)))return iso(m[3],m[2],m[1]);
   if((m=c.match(/^(\d{1,2})[\-\/.](\d{4})$/)))return iso(m[2],m[1],0);
+  var w=s.replace(/['\u2019]/g,'').replace(/(\d)(?:st|nd|rd|th)\b/gi,'$1').replace(/[,.\-\/]+/g,' ').replace(/\s+/g,' ').trim();
+  function mo(x){return MN[String(x).slice(0,3).toLowerCase()]||(MN[String(x).slice(0,4).toLowerCase()])||0}
+  if((m=w.match(/^([A-Za-z]{3,9}) (\d{1,2}) (\d{2,4})$/))&&mo(m[1]))return iso(m[3],mo(m[1]),m[2]);
+  if((m=w.match(/^(\d{1,2}) ([A-Za-z]{3,9}) (\d{2,4})$/))&&mo(m[2]))return iso(m[3],mo(m[2]),m[1]);
+  if((m=w.match(/^([A-Za-z]{3,9}) (\d{4})$/))&&mo(m[1]))return iso(m[2],mo(m[1]),0);
+  if((m=w.match(/^(\d{4}) ([A-Za-z]{3,9})$/))&&mo(m[2]))return iso(m[1],mo(m[2]),0);
   return '';
 }
 function g2item(it,top){
@@ -2505,7 +2515,7 @@ function g2conv(r){
 function gemRead(b64,mime){
   return new Promise(function(res){
     var done=false;function fin(v){if(!done){done=true;res(v)}}
-    setTimeout(function(){GEMERR=GEMERR||'timeout';fin(null)},70000);
+    setTimeout(function(){GEMERR=GEMERR||'timeout';fin(null)},45000);
     function old(){try{google.script.run.withSuccessHandler(function(r){GEMERR=(r&&r.error)||'';fin(r&&r.ok?gemConv(r.d):null)}).withFailureHandler(function(e){GEMERR=e&&e.message||'fail';fin(null)}).geminiRead(b64,mime||'image/jpeg')}catch(e){fin(null)}}
     GEMERR='';
     try{google.script.run.withSuccessHandler(function(r){
