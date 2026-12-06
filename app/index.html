@@ -2187,7 +2187,7 @@ function ckRun(files,append){
 function photoCheck(inp){
   var fs=Array.prototype.slice.call(inp.files||[]);if(!fs.length){try{inp.value=''}catch(e){}return}
   try{inp.value=''}catch(e){}
-  ckRun(fs,false)}
+  ckRun(fs,(typeof CKF!=='undefined')&&CKF.length>0)}
 function photoMore(inp){
   var fs=Array.prototype.slice.call(inp.files||[]);try{inp.value=''}catch(e){}
   if(!fs.length)return;ckRun(fs,true)}
