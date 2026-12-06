@@ -692,7 +692,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 05:00</span>
+  <span class="bld" id="bldH">build 2026-12-07 05:30</span>
 </section>
 
 <section id="check" class="hide">
@@ -709,7 +709,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 05:00</span>
+  <span class="bld" id="bld">build 2026-12-07 05:30</span>
 </section>
 
 <section id="add" class="hide">
@@ -2172,6 +2172,7 @@ function rawCheck(f,fb){
     $('pvbox').innerHTML='<div class="pv"><img src="'+phSvg()+'"><span class="muted">Label photo</span></div>';if(isHeicMime(mt))heicThumb(f,b64,function(u){$('pvbox').innerHTML='<div class="pv"><img src="'+u+'"><span class="muted">Label photo</span></div>'});
     gemRead(b64,mt).then(function(g){
       var q=g&&(g.lot||g.code||g.name);
+      if(!q&&/timeout|fetch|network|NetworkError|Exception/i.test(GEMERR||'')){window.__rawF=f;window.__rawFb=fb;$('ckStatus').innerHTML='<div class="msg err"><b>The server did not answer.</b> Nothing was saved. Check the connection and try again.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1;margin:0" onclick="rawRetry()">Try again</button><button class="btn alt" style="flex:1;margin:0" onclick="ckClear()">Cancel</button></div></div>';return}
       if(!q&&fb){fb();return}
       if(!q){$('ckStatus').innerHTML='<div class="msg err">The label could not be read from this photo (bad angle, blur or glare). Try another photo, or type the name / lot above.</div>';return}
       loadInv(function(){$('q').value=q;$('ckStatus').innerHTML='<div class="msg info">Read from the photo: <b>'+esc(g.name||'')+'</b> '+esc(g.lot||'')+'</div>';queue()});
@@ -2179,13 +2180,14 @@ function rawCheck(f,fb){
   };
   fr.readAsDataURL(f);
 }
+window.rawRetry=function(){if(window.__rawF)rawCheck(window.__rawF,window.__rawFb)};
 var CKR=[],CKF=[],CKBUSY=false;
 function ckFile(f){return new Promise(function(res){
   var fr=new FileReader();fr.onerror=function(){res(null)};
   fr.onload=function(){var b64=String(fr.result).split(',')[1]||'';
     var mt=(f.type&&/^image\/(jpeg|png|webp|heic|heif)$/i.test(f.type))?f.type.toLowerCase():((/\.hei[cf]$/i.test(f.name||''))?'image/heic':'image/jpeg');
     if(b64.length>14000000){res({big:true});return}
-    gemRead(b64,mt).then(function(g){res({g:g,f:f})})};
+    gemRead2s(f,b64,mt,function(){}).then(function(g){res({g:g,f:f})})};
   fr.readAsDataURL(f)})}
 function ckMerge(){var l=CKR.map(function(r){return r.g}).filter(Boolean);return l.length?mergeParsed(l):{}}
 function ckThumbs(){
@@ -2201,17 +2203,25 @@ function ckThumbs(){
 function ckDrop(i){CKF.splice(i,1);CKR.splice(i,1);ckThumbs();ckMoreBtns();if(!CKF.length){$('ckStatus').innerHTML='';return}var m=ckMerge(),q=m.lot||m.code||m.name;if(q){$('q').value=q;queue()}}
 function ckClear(){CKR=[];CKF=[];$('pvbox').innerHTML='';$('ckStatus').innerHTML='';var m=$('ckMore');if(m)m.innerHTML=''}
 function ckMoreBtns(){var m=$('ckMore');if(m)m.innerHTML=''}
+var CKDONE=true,CKT=null,CKLAST=[];
+function ckFail(){
+  $('ckStatus').innerHTML='<div class="msg err"><b>The server did not answer.</b> Nothing was saved. Check the connection and try again.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1;margin:0" onclick="ckRetry()">Try again</button><button class="btn alt" style="flex:1;margin:0" onclick="ckClear()">Cancel</button></div></div>';
+}
+window.ckRetry=function(){var f=(CKLAST||[]).slice(0);if(!f.length){ckClear();return}ckRun(f,false)};
 function ckRun(files,append){
-  if(CKBUSY)return;CKBUSY=true;
+  if(CKBUSY)return;CKBUSY=true;CKDONE=false;CKLAST=files.slice(0);
   if(!append){CKR=[];CKF=[]}
   var n=files.length;
-  $('ckStatus').innerHTML='<div class="msg info"><span class="sp"></span>Reading '+n+' original photo'+(n===1?'':'s')+' on the server...</div>';
+  $('ckStatus').innerHTML='<div class="msg info"><span class="sp"></span>Reading '+n+' photo'+(n===1?'':'s')+' on the server...</div>';
+  clearTimeout(CKT);CKT=setTimeout(function(){if(CKDONE)return;CKDONE=true;CKBUSY=false;ckFail()},60000);
   Promise.all(files.map(ckFile)).then(function(rs){
+    if(CKDONE)return;CKDONE=true;clearTimeout(CKT);
     CKBUSY=false;var big=0,add=0;
     rs.forEach(function(r,i){if(!r)return;if(r.big){big++;return}CKR.push(r);CKF.push(files[i]);add++});
     ckThumbs();ckMoreBtns();
     var m=ckMerge(),q=m.lot||m.code||m.name;
     if(!q){
+      if(/timeout|fetch|network|NetworkError|Exception/i.test(GEMERR||'')){ckFail();return}
       if(CKR.length===1&&!append&&files.length===1){photoCheckOld({files:[files[0]],value:''});return}
       $('ckStatus').innerHTML='<div class="msg err">The label text could not be read yet'+(big?' ('+big+' photo(s) too large for the server)':'')+'. Add another photo of a different side of the label, or type the name / lot above.</div>';return}
     loadInv(function(){$('q').value=q;$('ckStatus').innerHTML='<div class="msg info">Read from '+CKR.length+' photo'+(CKR.length===1?'':'s')+': <b>'+esc(m.name||'')+'</b> '+esc(m.lot||m.code||'')+(big?' &middot; '+big+' photo(s) too large, skipped':'')+'</div>';queue()});
@@ -2336,17 +2346,13 @@ function gemRead2s(f,b64,mt,setKb){
   return shrink(f,1800).then(function(c){var d=c.toDataURL('image/jpeg',0.85).split(',')[1];if(d&&d.length<b64.length){setKb(Math.round(d.length*.75/1024));return gemRead2(d,'image/jpeg')}return gemRead2(b64,mt)},function(){return gemRead2(b64,mt)});
 }
 function gemRead2(b64,mt){
-  function hedged(){return new Promise(function(res){
-    var n=0,done=0,t;function ok(g){if(done)return;if(g){done=1;clearTimeout(t);res(g)}else if(++n>=2){done=1;clearTimeout(t);res(null)}}
-    gemRead(b64,mt).then(ok);
-    t=setTimeout(function(){if(!done){gemRead(b64,mt).then(ok)}else return},16000);
-    setTimeout(function(){},0);
-  })}
-  return hedged().then(function(g){
+  var dl=Date.now()+40000;
+  return gemRead(b64,mt,dl).then(function(g){
     if(g)return g;
     var why=GEMERR;
+    if(Date.now()>dl-10000)return null;
     return new Promise(function(res){
-      var im=new Image();im.onload=function(){try{var s=Math.min(1,2600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var e=gemPrep(c);var b2=e.toDataURL('image/jpeg',0.9).split(',')[1];gemRead(b2,'image/jpeg').then(function(g2){if(!g2)GEMERR=GEMERR||why;res(g2)})}catch(x){res(null)}};
+      var im=new Image();im.onload=function(){try{var s=Math.min(1,2600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var e=gemPrep(c);var b2=e.toDataURL('image/jpeg',0.9).split(',')[1];gemRead(b2,'image/jpeg',dl).then(function(g2){if(!g2)GEMERR=GEMERR||why;res(g2)})}catch(x){res(null)}};
       im.onerror=function(){res(null)};im.src='data:'+(mt||'image/jpeg')+';base64,'+b64})})
 }
 function gemWhy(b64,mt){
@@ -2535,10 +2541,12 @@ function g2conv(r){
   o.g2=true;
   return ok||o.g2notes.length?o:null;
 }
-function gemRead(b64,mime){
+function gemRead(b64,mime,dl){
   return new Promise(function(res){
-    var done=false;function fin(v){if(!done){done=true;res(v)}}
-    setTimeout(function(){GEMERR=GEMERR||'timeout';fin(null)},45000);
+    var done=false;function fin(v){if(!done){done=true;try{window.RDBUSY=Math.max(0,(window.RDBUSY||0)-1)}catch(e){}res(v)}}
+    try{window.RDBUSY=(window.RDBUSY||0)+1}catch(e){}
+    var left=(dl&&dl>Date.now())?Math.min(45000,dl-Date.now()):45000;
+    setTimeout(function(){GEMERR=GEMERR||'timeout';fin(null)},left);
     function old(){try{google.script.run.withSuccessHandler(function(r){GEMERR=(r&&r.error)||'';fin(r&&r.ok?gemConv(r.d):null)}).withFailureHandler(function(e){GEMERR=e&&e.message||'fail';fin(null)}).geminiRead(b64,mime||'image/jpeg')}catch(e){fin(null)}}
     GEMERR='';
     try{google.script.run.withSuccessHandler(function(r){
@@ -3897,8 +3905,8 @@ function openV(p,i,n){
 }
 window.offPhoto=function(k){
  o.apply(null,arguments);
- try{google.script.run.withSuccessHandler(function(r){
-   var n=r&&+r.n;if(!(n>1&&n<=4))return;
+ try{if(window.PHOTOAPI===false)return;google.script.run.withSuccessHandler(function(r){
+   window.PHOTOAPI=true;var n=r&&+r.n;if(!(n>1&&n<=4))return;
    var e=document.getElementById('cdph');if(!e||!e.parentNode)return;
    var old=document.getElementById('mpS');if(old)old.remove();
    var bar=document.createElement('div');bar.className='mpS';bar.id='mpS';
@@ -3908,7 +3916,7 @@ window.offPhoto=function(k){
       google.script.run.withSuccessHandler(function(p){msg.textContent='';if(!p||!p.b64){msg.textContent='This photo could not be loaded';return}openV(p,i,n)}).withFailureHandler(function(){msg.textContent='This photo could not be loaded'}).getPhoto(k,i)};
      bar.appendChild(b)})(i)}
    bar.appendChild(msg);e.parentNode.insertBefore(bar,e.nextSibling);
- }).withFailureHandler(function(){}).getPhotos(k)}catch(e){}
+ }).withFailureHandler(function(){window.PHOTOAPI=false}).getPhotos(k)}catch(e){}
 };
 })();</script>
 <style id="bell1">
@@ -3943,7 +3951,7 @@ function paintSheet(){var b=g('bellBody');if(!b)return;
  if(BN.acc)h+='<div class="belse"><b>Access requests ('+BN.acc+')</b>'+BA.slice(0,6).map(function(u){return row('<span class="bl1">'+esc(u.name)+'</span><span class="bl2">'+esc(u.email)+'</span>',"closeSheet();setOpen('ua')")}).join('')+(BN.acc>6?'<div class="blmore">+'+(BN.acc-6)+' more</div>':'')+'</div>';
  if(BN.qty)h+='<div class="belse"><b>Quantity updates ('+BN.qty+')</b>'+BQ.slice(0,6).map(function(x){return row('<span class="bl1">'+esc(x.n)+'</span><span class="bl2">Lot '+esc(x.l)+' &middot; '+esc(x.who)+' recorded '+esc(x.rem||'?')+'</span>',"closeSheet();setOpen('qa')")}).join('')+(BN.qty>6?'<div class="blmore">+'+(BN.qty-6)+' more</div>':'')+'</div>';
  b.innerHTML=h}
-function poll(){if(!adm()||document.hidden||BB)return;var k=(typeof ADMIN_KEY!=='undefined'&&ADMIN_KEY)||'';if(!k)return;BB=1;
+function poll(){if(!adm()||document.hidden||BB||window.RDBUSY)return;var k=(typeof ADMIN_KEY!=='undefined'&&ADMIN_KEY)||'';if(!k)return;BB=1;
  Promise.all([
   apiCall('adminList',[k]).then(function(l){return l||[]},function(){return null}),
   apiCall('accessList',[k]).then(function(r){return (r&&r.users)||null},function(){return null}),
@@ -3964,7 +3972,6 @@ if(box){var b=document.createElement('button');b.id='bellBtn';b.type='button';b.
  b.onclick=window.bellOpen;box.insertBefore(b,box.firstChild)}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(poll,300)});
 window.addEventListener('online',function(){setTimeout(poll,600)});
-setInterval(poll,30000);
 if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});else setTimeout(poll,1600);
 })();</script>
 
