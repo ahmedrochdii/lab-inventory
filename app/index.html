@@ -692,7 +692,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-06 23:00</span>
+  <span class="bld" id="bldH">build 2026-12-06 23:30</span>
 </section>
 
 <section id="check" class="hide">
@@ -709,7 +709,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-06 23:00</span>
+  <span class="bld" id="bld">build 2026-12-06 23:30</span>
 </section>
 
 <section id="add" class="hide">
@@ -1552,7 +1552,7 @@ function lotQcHtml(l){
 
 function detailHtml(r,c,noQty){
   var sup=r.cs?'<br>Supplier: <b>'+esc(r.cs)+'</b> <span class="muted">(from COA)</span>':(r.ts?'<br>Supplier: <b>'+esc(r.ts)+'</b>':(r.sp?'<br>Supplier (sheet): <b>'+esc(r.sp)+'</b>':(r.spn?'<br>Supplier (usual): <b>'+esc(r.spn)+'</b>':'')));
-  return '<div class="kv"><span class="tagrow"><span class="tag '+c+'">'+esc(c?(r.dt==='Retest'&&c==='red'?'Retest overdue':(r.dt==='Retest'&&c==='yel'?'Retest due soon':CLBL[c])):'No date')+'</span><span class="tag" style="background:var(--tagbg)">'+esc(r.src)+'</span></span><br>'+
+  return '<div class="kv"><span class="tagrow"><span class="tag '+c+'">'+esc(c?(r.dt==='Retest'&&c==='red'?'Retest overdue':(r.dt==='Retest'&&c==='yel'?'Retest due soon':CLBL[c])):'No date')+'</span><span class="tag" style="background:var(--tagbg)">'+esc(r.src)+'</span>'+(r.c?'<span class="tag catg" style="background:var(--tagbg)">'+esc(r.c)+'</span>':'')+'</span><br>'+
    lotQcHtml(r.l)+'MFG: '+esc(r.m)+' &nbsp; '+dl(r)+': <b class="c-'+c+'">'+esc(r.e)+'</b>'+(noQty?'':'<br>Quantity: <b>'+esc(r.q)+' '+esc(r.u)+'</b>')+sup+'</div>';
 }
 function lockScroll(){try{if(document.body.classList.contains('cdl'))return;var y=window.scrollY||window.pageYOffset||0;window.__lky=y;document.body.style.top=(-y)+'px';document.body.classList.add('cdl')}catch(e){}}
