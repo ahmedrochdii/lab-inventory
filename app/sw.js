@@ -1,4 +1,4 @@
-var C = 'labinv-shell-v3';
+var C = 'labinv-shell-v4';
 var ROOT = '/lab-inventory/app/';
 var KEY = self.location.origin + ROOT + 'index.html';
 
