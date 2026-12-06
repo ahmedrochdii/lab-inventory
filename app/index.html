@@ -692,7 +692,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 01:30</span>
+  <span class="bld" id="bldH">build 2026-12-07 02:00</span>
 </section>
 
 <section id="check" class="hide">
@@ -709,7 +709,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 01:30</span>
+  <span class="bld" id="bld">build 2026-12-07 02:00</span>
 </section>
 
 <section id="add" class="hide">
@@ -2067,7 +2067,7 @@ function mergeParsed(list){
   var m={name:'',lot:'',mfg:'',exp:'',qty:'',unit:''};
   var lots=list.map(function(o){return o.lot}).filter(Boolean);
   m.lot=lots.filter(function(l){return /^RM\d{6}$/.test(l)})[0]||lots.filter(function(l){return /^[A-Z]{2,5}-\d{4,6}$/.test(l)})[0]||lots[0]||'';
-  var names=list.map(function(o){return o.name}).filter(function(n){return n&&/[A-Za-z]{4,}/.test(n)&&(n.match(/[A-Za-z]/g)||[]).length>=0.6*n.replace(/\s/g,'').length});
+  var names=list.map(function(o){return o.name}).filter(function(n){return n&&/[A-Za-z]{3,}/.test(n)&&(n.match(/[A-Za-z]/g)||[]).length>=0.6*n.replace(/\s/g,'').length});
   var nc={};names.forEach(function(n){var k=n.toLowerCase().replace(/\s+/g,'');nc[k]=(nc[k]||0)+1});
   var nb=names[0]||'',nbc=nb?nc[nb.toLowerCase().replace(/\s+/g,'')]:0;
   names.forEach(function(n){var c=nc[n.toLowerCase().replace(/\s+/g,'')];if(c>nbc){nb=n;nbc=c}});
