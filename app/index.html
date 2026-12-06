@@ -692,7 +692,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 01:00</span>
+  <span class="bld" id="bldH">build 2026-12-07 01:30</span>
 </section>
 
 <section id="check" class="hide">
@@ -709,7 +709,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 01:00</span>
+  <span class="bld" id="bld">build 2026-12-07 01:30</span>
 </section>
 
 <section id="add" class="hide">
@@ -2416,7 +2416,7 @@ function gemConv(d){
   d=d||{};function t(x){return x==null||x==='null'?'':String(x).trim()}
   var qc=t(d.qc_no).toUpperCase().replace(/\s/g,''),lot=t(d.lot);
   var o={name:t(d.name),lot:/^RM\d{6}$/.test(qc)?qc:(lot||qc),mfg:/^\d{4}-\d{2}-\d{2}$/.test(t(d.mfg_date))?t(d.mfg_date):'',exp:/^\d{4}-\d{2}-\d{2}$/.test(t(d.exp_date))?t(d.exp_date):'',dtype:/re-?test|ret/i.test(t(d.exp_type))?'retest':'',qty:t(d.qty).replace(',','.'),unit:'',words:9,strong:true,gem:true,code:t(d.material_code),wrr:t(d.wrr_no),supplier:t(d.supplier),unc:(d.uncertain||[]).map(function(x){return String(x)})};
-  var nk=o.name.replace(/\s+/g,'').toLowerCase();if(o.name&&(!/[A-Za-z]{4,}/.test(o.name)||(o.name.match(/\d/g)||[]).length>4||[o.lot,o.code,o.wrr,qc].some(function(v){return v&&String(v).replace(/\s+/g,'').toLowerCase()===nk})))o.name='';
+  var nk=o.name.replace(/\s+/g,'').toLowerCase();if(o.name&&(!/[A-Za-z]{3,}/.test(o.name)||(o.name.match(/\d/g)||[]).length>4||[o.lot,o.code,o.wrr,qc].some(function(v){return v&&String(v).replace(/\s+/g,'').toLowerCase()===nk})))o.name='';
   if(/^R\d{6}$/.test(qc)&&!/^RM/.test(o.lot)){o.lot='RM'+qc.slice(1);o.unc.push('lot');window.GEMNOTES=window.GEMNOTES||[];GEMNOTES.push('QC read as '+qc+', taken as '+o.lot+'. Check the label.')}
   o.name=o.name.replace(/^(?:product|material|item)\s*name\s*[:\-]?\s*/i,'').trim();
   var GEN=/^(sample|free sample|specimen|label|:|-)$/i;
@@ -2491,7 +2491,7 @@ function g2item(it,top){
   var mark=GEMNOTES.length;
   var o=gemConv(d);
   o.mfg=mfg;o.exp=exp;if(dt)o.dtype=dt;
-  var nn=d.name.replace(/^(?:(?:product|material|item)\s*name\s*[:\-]?\s*)+/i,'').trim();if(/[A-Za-z]{4,}/.test(nn)&&nn.replace(/\s+/g,'').toLowerCase()!==d.lot.replace(/\s+/g,'').toLowerCase()&&!/^(sample|free sample|label)$/i.test(nn))o.name=nn;
+  var nn=d.name.replace(/^(?:(?:product|material|item)\s*name\s*[:\-]?\s*)+/i,'').trim();if(/[A-Za-z]{3,}/.test(nn)&&nn.replace(/\s+/g,'').toLowerCase()!==d.lot.replace(/\s+/g,'').toLowerCase()&&!/^(sample|free sample|label)$/i.test(nn))o.name=nn;
   if(/\u0645\u0644/.test(q)&&!o.unit)o.unit='mL';
   var ot=t(it.other_text);if(ot)o.extra=ot.slice(0,200);
   if(/\u0645\u0646\u062a\u062c|\u0635\u0646\u0639/.test(ot)&&!o.name)notes.push('The label is in Arabic. The written lines were copied into Remarks as they are.');
