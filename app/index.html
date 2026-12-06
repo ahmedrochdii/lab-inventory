@@ -704,7 +704,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div>&#129514;</div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-06 08:05</span>
+  <span class="bld" id="bld">build 2026-12-06 08:20</span>
 </section>
 
 <section id="add" class="hide">
@@ -1450,7 +1450,7 @@ function askCoaLinks(r,src,noGuard){
   if(src)return mk(qc,true);
   var id='waq'+(++WAID);
   return '<span id="'+id+'p">'+(p.length?mk(p):'')+'</span><span id="'+id+'q" style="display:none">'+mk(qc,true)+'</span>'+
-   '<a href="#" onclick="var pp=$(\''+id+'p\'),qq=$(\''+id+'q\'),sh=qq.style.display===\'none\';qq.style.display=sh?\'\':\'none\';pp.style.display=sh?\'none\':\'\';this.textContent=sh?\'It is purchased after all? Show the purchased contact\':\'QC raw material? Show the QC doctors\';return false" style="display:block;margin:8px 0 2px;color:#0b57d0;font-size:13px;line-height:1.45">QC raw material? Show the QC doctors</a>';
+   '<a href="#" onclick="var pp=$(\''+id+'p\'),qq=$(\''+id+'q\'),sh=qq.style.display===\'none\';qq.style.display=sh?\'\':\'none\';pp.style.display=sh?\'none\':\'\';this.textContent=sh?\'It is purchased after all? Show the purchased contact\':\'QC raw material? Show the QC doctors\';return false" style="color:#0b57d0;font-size:13px">QC raw material? Show the QC doctors</a>';
 }
 
 /* in-app COA viewer: Android Chrome has no inline PDF viewer, so pages are drawn with pdf.js */
@@ -3341,7 +3341,6 @@ html body header h1{text-shadow:0 1px 8px rgba(0,0,0,.18)}html:not(.dk) body hea
 .ctpk.on{border-color:#0a7a5c;color:#0a7a5c;font-weight:650}
 .ctpk:active,.ctfield:active{transform:scale(.985)}
 </style>
-<script>(function(){function mv(){var b=document.getElementById("setBtn");if(!b||!b.parentNode)return;var hs=[].slice.call(document.querySelectorAll("#home button")).filter(function(x){return /History/.test(x.textContent)});var h=hs[hs.length-1];if(h&&h.parentNode===b.parentNode&&h.nextSibling!==b){h.parentNode.insertBefore(b,h.nextSibling);b.style.marginTop="10px"}}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mv);else mv()})();</script>
 <script>(function(){var o=window.closeSheet;window.closeSheet=function(){if(document.querySelector('#sheet.ctS.pk')){ctPickClose();return}return o.apply(this,arguments)}})();</script>
 <script>
 (function(){
@@ -3639,20 +3638,5 @@ html.dk .cd{background:#0f1211!important;border-color:#ffffff1a!important}
 #dkw .dkb[data-e=d] .dkk{transform:translateX(calc(100% + 6px))!important}
 #dkw .dkb[data-e=l] .dks,#dkw .dkb[data-e=d] .dkn{color:var(--on)!important}
 #dkw .dkb .dkA{right:-6px;top:-8px}
-</style>
-<style id="hbflow">
-#hbs{display:flex!important;flex-direction:column!important;gap:14px!important;height:auto!important;min-height:0!important;max-height:none!important;position:static!important;contain:none!important;margin:0 0 14px!important;touch-action:auto!important}
-#hbs .hb2{position:static!important;flex:0 0 auto!important;height:auto!important;min-height:0!important;transform:none!important;animation:none!important;overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:10px!important;padding:20px 22px!important;border-radius:24px!important;margin:0!important;width:100%!important}
-#hbs .hb2 .in{position:static!important;inset:auto!important;transform:none!important;scale:1!important;padding:0!important;will-change:auto!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:10px!important}
-html.hbcss #hbs .hb2,html.hbcss #hbs .hb2 .in{animation:none!important}
-#hbs .hb2 .ic2{width:64px!important;height:64px!important;font-size:34px!important;border-radius:20px!important}
-#hbs .hb2 b{font-size:26px!important}
-#hbs .hb2 small{font-size:15.5px!important;line-height:1.35!important}
-#results .card .wa{display:inline-flex!important;align-items:center;gap:6px;margin:6px 8px 0 0!important}
-</style>
-<style id="selch">
-select{-webkit-appearance:none!important;appearance:none!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f98' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:15px 15px!important;padding-right:32px!important;text-overflow:ellipsis}
-html.dk select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f98' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important}
-#add .chipsel{align-self:center}
 </style>
 </body></html>
