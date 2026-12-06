@@ -704,7 +704,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div>&#129514;</div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-06 03:52</span>
+  <span class="bld" id="bld">build 2026-12-06 04:05</span>
 </section>
 
 <section id="add" class="hide">
@@ -1205,6 +1205,7 @@ function pgDraw(){var lim=PGN,tot=PG.length,note=QNOTE||(tot>lim?'Showing first 
 var NUMW={'\u0648\u0627\u062d\u062f':1,'\u0648\u062d\u062f\u0629':1,'\u0627\u062a\u0646\u064a\u0646':2,'\u0627\u062b\u0646\u064a\u0646':2,'\u062a\u0644\u0627\u062a\u0629':3,'\u062b\u0644\u0627\u062b\u0629':3,'\u0627\u0631\u0628\u0639':4,'\u0627\u0631\u0628\u0639\u0629':4,'\u0623\u0631\u0628\u0639\u0629':4,'\u062e\u0645\u0633\u0629':5,'\u0633\u062a\u0629':6,'\u0633\u0628\u0639\u0629':7,'\u062a\u0645\u0627\u0646\u064a\u0629':8,'\u062b\u0645\u0627\u0646\u064a\u0629':8,'\u062a\u0633\u0639\u0629':9,'\u0639\u0634\u0631\u0629':10,'\u0639\u0634\u0631':10,'\u062d\u062f\u0627\u0634\u0631':11,'\u0627\u062a\u0646\u0627\u0634\u0631':12,'\u062a\u0644\u0627\u062a\u0627\u0634\u0631':13,'\u0627\u0631\u0628\u0639\u062a\u0627\u0634\u0631':14,'\u062e\u0645\u0633\u062a\u0627\u0634\u0631':15,'\u0633\u062a\u0627\u0634\u0631':16,'\u0633\u0628\u0639\u062a\u0627\u0634\u0631':17,'\u062a\u0645\u0646\u062a\u0627\u0634\u0631':18,'\u062a\u0633\u0639\u062a\u0627\u0634\u0631':19,'\u0639\u0634\u0631\u064a\u0646':20,'\u062a\u0644\u0627\u062a\u064a\u0646':30,'\u062a\u0644\u0627\u062a\u064a\u064a\u0646':30,'\u0627\u0631\u0628\u0639\u064a\u0646':40,'\u062e\u0645\u0633\u064a\u0646':50,'\u0633\u062a\u064a\u0646':60,'\u0633\u0628\u0639\u064a\u0646':70,'\u062a\u0645\u0627\u0646\u064a\u0646':80,'\u062a\u0633\u0639\u064a\u0646':90,'\u0645\u064a\u0629':100,'\u0645\u064a\u0647':100,'\u0645\u0627\u0626\u0629':100,'\u0645\u064a\u062a\u064a\u0646':200,'\u062a\u0644\u062a\u0645\u064a\u0629':300,'\u0631\u0628\u0639\u0645\u064a\u0629':400,'\u062e\u0645\u0633\u0645\u064a\u0629':500,'\u0633\u062a\u0645\u0628\u0629':600,'\u0633\u062a\u0645\u064a\u0629':600,'\u0633\u0628\u0639\u0645\u064a\u0629':700,'\u062a\u0645\u0646\u0645\u064a\u0629':800,'\u062a\u0633\u0639\u0645\u064a\u0629':900,'\u0627\u0644\u0641':1000,'\u0623\u0644\u0641':1000,'\u0645\u0644\u064a\u0648\u0646':1000000};
 var LAT2AR={'b':'\u0628','c':'\u0643\u0633','d':'\u062f','f':'\u0641','g':'\u062c','h':'\u0647','j':'\u062c','k':'\u0643','l':'\u0644','m':'\u0645','n':'\u0646','p':'\u0628','q':'\u0643','r':'\u0631','s':'\u0633','t':'\u062a','v':'\u0641','w':'\u0648','x':'\u0643\u0633','y':'\u064a','z':'\u0632','a':'\u0627','e':'','i':'\u064a','o':'\u0648','u':'\u0648'};
 var ARCAN={'\u0629':'\u0647','\u0635':'\u0633','\u062b':'\u0633','\u0637':'\u062a','\u0636':'\u062f','\u0630':'\u0632','\u0638':'\u0632','\u0642':'\u0643','\u06af':'\u062c'};
+var NUMLAT={mya:100,meya:100,mia:100,meia:100,miaa:100,met:100,metein:200,wahed:1,wahd:1,wa7ed:1,etneen:2,etnin:2,itenin:2,tnin:2,talata:3,tlata:3,talatta:3,arbaa:4,arb3a:4,khamsa:5,setta:6,sabaa:7,tamanya:8,tesaa:9,ashara:10,"3ashara":10,eshreen:20,"3eshreen":20,talatin:30,talateen:30,arbaeen:40,khamsin:50,settin:60,sabain:70,tamanin:80,tesain:90};
 var ARDROP='\u0627\u0623\u0625\u0622\u0649\u0648\u0621\u064a';
 function micDigits(s){return String(s||'').replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(c){return String(c.charCodeAt(0)&15)})}
 function numWords(s){
@@ -1213,7 +1214,8 @@ function numWords(s){
   toks.forEach(function(tk){
     var w=tk;
     if(w.length>1&&w.charAt(0)==='\u0648'){var rest=w.slice(1);if(NUMW[rest])w=rest}
-    var v=NUMW[w];
+    if(inNum&&/^(w|wa|o|\u0648)$/i.test(tk))return;
+    var v=NUMW[w]||NUMLAT[String(w).toLowerCase().replace(/[^a-z0-9]/g,'')];
     if(v){if(v>=1000){cur=(cur||1)*v}else{cur+=v}inNum=true;return}
     if(inNum){flush();inNum=false}
     out.push(tk);
@@ -1298,6 +1300,18 @@ function ed1(a,b){
   }
   return true;
 }
+function phonKey(w){return String(w||'').toLowerCase().replace(/[^a-z0-9]/g,'').replace(/ph/g,'f').replace(/sh/g,'s').replace(/ch/g,'k').replace(/th/g,'t').replace(/[bv]/g,'f').replace(/[ckq]/g,'k').replace(/[td]/g,'t').replace(/[sz]/g,'s').replace(/(.)\1+/g,'$1')}
+function edist(a,b){var m=a.length,n=b.length;if(!m)return n;if(!n)return m;var p=[],i,j,x,y;for(j=0;j<=n;j++)p[j]=j;for(i=1;i<=m;i++){var prev=p[0];p[0]=i;for(j=1;j<=n;j++){x=p[j];y=a.charAt(i-1)===b.charAt(j-1)?prev:Math.min(prev,p[j-1],p[j])+1;p[j]=y;prev=x}}return p[n]}
+function psim(a,b){if(!a||!b)return 0;var m=Math.max(a.length,b.length);return 1-edist(a,b)/m}
+function lcsr(a,b){var m=a.length,n=b.length;if(!m||!n)return 0;var p=[],i,j;for(j=0;j<=n;j++)p[j]=0;for(i=1;i<=m;i++){var prev=0;for(j=1;j<=n;j++){var x=p[j];p[j]=a.charAt(i-1)===b.charAt(j-1)?prev+1:Math.max(p[j],p[j-1]);prev=x}}return 2*p[n]/(m+n)}
+function tokScore(qt,nt){
+  var qf=phonKey(qt),nf=phonKey(nt);if(!qf||!nf)return 0;
+  var base=psim(qf,nf),pre=0,i=0;
+  while(i<qf.length&&i<nf.length&&qf.charAt(i)===nf.charAt(i))i++;
+  pre=i/Math.min(qf.length,nf.length);
+  var raw=lcsr(String(qt).toLowerCase().replace(/[^a-z0-9]/g,''),String(nt).toLowerCase().replace(/[^a-z0-9]/g,''));
+  return 0.45*base+0.25*pre+0.30*raw;
+}
 function fuzzyHits(qq){
   var toks=reduceQuery(qq).split(' ').filter(function(t){return t.length>=4});
   if(!toks.length)return [];
@@ -1306,11 +1320,16 @@ function fuzzyHits(qq){
     if(FILTER&&(cls(r)||'nod')!==FILTER)return;
     var nt=String(r.n||'').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean),sc=0;
     toks.forEach(function(t){
-      if(nt.some(function(w){return w===t||(t.length>=3&&w.indexOf(t)===0)||(t.length>=5&&ed1(w,t))}))sc++;
+      if(nt.some(function(w){return w===t||(t.length>=3&&w.indexOf(t)===0)||(t.length>=5&&ed1(w,t))})){sc+=2;return}
+      var bs=0;nt.forEach(function(w){var v=tokScore(t,w);if(v>bs)bs=v});
+      if(bs>=0.45)sc+=bs;
     });
-    if(sc)out.push([sc,r]);
+    var nums=String(qq).match(/\d{3,}/g);
+    if(nums&&nums.length){var nn=String(r.n||'').replace(/[^0-9]/g,'');if(!nums.every(function(d){return nn.indexOf(d)>=0}))return}
+    if(sc>=0.45)out.push([sc,r]);
   });
   out.sort(function(a,b){return b[0]-a[0]});
+  if(out.length>1&&out[0][0]>=0.45&&out[0][0]<0.62)out=out.filter(function(x){return x[0]>=out[0][0]-0.06});
   return out.map(function(x){return x[1]});
 }
 var QNOTE='';
@@ -1597,7 +1616,7 @@ function openCard(i,el){
   var r=LAST[i];if(!r||$('cdw'))return;try{micLearn(r)}catch(e){}try{hap()}catch(e){}window.__ci=i;var c=cls(r),src=el||$('rc'+i);hLog('search',r.n,r.l);
   var w=document.createElement('div');w.id='cdw';
   w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+
-   '<div class="crow">'+(r.coa?'<button class="btn alt pri" onclick="openCoa(\''+r.k+'\',this)">Open COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>':'<button class="btn alt pri" onclick="coaSheet('+i+')">Ask for COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg></button>')+(r.coa&&needsCoa(r,c)?'<button class="btn alt sq" aria-label="Ask for retest" title="Ask for retest" onclick="coaSheet('+i+')"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg></button>':'')+
+   '<div class="crow">'+(r.coa?'<button class="btn alt pri" onclick="openCoa(\''+r.k+'\',this)">Open COA <svg class="ico" viewBox="0 -0.9 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>':'<button class="btn alt pri" onclick="coaSheet('+i+')">Ask for COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg></button>')+(r.coa&&needsCoa(r,c)?'<button class="btn alt sq" aria-label="Ask for retest" title="Ask for retest" onclick="coaSheet('+i+')"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg></button>':'')+
    '<div class="atw sqw" id="atw3"><button type="button" class="btn alt sq" id="atBtn3" aria-label="Share" aria-expanded="false" onclick="at3Tog()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button><div class="atm"><button type="button" class="atp" onclick="at3Tog(false);shareFull('+i+',\'wa\')"><span class="ibt">WhatsApp</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></button><button type="button" class="atp" onclick="at3Tog(false);shareOther('+i+')"><span class="ibt">Other</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div>'+(r.coa?'<button type="button" class="btn alt sq dlq" aria-label="Download COA" title="Download COA" onclick="coaDl(\''+r.k+'\',this)"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button>':'')+'</div>'+
    (r.coa?'':'<p class="muted" style="margin:2px 0 6px">No COA on file.</p>')+
    (r.rc?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this,\'retest\')">Open retest COA</button>':'')+((!r.coa||(r.dt==='Retest'&&!r.rc))?'<button class="btn alt" onclick="coaForMat(\''+r.k+'\')">+ '+(r.coa?'Add retest COA':'Add COA')+'</button>':'')+
@@ -2812,10 +2831,10 @@ header{transform:translateZ(0)}
 #results .card .tag{padding:2px 9px;font-size:11.5px}
 #results .card .more{margin-top:6px;font-size:12px}
 .cd .crow{gap:6px;align-items:center;justify-content:space-between;margin:6px 0 2px}
-.cd .crow .pri{flex:1 1 auto;width:auto;min-width:0;min-height:46px;padding:0 15px;font-size:16px;margin-right:4px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.cd .crow .pri{flex:1 1 auto;width:auto;min-width:0;min-height:46px;padding:0 40px;font-size:16px;margin-right:4px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
 .cd .crow .sq{width:46px;min-width:46px;height:46px;min-height:46px;flex:0 0 auto}
 .cd .crow .sq svg{width:20px;height:20px}
-.cd .crow .pri svg{position:static;transform:none;margin-left:8px}
+.cd .crow .pri svg{position:absolute;right:15px;top:50%;transform:translateY(-50%)}
 .cd .btn{min-height:46px;font-size:16px}
 .cd .btn.sq{min-width:46px}
 
@@ -3330,25 +3349,19 @@ html body header h1{text-shadow:0 1px 8px rgba(0,0,0,.18)}html:not(.dk) body hea
  var box=q.parentNode,b=document.createElement('button');b.type='button';b.className='mic';b.setAttribute('aria-label','Speak the material name');
  b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
  box.appendChild(b);
- var lg=document.createElement('button');lg.type='button';lg.className='miclang';lg.setAttribute('aria-label','Voice language');box.appendChild(lg);
  var rec=null,on=false,ph=q.placeholder;
- function getL(){try{return localStorage.getItem('micLang')||MIC_DEFAULT}catch(e){return MIC_DEFAULT}}
- function isAr(){return getL().indexOf('ar')===0}
- function paintL(){lg.textContent=isAr()?'AR':'EN';lg.title='Voice language: '+(isAr()?'Arabic':'English')+'. Tap to switch.'}
- function setL(v){try{localStorage.setItem('micLang',v)}catch(e){}paintL()}
- paintL();
- lg.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();setL(isAr()?'en-US':'ar-EG');try{shToast('Voice language: '+(isAr()?'Arabic':'English'))}catch(_){}});
+ function getL(){return 'en-US'}
  function stop(){on=false;b.classList.remove('lis');q.placeholder=ph;try{rec&&rec.stop()}catch(e){}}
  b.addEventListener('pointerdown',function(e){e.preventDefault()});
  b.addEventListener('click',function(){
   if(!SR){try{shToast('Voice search is not available in this browser. Type the name instead.')}catch(_){}return}
   if(on){stop();return}
   try{q.focus()}catch(e){}
-  rec=new SR();rec.lang=getL();rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
-  rec.onstart=function(){on=true;b.classList.add('lis');q.placeholder=isAr()?'Listening in Arabic...':'Listening in English...'};
+  rec=new SR();rec.lang='ar-EG';rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
+  rec.onstart=function(){on=true;b.classList.add('lis');q.placeholder='Listening...'};
   rec.onresult=function(e){var t='',fin=false;for(var i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true}
    q.value=t;try{q.setSelectionRange(t.length,t.length)}catch(_){}
-   if(fin){MICRAW2=t;MICPEND=1;q.dispatchEvent(new Event('input',{bubbles:true}))}};
+   if(fin){MICRAW2=t;MICPEND=1;q.dispatchEvent(new Event('input',{bubbles:true}));setTimeout(function(){try{micRetry(t)}catch(e){}},600)}};
   rec.onerror=function(e){stop();var k=e&&e.error,m=
    (k==='not-allowed'||k==='service-not-allowed')?'Microphone is blocked. Allow it for this site in Chrome settings.':
    k==='no-speech'?'Did not hear anything. Tap the mic and try again.':
@@ -3359,6 +3372,19 @@ html body header h1{text-shadow:0 1px 8px rgba(0,0,0,.18)}html:not(.dk) body hea
   rec.onend=function(){stop();try{q.focus()}catch(e){}};
   try{rec.start()}catch(e){stop()}
  });
+ function micFound(){var h=document.querySelector('#results .card h3');if(!h)return false;return !/Not in the tracker/i.test(h.textContent)}
+ function micRetry(t){
+  if(!t||micFound())return;
+  if(window.__arTry)return;window.__arTry=1;
+  try{
+   var r2=new SR();r2.lang='en-US';r2.interimResults=false;r2.maxAlternatives=1;r2.continuous=false;
+   r2.onresult=function(e){var t2='';for(var i=0;i<e.results.length;i++)t2+=e.results[i][0].transcript;t2=String(t2).trim();
+    if(t2&&t2!==t){var i2=$('q');i2.value=t2;MICRAW2=t2;MICPEND=1;i2.dispatchEvent(new Event('input',{bubbles:true}))}};
+   r2.onend=function(){window.__arTry=0};
+   r2.onerror=function(){window.__arTry=0};
+   r2.start();
+  }catch(e){window.__arTry=0}
+ }
 })();
 // ---- Update existing: propose changes to a material already in the tracker ----
 var UPD={key:'',row:null,fields:{},picks:{}};
@@ -3487,7 +3513,8 @@ html.dk body .stats .chip span{color:#9fb0aa!important}
 html.dk #coaV .cvB,html.dk #coaV .cvZ button{color:#3fbf95}
 #coaV .cvZ{display:flex}
 #coaV .cvW{position:relative;flex:1;min-height:0;display:flex}
-#coaV .cvS{flex:1;min-width:0;touch-action:pan-x pan-y;overscroll-behavior:contain;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+#coaV .cvS{flex:1;min-width:0;touch-action:pan-x pan-y;overscroll-behavior:contain;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;background:var(--bg);padding-bottom:env(safe-area-inset-bottom);scrollbar-width:none;-ms-overflow-style:none}
+#coaV .cvS::-webkit-scrollbar{width:0;height:0;display:none}
 #coaV .cvP{display:block;padding:8px;min-width:0}
 #coaV .cvC{display:block;margin:0 auto 10px;background:#fff;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.25);max-width:none;height:auto}
 #coaV .cvT{position:absolute;right:0;top:6px;bottom:6px;width:30px;touch-action:none;opacity:0;transition:opacity .25s;z-index:3}
@@ -3581,5 +3608,13 @@ html.dk{--sbth:rgba(63,191,149,.55)}
 ::-webkit-scrollbar-thumb{background:var(--sbth);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover,::-webkit-scrollbar-thumb:active{background:var(--ac);border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-corner{background:transparent}
+</style>
+<style id="sheetanchor">
+.cd{top:auto!important;bottom:0!important;left:0!important;right:0!important;max-width:560px!important;max-height:86vh!important;border-radius:22px 22px 0 0!important;background:var(--sf,#fff)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding-bottom:calc(16px + env(safe-area-inset-bottom))!important;box-shadow:0 -12px 40px rgba(0,0,0,.28)!important;animation:up .26s cubic-bezier(.2,.8,.2,1)!important}
+html.dk .cd{background:#0f1211!important;border-color:#ffffff1a!important}
+.cd .kv{display:block!important}
+.cd .tagrow{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;margin:0 0 6px!important}
+.cd .tag{display:inline-block!important;margin:0!important}
+.cd .crow{display:flex!important;gap:6px!important;align-items:center!important;justify-content:space-between!important;margin:8px 0 2px!important}
 </style>
 </body></html>
