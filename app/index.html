@@ -688,6 +688,8 @@ body.cb main{padding-bottom:110px!important}</style>
   <div data-role="notadmin" style="display:none"><button id="siBtn" onclick="$('siBox').classList.toggle('hide')" style="display:block;margin:16px auto 0;background:none;border:0;color:var(--sub);font-size:13px;text-decoration:underline;font-family:inherit">Admin sign-in</button>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
+
+  <span class="bld" id="bldH">build 2026-12-06 11:15</span>
 </section>
 
 <section id="check" class="hide">
@@ -704,7 +706,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div>&#129514;</div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-06 10:30</span>
+  <span class="bld" id="bld">build 2026-12-06 11:15</span>
 </section>
 
 <section id="add" class="hide">
@@ -890,7 +892,7 @@ function apiCall(fn, args){
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
   setInterval(check, 240000);
   if('serviceWorker' in navigator && location.protocol === 'https:'){
-    navigator.serviceWorker.register('sw.js', {scope:'./'}).catch(function(){});
+    navigator.serviceWorker.register('sw.js', {scope:'./', updateViaCache:'none'}).catch(function(){});
   }
 })();
 </script>
@@ -3640,5 +3642,9 @@ html body .dkb[data-e=l] .dkk{transform:translateX(0)!important}
 html body .dkb svg{stroke-width:1.8!important;fill:none!important;stroke:currentColor!important;color:#6b7a73!important}
 html.dk body .dkb svg{color:#8b9a94!important}
 html body .dkb[data-e=l] .dks,html body .dkb[data-e=d] .dkn{color:#f2fbf7!important}
+/* outline pills: neutral grey rim, label keeps its accent colour */
+html body .fb:not(.on),html body .setrow:not([data-role=owner]),html body .btn.alt,html body .ha,html body .adm,html body #cbar button:not(.on),html body .cam.gal{border-color:#d9d9de!important}
+html.dk body .fb:not(.on),html.dk body .setrow:not([data-role=owner]),html.dk body .btn.alt,html.dk body .ha,html.dk body .adm,html.dk body #cbar button:not(.on),html.dk body .cam.gal{border-color:#3a3a3a!important}
+html.dk body .fb.on,html.dk body #cbar button.on{border-color:#e9edeb!important}
 </style>
 </body></html>
