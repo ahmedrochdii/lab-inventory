@@ -716,7 +716,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 06:40</span>
+  <span class="bld" id="bldH">build 2026-12-07 07:10</span>
 </section>
 
 <section id="check" class="hide">
@@ -734,7 +734,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 06:40</span>
+  <span class="bld" id="bld">build 2026-12-07 07:10</span>
 </section>
 
 <section id="add" class="hide">
@@ -2842,8 +2842,8 @@ var OFF_RUN=false,OFF_PAUSE=false;
 function offGo(){OFF_RUN=true;OFF_PAUSE=false;try{localStorage.removeItem('offPaused')}catch(e){}var keys=Object.keys(OFF_PICK).filter(function(k){return OFF_PICK[k]});var man=offMan()||{ts:0,sig:{}},upd=(OFF_MODE==='update');if(!man.sig)man.sig={};
  var all=[];keys.forEach(function(k){(INV||[]).forEach(function(r){if((r.c||'Other')===k)all.push(r)})});
  closeSheet();var w=$('offBarWrap');if(w)w.classList.remove('hide');offCtl('run');
- var phOnly=(OFF_SCOPE==='photos');if(OFF_SCOPE==='full'){OFF_PH=true;OFF_COA=true}else if(phOnly){OFF_PH=true;OFF_COA=false}
- var pm=offPhMap(),prev=offMeta(),nData=phOnly?0:all.filter(function(r){return offDataNeed(r,man)}).length;
+ var phOnly=false;if(OFF_SCOPE==='full'){OFF_PH=true;OFF_COA=true}else if(OFF_SCOPE==='data'){OFF_PH=false;OFF_COA=false}
+ var pm=offPhMap(),prev=offMeta(),nData=all.filter(function(r){return offDataNeed(r,man)}).length;
  var phs=OFF_PH?all.filter(function(r){return r.ph&&!pm[r.k]}):[];var i=0,bytes=0;
  var coaJobs=[];if(OFF_COA)all.forEach(function(r){if(r.coa)coaJobs.push([r,'']);if(r.rc)coaJobs.push([r,'retest'])});
  if(!phOnly){
@@ -3782,7 +3782,7 @@ function offCalc(){
   else{var bits=[];if(tot-okd)bits.push((tot-okd)+' new or changed');if(wp&&totp-okp)bits.push((totp-okp)+' photos to fetch');if(coaNeed)bits.push(coaNeed+' certificates to fetch');state=bits.join(' and ')||'Ready to download';act='Update'}}
  return {mt:mt,wp:wp,tot:tot,okd:okd,totp:totp,okp:okp,coaFiles:coaFiles,coaOK:coaOK,coaNeed:coaNeed,state:state,act:act,fn:fn};
 }
-var OFF_SCOPE='full';try{OFF_SCOPE=localStorage.getItem('offScope')||'full'}catch(e){}
+var OFF_SCOPE='full';try{OFF_SCOPE=localStorage.getItem('offScope')||'full';if(OFF_SCOPE==='photos')OFF_SCOPE='data'}catch(e){}
 function offOpt(v,t,s,sz){return '<button type="button" class="offopt'+(OFF_SCOPE===v?' on':'')+'" onclick="offScopeSet(\''+v+'\')"><span class="offrd"></span><span class="offtx"><b>'+t+'</b><small>'+s+'</small></span>'+(sz?'<span class="offsz2">'+sz+'</span>':'')+'</button>'}
 function offScopeSet(v){OFF_SCOPE=v;try{localStorage.setItem('offScope',v)}catch(e){}closeSheet();setTimeout(offSheet,10)}
 function offSheet(){
@@ -3811,8 +3811,8 @@ function offSheet(){
  var phLeft=Math.max(0,c.totp-c.okp),phB=phLeft*180000,dataB=0;
  (INV||[]).forEach(function(r){if(offDataNeed(r,offMan()))dataB+=JSON.stringify(r).length+1});
  h+='<div class="offch"><span class="offchh">What to download</span>'
-  +offOpt('photos','Label photos only','Just the label photos. No material details, no certificates.',(phB?mb(phB):'nothing new'))
-  +offOpt('full','Full label','Material details, label photos and certificates.',mb(dataB+phB+est))
+  +offOpt('data','Data only','Material cards and details. No label photos, no certificates.',mb(dataB||1000))
+  +offOpt('full','Full label','Material details, certificates and label photos.',mb(dataB+phB+est))
   +offOpt('none','Nothing','Keep nothing on this phone.','')
   +'</div>';
  if(OFF_SCOPE==='full'&&coaFiles)h+='<p class="muted" id="offNote" style="font-size:12.5px;margin:6px 2px 0">'+coaFiles+(coaFiles===1?' certificate':' certificates')+' included, about '+mb(est)+'.</p>';
