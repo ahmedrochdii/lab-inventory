@@ -704,7 +704,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div>&#129514;</div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide" onclick="showHist()" style="margin-top:18px">&#128340; History</button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-06 04:16</span>
+  <span class="bld" id="bld">build 2026-12-06 04:26</span>
 </section>
 
 <section id="add" class="hide">
@@ -3345,7 +3345,7 @@ html body header h1{text-shadow:0 1px 8px rgba(0,0,0,.18)}html:not(.dk) body hea
 <script>
 (function(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition,q=document.getElementById('q');if(!q)return;
- var MIC_DEFAULT='ar-EG';
+ var MIC_DEFAULT='en-US';
  var box=q.parentNode,b=document.createElement('button');b.type='button';b.className='mic';b.setAttribute('aria-label','Speak the material name');
  b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
  box.appendChild(b);
@@ -3357,7 +3357,7 @@ html body header h1{text-shadow:0 1px 8px rgba(0,0,0,.18)}html:not(.dk) body hea
   if(!SR){try{shToast('Voice search is not available in this browser. Type the name instead.')}catch(_){}return}
   if(on){stop();return}
   try{q.focus()}catch(e){}
-  rec=new SR();rec.lang='ar-EG';rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
+  rec=new SR();rec.lang='en-US';rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
   rec.onstart=function(){on=true;b.classList.add('lis');q.placeholder='Listening...'};
   rec.onresult=function(e){var t='',fin=false;for(var i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true}
    q.value=t;try{q.setSelectionRange(t.length,t.length)}catch(_){}
@@ -3367,7 +3367,7 @@ html body header h1{text-shadow:0 1px 8px rgba(0,0,0,.18)}html:not(.dk) body hea
    k==='no-speech'?'Did not hear anything. Tap the mic and try again.':
    k==='network'?'Voice needs a connection. Type the name instead.':
    k==='audio-capture'?'No microphone found on this phone. Type the name instead.':
-   k==='language-not-supported'?'This phone does not support that voice language. Tap AR/EN to switch, or type the name.':
+   k==='language-not-supported'?'This phone does not support that voice language. Type the name instead.':
    'Voice search did not work. Type the name instead.';try{shToast(m)}catch(_){}};
   rec.onend=function(){stop();try{q.focus()}catch(e){}};
   try{rec.start()}catch(e){stop()}
@@ -3377,7 +3377,7 @@ html body header h1{text-shadow:0 1px 8px rgba(0,0,0,.18)}html:not(.dk) body hea
   if(!t||micFound())return;
   if(window.__arTry)return;window.__arTry=1;
   try{
-   var r2=new SR();r2.lang='en-US';r2.interimResults=false;r2.maxAlternatives=1;r2.continuous=false;
+   var r2=new SR();r2.lang='ar-EG';r2.interimResults=false;r2.maxAlternatives=1;r2.continuous=false;
    r2.onresult=function(e){var t2='';for(var i=0;i<e.results.length;i++)t2+=e.results[i][0].transcript;t2=String(t2).trim();
     if(t2&&t2!==t){var i2=$('q');i2.value=t2;MICRAW2=t2;MICPEND=1;i2.dispatchEvent(new Event('input',{bubbles:true}))}};
    r2.onend=function(){window.__arTry=0};
