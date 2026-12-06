@@ -720,7 +720,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <label>Source</label>
   <select id="aSrc"><option>Purchased</option><option>Dispensed (from warehouse)</option></select>
   <label>Material name *</label><input id="aName" oninput="dupLive()">
-  <label>Lot No. (purchased) / QC No. RM###### (Utopia label) *</label><input id="aLot" oninput="dupLive()"><div id="aDup"></div>
+  <label>Lot No. (purchased) / QC No. RM###### (Utopia label) *</label><input id="aLot" oninput="dupLive()"><div id="aDup"></div><div id="aUpd"></div>
   <div class="row"><div><label class="lblx">MFG date</label><input id="aMfg" type="date"></div><div><label class="lblx"><span id="aExpT">EXP date</span> <select id="aDT" class="chipsel" onchange="dtChg()"><option value="">Expiry</option><option value="Retest">Retest</option></select></label><input id="aExp" type="date"></div></div>
   <div class="row"><div><label>Quantity</label><input id="aQty" type="number" inputmode="decimal"></div><div><label>Unit</label><select id="aUnit"><option>g</option><option>kg</option><option>mL</option><option>L</option><option>pcs</option></select></div></div>
   <label>Storage</label><input id="aSto" placeholder="Room temperature">
@@ -2124,7 +2124,7 @@ function finishRead(idx,resolve){
   var oks=PINFO.filter(function(p){return p.st==='ok'&&p.parse}).map(function(p){return p.parse});
   if(oks.length)applyParsed(mergeParsed(oks));
   photoBad=!oks.length;
-  $('aStatus').innerHTML=summary();resolve();
+  $('aStatus').innerHTML=summary();try{updOffer()}catch(e){}resolve();
 }
 function gemPrep(c){var o=c;try{o=enhance(c)||c}catch(e){o=c}return o}
 function gemRead2(b64,mt){
@@ -2413,16 +2413,16 @@ function sendAdd(){
     ['aName','aLot','aMfg','aExp','aQty','aSto','aRem','aSup'].forEach(function(i){$(i).value=''});$('aDT').value='';dtChg();photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;$('thumbs').innerHTML='';coaReset('a');$('aSend').disabled=false;dupLive();window.scrollTo(0,0);
   }).withFailureHandler(function(e){$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).submitPending(p);
 }
+function tok(s){var t=String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(function(x){return x});t.sort();return t.join(' ')}
+function lotKey(l){if(!String(l==null?'':l).trim())return '';var s=splitLotQc(l);return norm(s.qc||'')?'q:'+norm(s.qc):'l:'+norm(s.lot||l||'')}
 function findDup(name,lot){
   if(!INV)return [];
-  var sl=splitLotQc(lot),nn=norm(name),out=[];
+  var lk=lotKey(lot),nk=tok(name),lotHits=[],nameHits=[];
   INV.forEach(function(r){
-    var rl=splitLotQc(r.l),hit=false;
-    if(sl.qc&&rl.qc===sl.qc)hit=true;
-    else if(nn&&norm(r.n)===nn&&norm(sl.lot||lot)&&norm(rl.lot||r.l)===norm(sl.lot||lot))hit=true;
-    if(hit)out.push(r);
+    if(lk&&lk===lotKey(r.l)){lotHits.push(r);return}
+    if(nk&&tok(r.n)===nk)nameHits.push(r);
   });
-  return out.slice(0,3);
+  return lotHits.concat(nameHits).slice(0,3);
 }
 var DUPS=[];
 function dupHtml(list,forAdmin){
@@ -2446,12 +2446,12 @@ function dupView_old(bi,i){
   document.body.appendChild(d);
 }
 function dupAsk(bi,i){LAST=[DUPS[bi][i]];coaSheet(0)}
-function dupLive(){var b=$('aDup');if(b)b.innerHTML=dupHtml(findDup($('aName').value,$('aLot').value),false)}
+function dupLive(){var b=$('aDup');if(b)b.innerHTML=dupHtml(findDup($('aName').value,$('aLot').value),false);try{updOffer()}catch(e){}}
 var PEND=null;
 function renderPend(){
   var l=PEND;if(!l)return;
   if(!l.length){$('pend').innerHTML='<div class="msg ok">Nothing pending.</div>';return}
-  $('pend').innerHTML=l.map(function(r,i){return '<div class="card in" style="animation-delay:'+(i*60)+'ms"><h3>'+esc(r.name)+'</h3>'+dupHtml(findDup(r.name,r.lot),true)+'<div class="kv">'+esc(r.id)+' &middot; '+esc(r.at)+' &middot; '+esc(r.src)+'<br>Lot/QC: <b>'+esc(r.lot)+'</b><br>MFG '+esc(r.mfg)+' / '+(isRT(r.remarks)?'Retest':'EXP')+' '+esc(r.exp)+'<br>Qty '+esc(r.qty)+' '+esc(r.unit)+(r.supplier?'<br>Supplier: '+esc(r.supplier):'')+'<br>'+esc(r.storage)+' '+esc(r.remarks)+'<br>By: '+esc(r.by)+'<br>'+r.photos.map(function(u,i){return '<a href="'+esc(u)+'" target="_blank">photo '+(i+1)+'</a> '}).join('')+(r.coa?'<br><a href="'+esc(r.coa)+'" target="_blank">COA PDF'+(r.coaRetest?' (retest)':'')+'</a>':'')+'</div><div class="row"><button class="btn" onclick="review(\''+r.id+'\')">Review & register</button><button class="btn red" onclick="decide(\''+r.id+'\',\'REJECTED\')">Reject</button></div></div>'}).join('');
+  $('pend').innerHTML=l.map(function(r,i){if(r.type==='update')return updCard(r,i);return '<div class="card in" style="animation-delay:'+(i*60)+'ms"><h3>'+esc(r.name)+'</h3>'+dupHtml(findDup(r.name,r.lot),true)+'<div class="kv">'+esc(r.id)+' &middot; '+esc(r.at)+' &middot; '+esc(r.src)+'<br>Lot/QC: <b>'+esc(r.lot)+'</b><br>MFG '+esc(r.mfg)+' / '+(isRT(r.remarks)?'Retest':'EXP')+' '+esc(r.exp)+'<br>Qty '+esc(r.qty)+' '+esc(r.unit)+(r.supplier?'<br>Supplier: '+esc(r.supplier):'')+'<br>'+esc(r.storage)+' '+esc(r.remarks)+'<br>By: '+esc(r.by)+'<br>'+r.photos.map(function(u,i){return '<a href="'+esc(u)+'" target="_blank">photo '+(i+1)+'</a> '}).join('')+(r.coa?'<br><a href="'+esc(r.coa)+'" target="_blank">COA PDF'+(r.coaRetest?' (retest)':'')+'</a>':'')+'</div><div class="row"><button class="btn" onclick="review(\''+r.id+'\')">Review & register</button><button class="btn red" onclick="decide(\''+r.id+'\',\'REJECTED\')">Reject</button></div></div>'}).join('');
 }
 function loadPending(){
   $('pend').innerHTML='<div class="msg info"><span class="sp"></span>Loading...</div>';
@@ -3183,6 +3183,93 @@ html body header h1{text-shadow:0 1px 8px rgba(0,0,0,.18)}html:not(.dk) body hea
   try{rec.start()}catch(e){stop()}
  });
 })();
+// ---- Update existing: propose changes to a material already in the tracker ----
+var UPD={key:'',row:null,fields:{},picks:{}};
+var UF=[['name','Name'],['lot','Batch'],['mfg','MFG'],['exp','EXP'],['qty','Qty'],['unit','Unit'],['supplier','Supplier']];
+function updPhotoFields(){
+  var oks=PINFO.filter(function(p){return p&&p.st==='ok'&&p.parse}).map(function(p){return p.parse});
+  if(!oks.length)return {};
+  try{return mergeParsed(oks)||{}}catch(e){return {}}
+}
+function updOffer(){
+  var b=$('aUpd');if(!b)return;
+  UPD.key='';UPD.row=null;
+  var nm=($('aName')||{}).value||'',lot=($('aLot')||{}).value||'';
+  nm=nm.trim();lot=lot.trim();
+  if(!nm||!lot||!INV){b.innerHTML='';return}
+  var hit=findDup(nm,lot),lk=lotKey(lot);
+  var hitLot=hit.filter(function(x){return lk&&lotKey(x.l)===lk});
+  if(!hitLot.length){b.innerHTML='';return}
+  var r=hitLot[0];UPD.key=r.k;UPD.row=r;
+  b.innerHTML='<div class="msg info" style="margin:8px 0">'+esc(r.n)+' \u00b7 '+esc(r.l)+' is already in the tracker. You can update it instead of adding it again.<div style="margin-top:8px"><button type="button" class="btn" style="width:auto;min-height:0;padding:8px 14px" onclick="updOpen()">Update this material</button></div></div>';
+}
+function updOpen(){
+  var r=UPD.row;if(!r)return;
+  var m=updPhotoFields();
+  var cur={name:r.n,lot:r.l,mfg:r.m,exp:r.e,qty:r.q,unit:r.u,supplier:(r.ts||r.spn||r.sp||'')};
+  UPD.fields={};UPD.picks={};
+  UF.forEach(function(f){var k=f[0],tr=String(cur[k]==null?'':cur[k]),ph=String(m[k]==null?'':m[k]);
+    UPD.fields[k]={tracker:tr,photo:ph};UPD.picks[k]=tr?'tracker':'photo';});
+  var d=document.createElement('div');d.id='sheet';
+  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh" style="max-height:88vh;overflow:auto">'+
+    '<h3>Update '+esc(r.n)+'</h3><p class="muted">'+esc(r.l)+'</p>'+
+    '<p class="muted" style="font-size:13px">Tap the value to keep for each field. The photo value is only a suggestion; the tracker does not change until Ahmed approves.</p>'+
+    '<div id="updBody"></div><div id="updSt"></div>'+
+    '<button class="btn" onclick="updSend()">Send update for approval</button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
+  document.body.appendChild(d);
+  updPaint();
+}
+function updPaint(){
+  var el=$('updBody');if(!el)return;
+  var ac='var(--ac,#2f8f6f)';
+  el.innerHTML=UF.map(function(f){var k=f[0],v=UPD.fields[k]||{tracker:'',photo:''};
+    if(!v.tracker&&!v.photo)return '';
+    var p=UPD.picks[k];
+    return '<div style="margin:8px 0"><div style="font-size:13px;opacity:.7;margin-bottom:4px">'+f[1]+'</div>'+
+      '<div style="display:flex;gap:8px">'+
+      '<div onclick="updPick(\''+k+'\',\'tracker\')" style="flex:1;border:1.5px solid '+(p==='tracker'?ac:'rgba(128,128,128,.35)')+';border-radius:12px;padding:8px;font-size:13px;cursor:pointer"><b>Tracker</b><br>'+esc(v.tracker||'\u2014')+'</div>'+
+      '<div onclick="updPick(\''+k+'\',\'photo\')" style="flex:1;border:1.5px solid '+(p==='photo'?ac:'rgba(128,128,128,.35)')+';border-radius:12px;padding:8px;font-size:13px;cursor:pointer"><b>Photo</b><br>'+esc(v.photo||'\u2014')+'</div>'+
+      '</div></div>';}).join('');
+}
+function updPick(k,which){UPD.picks[k]=which;updPaint()}
+function updSend(){
+  if(!UPD.key||!UPD.row){return}
+  var fields={},picks={};
+  UF.forEach(function(f){var k=f[0];if(UPD.fields[k]){fields[k]=UPD.fields[k].photo;picks[k]=UPD.picks[k];}});
+  var by='';try{by=localStorage.getItem('who1')||''}catch(e){}
+  $('updSt').innerHTML='<div class="msg info"><span class="sp"></span>Sending...</div>';
+  google.script.run.withSuccessHandler(function(x){
+    $('updSt').innerHTML='<div class="msg ok">Sent for approval ('+esc(x.id)+'). Nothing changes in the tracker until Ahmed approves.</div>';
+  }).withFailureHandler(function(e){$('updSt').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'})
+   .submitUpdate({key:UPD.key,name:UPD.row.n,lot:UPD.row.l,fields:fields,picks:picks,photos:[],by:by});
+}
+// ---- Owner side: an UPDATE row in the approvals list ----
+var UPK={};
+function updCard(r,i){
+  var cmp=r.cmp||{},picks=UPK[r.id]||(UPK[r.id]=Object.assign({},r.picks||{}));
+  var ac='var(--ac,#2f8f6f)';
+  var rows=UF.map(function(f){var k=f[0],v=cmp[k];if(!v)return '';
+    var p=picks[k];
+    return '<div style="margin:8px 0"><div style="font-size:13px;opacity:.7;margin-bottom:4px">'+f[1]+'</div><div style="display:flex;gap:8px">'+
+      '<div onclick="upk(\''+r.id+'\',\''+k+'\',\'tracker\')" style="flex:1;border:1.5px solid '+(p==='tracker'?ac:'rgba(128,128,128,.35)')+';border-radius:12px;padding:8px;font-size:13px;cursor:pointer"><b>Tracker</b><br>'+esc(v.tracker||'\u2014')+'</div>'+
+      '<div onclick="upk(\''+r.id+'\',\''+k+'\',\'photo\')" style="flex:1;border:1.5px solid '+(p==='photo'?ac:'rgba(128,128,128,.35)')+';border-radius:12px;padding:8px;font-size:13px;cursor:pointer"><b>Photo</b><br>'+esc(v.photo||'\u2014')+'</div>'+
+      '</div></div>';}).join('');
+  return '<div class="card in" style="animation-delay:'+(i*60)+'ms"><h3><span style="background:#fdecc8;color:#8a5a00;border-radius:8px;padding:2px 8px;font-size:12px;margin-left:6px">UPDATE</span>'+esc(r.name)+' \u00b7 '+esc(r.lot)+'</h3>'+
+    '<div class="kv">'+esc(r.id)+' &middot; '+esc(r.at)+' &middot; '+esc(r.by||'')+'</div>'+
+    '<div style="font-size:13px;margin:10px 0 2px">Pick the value to keep for each field:</div>'+rows+
+    '<div id="upk'+esc(r.id)+'"></div><button class="btn" onclick="updApply(\''+r.id+'\')">Approve update</button></div>';
+}
+function upk(id,k,which){UPK[id]=UPK[id]||{};UPK[id][k]=which;renderPend()}
+function updApply(id){
+  var picks=UPK[id]||{};
+  google.script.run.withSuccessHandler(function(x){
+    var el=$('upk'+id);if(el)el.innerHTML='<div class="msg ok">Updated '+esc(String((x.writes||[]).length))+' fields.</div>';
+    PEND=null;INV=null;try{localStorage.removeItem('inv1t')}catch(e){}
+    setTimeout(function(){loadPending()},1200);
+  }).withFailureHandler(function(e){var el=$('upk'+id);if(el)el.innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'})
+   .adminApplyUpdate(ADMIN_KEY,id,false,JSON.stringify(picks));
+}
+
 </script>
 <style id="fix14">
 @keyframes setIn{from{transform:translate3d(100%,0,0)}to{transform:none}}
