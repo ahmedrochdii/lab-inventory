@@ -1,4 +1,4 @@
-// BUILD:2026-12-07 10:10
+// BUILD:2026-12-07 11:10
 var C = 'labinv-shell-v4';
 var ROOT = '/lab-inventory/app/';
 var KEY = self.location.origin + ROOT + 'index.html';
