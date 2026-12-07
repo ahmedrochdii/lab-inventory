@@ -595,14 +595,14 @@ html.dk #results .card.grn::before{box-shadow:0 0 10px rgba(47,174,116,.45)}
 html.dk #results .card .more{border-top-color:rgba(255,255,255,.06)}
 </style>
 <style id="sy4">
-#sy{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:26;display:none;justify-content:center;pointer-events:none;padding:0 14px}
-#sy.sy-on{display:flex}
-body.cb #sy{bottom:calc(124px + env(safe-area-inset-bottom))}
-#sy .p{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:9px 16px;border-radius:999px;font-family:inherit;font-size:13px;font-weight:650;border:1px solid var(--line);background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform .18s cubic-bezier(.2,.8,.2,1),opacity .18s linear}
-html.dk #sy .p{background:rgba(22,24,26,.94);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.5)}
-#sy.sy-err .p{background:#e0564f!important;border-color:#e0564f!important;color:#fff!important;cursor:pointer}
-html.dk #sy.sy-err .p{background:#e0564f!important;border-color:#e0564f!important;color:#fff!important}
-#sy .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75;animation:syB 1.05s ease-in-out infinite}
+#sy,#aq{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:26;display:none;justify-content:center;pointer-events:none;padding:0 14px}
+#sy.sy-on,#aq.sy-on{display:flex}
+body.cb #sy,body.cb #aq{bottom:calc(124px + env(safe-area-inset-bottom))}
+#sy .p,#aq .p{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:9px 16px;border-radius:999px;font-family:inherit;font-size:13px;font-weight:650;border:1px solid var(--line);background:rgba(255,255,255,.94);color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform .18s cubic-bezier(.2,.8,.2,1),opacity .18s linear}
+html.dk #sy .p,html.dk #aq .p{background:rgba(22,24,26,.94);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.5)}
+#sy.sy-err .p,#aq.sy-err .p{background:#e0564f!important;border-color:#e0564f!important;color:#fff!important;cursor:pointer}
+html.dk #sy.sy-err .p,#aq.sy-err .p{background:#e0564f!important;border-color:#e0564f!important;color:#fff!important}
+#sy .dot,#aq .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75;animation:syB 1.05s ease-in-out infinite}
 @keyframes syB{0%{opacity:.2}50%{opacity:.95}100%{opacity:.2}}
 .cot{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--acs);color:var(--acx);vertical-align:middle}.ucd{cursor:pointer;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .2s}.ucd:active{transform:scale(.985)}.hRow .btn:active{transform:scale(.97)}#setPanel~div .bk{z-index:31!important}#setPanel~div .sh,#setPanel~div .cd{z-index:32!important}@media (pointer:coarse){*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}header,#cbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--sf)!important}@media (pointer:coarse){.sh,.cd,.atp,.dkb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.sh,.cd{background:var(--sf)!important}}@media (prefers-reduced-motion:reduce){.ucd{transition:none}.ucd:active{transform:none}}.finBox{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(217,69,69,.1);border:1px solid rgba(217,69,69,.3)}.finBox .hs{font-size:13px;margin-top:3px}b.fin{color:#d94545}.tkfin,.btn.alt.tkfin{color:#d94545!important;border-color:rgba(217,69,69,.45)!important;font-size:13px;padding:9px;margin-top:2px}
 .tkrow{display:flex;gap:8px}.tkrow input{flex:1;min-width:0}.tkrow select{width:84px;border-radius:12px;border:1px solid var(--bd,rgba(128,128,128,.35));background:var(--card,transparent);color:inherit;font:inherit;padding:0 10px}.hRow{padding:10px 0;border-top:1px solid rgba(128,128,128,.22)}.hRow:first-child{border-top:0}.hRow .hh{display:flex;justify-content:space-between;gap:8px}.hRow small,.hRow .hp{color:var(--sub,#7a8591);font-size:12px}.hRow .hs{font-size:13px;margin-top:2px}
@@ -610,7 +610,19 @@ html.dk #sy.sy-err .p{background:#e0564f!important;border-color:#e0564f!importan
 html.dk .tkb{background:rgba(47,174,116,.16);color:#5fd39a;border-color:rgba(47,174,116,.34)}
 body.slw::after{content:"";position:fixed;left:0;right:0;top:0;height:2px;z-index:60;pointer-events:none;background:linear-gradient(90deg,transparent,var(--ac),transparent);animation:slwS 1.15s linear infinite}
 @keyframes slwS{0%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
-@media (prefers-reduced-motion:reduce){#sy .dot{animation:none;opacity:.85}body.slw::after{animation:none;transform:none;opacity:.55}#sy .p{transition:none}}
+@media (prefers-reduced-motion:reduce){#sy .dot,#aq .dot{animation:none;opacity:.85}body.slw::after{animation:none;transform:none;opacity:.55}#sy .p,#aq .p{transition:none}}
+#aq.sy-wait .p{background:#f0a92c!important;border-color:#f0a92c!important;color:#231600!important;cursor:pointer}
+html.dk #aq.sy-wait .p{background:#f0a92c!important;border-color:#f0a92c!important;color:#231600!important}
+.aqRow{padding:11px 0;border-top:1px solid rgba(128,128,128,.22)}.aqRow:first-child{border-top:0}
+.aqRow .aqH{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.aqRow b{font-size:14px}.aqRow small,.aqRow .aqM{color:var(--sub,#7a8591);font-size:12px}
+.aqRow .aqL{font-size:13px;margin-top:2px}
+.aqSt{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(240,169,44,.16);color:#a8730c;border:1px solid rgba(240,169,44,.35)}
+html.dk .aqSt{color:#f3c268}
+.aqSt.bad{background:rgba(217,69,69,.12);color:#c03c36;border-color:rgba(217,69,69,.32)}
+html.dk .aqSt.bad{color:#ef8b86}
+.aqRow .row{gap:8px;margin-top:8px}.aqRow .btn{padding:8px 12px;font-size:13px;margin:0}
+.aqCode{display:flex;gap:8px;margin-top:8px;align-items:stretch}.aqCode input{flex:1;min-width:0;text-transform:uppercase}.aqCode .btn{width:auto;flex:none;padding:8px 18px;margin:0}
 </style>
 <style id="pb">
 html.vtg::view-transition-old(root){animation:vtfOut .19s cubic-bezier(.4,0,.2,1) both}
@@ -717,7 +729,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 11:10</span>
+  <span class="bld" id="bldH">build 2026-12-07 12:05</span>
 </section>
 
 <section id="check" class="hide">
@@ -735,7 +747,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 11:10</span>
+  <span class="bld" id="bld">build 2026-12-07 12:05</span>
 </section>
 
 <section id="add" class="hide">
@@ -1166,6 +1178,112 @@ function qRun(force){
 function markTaken(r,who,rem,fin){try{var cs=document.querySelectorAll('#results .card'),hit=null;for(var j=0;j<cs.length;j++){var c=cs[j];if(c.querySelector('.tkb'))continue;var t=c.textContent||'';if(t.indexOf(r.n)<0)continue;if(r.l&&t.indexOf(r.l)>=0){hit=c;break}if(!hit)hit=c}if(!hit)return;var b=document.createElement('span');b.className='tkb';b.textContent=fin?'Finished \u00b7 need to reorder \u00b7 '+who:'Remaining ~'+(rem||'?')+' \u00b7 '+who;hit.appendChild(b)}catch(e){}}
 window.addEventListener('online',function(){if(qGet().length)qRun(1)});
 window.addEventListener('load',function(){qDot()});
+
+/* ---- add outbox: the entry is saved on this phone first, then sent in the background ---- */
+var AQBUSY=0,AQLIST=[],AQFL=0;
+function aqAll(){return offIdb().then(function(db){return new Promise(function(res,rej){try{var rq=db.transaction('outbox','readonly').objectStore('outbox').getAll();rq.onsuccess=function(){res((rq.result||[]).slice().sort(function(x,y){return (x.ts||0)-(y.ts||0)}))};rq.onerror=function(){rej(rq.error)}}catch(e){rej(e)}})})}
+function aqPut(e){return offIdb().then(function(db){return new Promise(function(res,rej){try{var rq=db.transaction('outbox','readwrite').objectStore('outbox').put(e);rq.onsuccess=function(){res(e)};rq.onerror=function(){rej(rq.error)}}catch(x){rej(x)}})})}
+function aqDel(id){return offIdb().then(function(db){return new Promise(function(res,rej){try{var rq=db.transaction('outbox','readwrite').objectStore('outbox').delete(id);rq.onsuccess=function(){res(1)};rq.onerror=function(){rej(rq.error)}}catch(x){rej(x)}})})}
+function aqN(a,s){return a.filter(function(e){return e.st===s}).length}
+function aqChip(msg,kind){
+ var e=document.getElementById('aq');
+ if(!e){if(!msg)return;e=document.createElement('div');e.id='aq';e.innerHTML='<button type="button" class="p" id="aqP"></button>';document.body.appendChild(e)}
+ var b=document.getElementById('aqP');if(!b)return;
+ if(!msg){e.className='';b.innerHTML='';b.onclick=null;return}
+ e.className='sy-on'+(kind?' sy-'+kind:'');
+ var sy=document.getElementById('sy');
+ e.style.bottom=(sy&&sy.className.indexOf('sy-on')>=0)?'calc(58px + env(safe-area-inset-bottom))':'';
+ b.innerHTML=(kind==='busy'?'<span class="dot"></span>':'')+'<span>'+esc(msg)+'</span>';
+ b.onclick=function(){aqSheet()};
+}
+function aqFlash(t){aqChip(t,'ok');clearTimeout(AQFL);AQFL=setTimeout(function(){aqPaint()},1900)}
+function aqPaint(){
+ return aqAll().then(function(a){
+  AQLIST=a;
+  if(document.getElementById('aqS')){aqChip('');return}
+  if(AQBUSY){aqChip('Sending\u2026','busy');return}
+  var q=aqN(a,'q'),u=aqN(a,'?'),c=aqN(a,'code'),b=aqN(a,'bad');
+  if(u){aqChip('Not sure it saved \u00b7 '+u+' \u00b7 tap to check','err');return}
+  if(c){aqChip('Needs a code \u00b7 '+c+' \u00b7 tap','wait');return}
+  if(q){aqChip('Waiting to send \u00b7 '+q,'wait');return}
+  if(b){aqChip('Not saved \u00b7 '+b+' \u00b7 tap','err');return}
+  aqChip('');
+ }).catch(function(){});
+}
+var AQ_BAD=/^(Bad material|Name is required|Name and Lot|Lot appears twice|Daily limit|Photo too large|COA too large|No photo|No COA|ACCESS:|Admin only|Not allowed|Unknown call|Not found|not found|Material not found|Sheet not found|Tracker sheets|Code must|Quantity cell|Balance cell|Unit mismatch|Taken By|No settings sheet|bad key|bad id|bad decision|Bad list)/;
+function aqFirst(a){for(var i=0;i<a.length;i++){if(a[i].st==='q')return a[i]}return null}
+function aqRun(){
+ if(AQBUSY)return;
+ aqAll().then(function(a){
+  var st=a.filter(function(e){return e.st==='s'});
+  if(!st.length)return a;
+  return Promise.all(st.map(function(e){e.st='?';e.msg='The app closed before the reply came back.';return aqPut(e)})).then(function(){return aqAll()});
+ }).then(function(a){
+  var e=aqFirst(a);
+  if(!e){aqPaint();return}
+  if(navigator.onLine===false){aqPaint();return}
+  AQBUSY=1;e.st='s';return aqPut(e).then(function(){aqChip('Sending\u2026','busy');aqSend(e)});
+ }).catch(function(){AQBUSY=0});
+}
+function aqSend(e){
+ var p=e.p||{};
+ function good(r){
+  if(r&&r.needCode){AQBUSY=0;e.st='code';e.msg=String(r.proposed||'');e.basis=String(r.basis||'');return aqPut(e).then(function(){aqPaint();aqSheetRe()})}
+  AQBUSY=0;
+  aqDel(e.id).then(function(){
+   var ref=String((r&&(r.txn||r.id))||'');
+   aqFlash(ref?'Saved \u00b7 '+ref:'Saved');
+   try{if(r&&r.txn)addAdminOk(r,p,1);else addPendingOk(r,p,1)}catch(x){}
+   aqPaint();aqSheetRe();setTimeout(aqRun,120);
+  });
+ }
+ function bad(err){
+  AQBUSY=0;var m=String((err&&err.message)||err||'');
+  if(AQ_BAD.test(m)){e.st='bad';e.msg=m}else{e.st='?';e.msg=m||'No reply from the server.'}
+  aqPut(e).then(function(){aqPaint();aqSheetRe();if(e.st==='bad')setTimeout(aqRun,120)});
+ }
+ try{
+  if(e.own&&ADMIN_KEY){google.script.run.withSuccessHandler(good).withFailureHandler(bad).submitAdmin(ADMIN_KEY,p)}
+  else{google.script.run.withSuccessHandler(good).withFailureHandler(bad).submitPending(p)}
+ }catch(x){bad(x)}
+}
+function aqRetry(id){aqAll().then(function(a){var e=null;a.forEach(function(x){if(x.id===id)e=x});if(!e)return;e.st='q';e.msg='';return aqPut(e).then(function(){aqPaint();aqSheetRe();aqRun()})})}
+function aqDrop(id){aqDel(id).then(function(){aqPaint();aqSheetRe();aqRun()})}
+function aqCode(id){
+ var el=document.getElementById('aqIn_'+id),v=String((el&&el.value)||'').trim().toUpperCase();
+ if(!/^[AEP]\d{3}\.\d{2}$/.test(v)){if(el){el.focus();el.style.borderColor='#e0564f'}return}
+ aqAll().then(function(a){var e=null;a.forEach(function(x){if(x.id===id)e=x});if(!e)return;e.p=e.p||{};e.p.code=v;e.p.codeOk=true;e.st='q';e.msg='';return aqPut(e).then(function(){aqPaint();aqSheetRe();aqRun()})});
+}
+function aqSay(html){try{var a=document.getElementById('add'),st=$('aStatus');if(!a||!st||a.classList.contains('hide'))return;if(String(st.textContent||'').trim())return;st.innerHTML=html}catch(e){}}
+function aqClose(){var d=document.getElementById('aqS');if(d&&d.parentNode)d.parentNode.removeChild(d);aqPaint()}
+function aqSheetRe(){if(document.getElementById('aqS'))aqSheet()}
+function aqRow(e){
+ var p=e.p||{},t='';
+ try{t=new Date(e.ts||Date.now()).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(x){}
+ var st,cls='',bt='';
+ if(e.st==='s'){st='Sending\u2026'}
+ else if(e.st==='?'){st='Not sure it saved';cls=' bad';
+  bt='<div class="row"><button class="btn alt" onclick="aqDrop(\''+e.id+'\')">Remove</button><button class="btn alt" onclick="aqRetry(\''+e.id+'\')">Send again</button></div><div class="aqM">The reply never came back. Check the tracker first: if the row is there, remove this; if it is not, send it again.</div>'}
+ else if(e.st==='bad'){st='Not saved: '+esc(e.msg||'rejected');cls=' bad';
+  bt='<div class="row"><button class="btn alt" onclick="aqDrop(\''+e.id+'\')">Remove</button></div>'}
+ else if(e.st==='code'){st='Needs a material code';cls=' bad';
+  bt='<div class="aqCode"><input id="aqIn_'+e.id+'" value="'+esc(e.msg||'')+'" autocapitalize="characters" autocomplete="off" placeholder="E015.00"><button class="btn" onclick="aqCode(\''+e.id+'\')">Register</button></div><div class="aqM">'+esc(e.basis||'No code was found for this material in the codes list.')+'</div><div class="row"><button class="btn alt" onclick="aqDrop(\''+e.id+'\')">Remove</button></div>'}
+ else{st='Waiting to send'}
+ return '<div class="aqRow"><div class="aqH"><b>'+esc(p.name||'Untitled')+'</b><small>'+esc(t)+'</small></div><div class="aqL">Lot '+esc(p.lot||'')+(p.qty?' \u00b7 '+esc(String(p.qty))+' '+esc(p.unit||''):'')+'</div><span class="aqSt'+cls+'">'+st+'</span>'+bt+'</div>';
+}
+function aqSheet(){
+ aqAll().then(function(a){
+  var old=document.getElementById('aqS');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var d=document.createElement('div');d.id='aqS';
+  var rows=a.length?a.map(aqRow).join(''):'<p class="muted">Nothing waiting. Everything you registered has been sent.</p>';
+  d.innerHTML='<div class="bk" onclick="aqClose()"></div><div class="sh"><h3>Waiting to send</h3><p class="muted" style="margin:0 0 10px">These are saved on this phone. They send by themselves when the connection is back.</p><div id="aqL">'+rows+'</div><button class="btn" onclick="aqGo()">Send all now</button><button class="btn alt" onclick="aqClose()">Close</button></div>';
+  document.body.appendChild(d);aqChip('');
+ }).catch(function(){});
+}
+function aqGo(){aqRun();setTimeout(aqSheetRe,400)}
+window.addEventListener('online',function(){aqRun()});
+window.addEventListener('load',function(){setTimeout(function(){aqPaint();aqRun()},900)});
+
 
 function takeCard(i){var r=LAST[i];if(!r||$('sheet'))return;var w=whoGet();
  var u0=String(r.u||'g'),ul=u0.toLowerCase(),opts=(ul==='g'||ul==='kg')?['g','kg']:(ul==='ml'||ul==='l')?['mL','L']:[u0];
@@ -2666,17 +2784,32 @@ function prefill(t){
   $('aStatus').innerHTML='<div class="msg info">Photo attached. Filled from the photo: '+esc(got.filter(String).join(', '))+'. Please check every field before sending.</div>';
 }
 var ADD_CODE='';
-function addAdminOk(d,p){
-  if(d&&d.needCode){$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg info">No code was found for this material in the codes list. Next free code: <input id="aCodeIn" value="'+esc(d.proposed)+'" style="text-transform:uppercase;width:120px" autocapitalize="characters"> <button type="button" class="btn" onclick="sendAddCode()">Register with this code</button><div class="muted" style="margin-top:6px">'+esc(d.basis||'')+'. Change it if it is wrong. Nothing is saved yet.</div></div>';return}
+function addAdminOk(d,p,bg){
+  if(d&&d.needCode){
+    if(bg)return;$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg info">No code was found for this material in the codes list. Next free code: <input id="aCodeIn" value="'+esc(d.proposed)+'" style="text-transform:uppercase;width:120px" autocapitalize="characters"> <button type="button" class="btn" onclick="sendAddCode()">Register with this code</button><div class="muted" style="margin-top:6px">'+esc(d.basis||'')+'. Change it if it is wrong. Nothing is saved yet.</div></div>';return}
   ADD_CODE='';
-      var nm=$('aName').value.trim(),lt=$('aLot').value.trim(),src=p.source;
-      $('aStatus').innerHTML='<div class="msg ok">Registered in the tracker as '+esc(d.txn)+' ('+esc(d.addSheet)+' + '+esc(d.invSheet)+').'+(d.conv?' '+esc(d.conv)+'.':'')+(d.coaSaved?' COA saved as '+esc(d.coaSaved)+' in COAs / '+esc(d.coaFolder)+'.':'')+(d.autoLinked&&d.autoLinked.length?' Waiting certificate linked: '+esc(d.autoLinked.join(', '))+'.':'')+'</div>'+
+      var nm=String(p.name||'').trim(),lt=String(p.lot||'').trim(),src=p.source;
+      var _h='<div class="msg ok">Registered in the tracker as '+esc(d.txn)+' ('+esc(d.addSheet)+' + '+esc(d.invSheet)+').'+(d.conv?' '+esc(d.conv)+'.':'')+(d.coaSaved?' COA saved as '+esc(d.coaSaved)+' in COAs / '+esc(d.coaFolder)+'.':'')+(d.autoLinked&&d.autoLinked.length?' Waiting certificate linked: '+esc(d.autoLinked.join(', '))+'.':'')+'</div>'+
        '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',window.COA_TERM,\''+esc(src)+'\')"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Search for the COA</button><div id="coaRes2"></div>';
-      window.COA_TERM=lt||nm;setTimeout(function(){if($('coaRes2'))searchCoaInto('coaRes2',window.COA_TERM,src)},0);
+      window.COA_TERM=lt||nm;
+      if(bg){aqSay(_h);return}
+      $('aStatus').innerHTML=_h;setTimeout(function(){if($('coaRes2'))searchCoaInto('coaRes2',window.COA_TERM,src)},0);
       $('aName2').value=nm;
       clearAddForm(false);$('aSend').disabled=false;window.scrollTo(0,0);
 }
 function sendAddCode(){var v=String(($('aCodeIn')||{}).value||'').trim().toUpperCase();if(!/^[AEP]\d{3}\.\d{2}$/.test(v)){$('aStatus').innerHTML+='<div class="msg err">The code must look like E015.00.</div>';return}ADD_CODE=v;sendAdd()}
+function addPendingOk(r,p,bg){
+  var nm=String(p.name||'').trim(),lt=String(p.lot||'').trim(),src=p.source;
+  var dd=findDup(nm,lt);
+  var _h='<div class="msg ok">Sent for approval ('+esc(r.id)+'). It is not in the tracker until Ahmed approves it.</div>'+dupHtml(dd,false)+
+   '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',window.COA_TERM,\''+esc(src)+'\')"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Search for the COA</button><div id="coaRes2"></div>';
+  window.COA_TERM=lt||nm;
+  if(bg){aqSay(_h);return}
+  $('aStatus').innerHTML=_h;
+  setTimeout(function(){if($('coaRes2'))searchCoaInto('coaRes2',window.COA_TERM,src)},0);
+  $('aName2').value=nm;
+  clearAddForm(false);$('aSend').disabled=false;window.scrollTo(0,0);
+}
 function sendAdd(){
   var rt=$('aDT').value==='Retest',rem0=$('aRem').value;if(rt&&!isRT(rem0))rem0='Retest date'+(rem0?'. '+rem0:'');var p={supplier:$('aSup').value,source:$('aSrc').value,name:$('aName').value,lot:$('aLot').value,mfg:$('aMfg').value,exp:$('aExp').value,qty:$('aQty').value,unit:$('aUnit').value,storage:$('aSto').value,remarks:rem0,by:$('aBy').value,photos:photos.map(function(b,i){return{b64:b,mime:PMIME[i]||'image/jpeg'}})};
   p.code=ADD_CODE||'';p.codeOk=!!p.code;ADD_CODE='';
@@ -2684,23 +2817,18 @@ function sendAdd(){
   try{var _cp=coaPayload('a');if(_cp){if(_cp.b64.length*0.75>COAMAX){$('aStatus').innerHTML='<div class="msg err">The certificate PDF is over 20 MB.</div>';return}p.coa=_cp;p.coaRetest=$('aCoaRT').checked}}catch(e){$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';return}
   if(!p.name.trim()||!p.lot.trim()){$('aStatus').innerHTML='<div class="msg err">Material name and Lot/QC are required.</div>';return}
   hLog('add',p.name,p.lot);try{if(p.by)localStorage.setItem('who1',p.by)}catch(e){}
-  $('aSend').disabled=true;$('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Sending...</div>';
-  if(ADMIN_KEY&&(IS_OWNER||ADMIN_NAME)){
-    google.script.run.withSuccessHandler(function(d){addAdminOk(d,p)
-    }).withFailureHandler(function(e){$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).submitAdmin(ADMIN_KEY,p);
-    return;
-  }
-  var nm0=$('aName').value.trim(),lt0=$('aLot').value.trim();
-  google.script.run.withSuccessHandler(function(r){
-    if(r&&(r.txn||r.needCode)){addAdminOk(r,p);return}
-    var nm=$('aName').value.trim(),lt=$('aLot').value.trim(),src=p.source;
-    var dd=findDup(nm0,lt0);
-    $('aStatus').innerHTML='<div class="msg ok">Sent for approval ('+esc(r.id)+'). It is not in the tracker until Ahmed approves it.</div>'+dupHtml(dd,false)+
-     '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',window.COA_TERM,\''+esc(src)+'\')"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Search for the COA</button><div id="coaRes2"></div>';
-    window.COA_TERM=lt||nm;setTimeout(function(){if($('coaRes2'))searchCoaInto('coaRes2',window.COA_TERM,src)},0);
-    $('aName2').value=nm;
-    clearAddForm(false);$('aSend').disabled=false;window.scrollTo(0,0);
-  }).withFailureHandler(function(e){$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).submitPending(p);
+  var qe={id:'ad'+rid1(),ts:Date.now(),p:p,own:!!(ADMIN_KEY&&(IS_OWNER||ADMIN_NAME)),st:'q',msg:''};
+  p.rid=qe.id;
+  $('aSend').disabled=true;$('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Saving on this phone...</div>';
+  aqPut(qe).then(function(){
+    $('aSend').disabled=false;
+    clearAddForm(false);
+    $('aStatus').innerHTML='';
+    aqPaint();aqRun();
+  },function(err){
+    $('aSend').disabled=false;
+    $('aStatus').innerHTML='<div class="msg err">Could not save this on the phone: '+esc((err&&err.message)||err)+'</div>';
+  });
 }
 function tok(s){var t=String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]+/g,' ').split(' ').filter(function(x){return x});t.sort();return t.join(' ')}
 function lotKey(l){if(!String(l==null?'':l).trim())return '';var s=splitLotQc(l);return norm(s.qc||'')?'q:'+norm(s.qc):'l:'+norm(s.lot||l||'')}
@@ -2824,7 +2952,7 @@ setTimeout(function(){dk('home');rings()},300);
 
 // ---------- offline download ----------
 var OFFDB=null;
-function offIdb(){return new Promise(function(res,rej){if(OFFDB)return res(OFFDB);var rq=indexedDB.open('laboff',2);rq.onupgradeneeded=function(){var d=rq.result;if(!d.objectStoreNames.contains('ph'))d.createObjectStore('ph',{keyPath:'k'});if(!d.objectStoreNames.contains('coa'))d.createObjectStore('coa',{keyPath:'k'})};rq.onsuccess=function(){OFFDB=rq.result;res(OFFDB)};rq.onerror=function(){rej(rq.error)}})}
+function offIdb(){return new Promise(function(res,rej){if(OFFDB)return res(OFFDB);var rq=indexedDB.open('laboff',3);rq.onupgradeneeded=function(){var d=rq.result;if(!d.objectStoreNames.contains('ph'))d.createObjectStore('ph',{keyPath:'k'});if(!d.objectStoreNames.contains('coa'))d.createObjectStore('coa',{keyPath:'k'});if(!d.objectStoreNames.contains('outbox'))d.createObjectStore('outbox',{keyPath:'id'})};rq.onsuccess=function(){OFFDB=rq.result;res(OFFDB)};rq.onerror=function(){rej(rq.error)}})}
 function offPut(o){return offIdb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('ph','readwrite');t.objectStore('ph').put(o);t.oncomplete=res;t.onerror=function(){rej(t.error)}})})}
 function offGet(k){return offIdb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('ph','readonly');var q=t.objectStore('ph').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
 function offCoaKey(k,which){return k+'|'+(which||'')}
