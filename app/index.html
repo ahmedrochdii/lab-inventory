@@ -717,7 +717,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 09:20</span>
+  <span class="bld" id="bldH">build 2026-12-07 09:50</span>
 </section>
 
 <section id="check" class="hide">
@@ -735,7 +735,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 09:20</span>
+  <span class="bld" id="bld">build 2026-12-07 09:50</span>
 </section>
 
 <section id="add" class="hide">
@@ -2633,27 +2633,34 @@ function prefill(t){
   if(photoBad){$('aStatus').innerHTML=unreadableAdd();return}
   $('aStatus').innerHTML='<div class="msg info">Photo attached. Filled from the photo: '+esc(got.filter(String).join(', '))+'. Please check every field before sending.</div>';
 }
-function sendAdd(){
-  var rt=$('aDT').value==='Retest',rem0=$('aRem').value;if(rt&&!isRT(rem0))rem0='Retest date'+(rem0?'. '+rem0:'');var p={supplier:$('aSup').value,source:$('aSrc').value,name:$('aName').value,lot:$('aLot').value,mfg:$('aMfg').value,exp:$('aExp').value,qty:$('aQty').value,unit:$('aUnit').value,storage:$('aSto').value,remarks:rem0,by:$('aBy').value,photos:photos.map(function(b,i){return{b64:b,mime:PMIME[i]||'image/jpeg'}})};
-  if(coaSt('a').busy){$('aStatus').innerHTML='<div class="msg info">Wait for the certificate page to finish processing.</div>';return}
-  try{var _cp=coaPayload('a');if(_cp){if(_cp.b64.length*0.75>COAMAX){$('aStatus').innerHTML='<div class="msg err">The certificate PDF is over 20 MB.</div>';return}p.coa=_cp;p.coaRetest=$('aCoaRT').checked}}catch(e){$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';return}
-  if(!p.name.trim()||!p.lot.trim()){$('aStatus').innerHTML='<div class="msg err">Material name and Lot/QC are required.</div>';return}
-  if(photoBad&&(!p.mfg||!p.exp)){$('aStatus').innerHTML='<div class="msg err">The label photo was not readable. Retake the photo properly, or fill the MFG and EXP dates by hand before sending.</div>';return}
-  hLog('add',p.name,p.lot);try{if(p.by)localStorage.setItem('who1',p.by)}catch(e){}
-  $('aSend').disabled=true;$('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Sending...</div>';
-  if(ADMIN_KEY&&IS_OWNER){
-    google.script.run.withSuccessHandler(function(d){
+var ADD_CODE='';
+function addAdminOk(d,p){
+  if(d&&d.needCode){$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg info">No code was found for this material in the codes list. Next free code: <input id="aCodeIn" value="'+esc(d.proposed)+'" style="text-transform:uppercase;width:120px" autocapitalize="characters"> <button type="button" class="btn" onclick="sendAddCode()">Register with this code</button><div class="muted" style="margin-top:6px">'+esc(d.basis||'')+'. Change it if it is wrong. Nothing is saved yet.</div></div>';return}
+  ADD_CODE='';
       var nm=$('aName').value.trim(),lt=$('aLot').value.trim(),src=p.source;
-      $('aStatus').innerHTML='<div class="msg ok">Registered in the tracker as '+esc(d.txn)+' ('+esc(d.addSheet)+' + '+esc(d.invSheet)+').'+(d.coaSaved?' COA saved as '+esc(d.coaSaved)+' in COAs / '+esc(d.coaFolder)+'.':'')+(d.autoLinked&&d.autoLinked.length?' Waiting certificate linked: '+esc(d.autoLinked.join(', '))+'.':'')+'</div>'+
+      $('aStatus').innerHTML='<div class="msg ok">Registered in the tracker as '+esc(d.txn)+' ('+esc(d.addSheet)+' + '+esc(d.invSheet)+').'+(d.conv?' '+esc(d.conv)+'.':'')+(d.coaSaved?' COA saved as '+esc(d.coaSaved)+' in COAs / '+esc(d.coaFolder)+'.':'')+(d.autoLinked&&d.autoLinked.length?' Waiting certificate linked: '+esc(d.autoLinked.join(', '))+'.':'')+'</div>'+
        '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',$(\'aName2\').value,\''+esc(src)+'\')"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Search for the COA</button><div id="coaRes2"></div>'+
        '<p class="muted" style="margin:14px 2px 4px">Search for the COA in our files first. If it is not there, ask on WhatsApp:</p>'+askCoaLinks({n:nm,l:lt},src);
       $('aName2').value=nm;
       clearAddForm(false);$('aSend').disabled=false;window.scrollTo(0,0);
+}
+function sendAddCode(){var v=String(($('aCodeIn')||{}).value||'').trim().toUpperCase();if(!/^[AEP]\d{3}\.\d{2}$/.test(v)){$('aStatus').innerHTML+='<div class="msg err">The code must look like E015.00.</div>';return}ADD_CODE=v;sendAdd()}
+function sendAdd(){
+  var rt=$('aDT').value==='Retest',rem0=$('aRem').value;if(rt&&!isRT(rem0))rem0='Retest date'+(rem0?'. '+rem0:'');var p={supplier:$('aSup').value,source:$('aSrc').value,name:$('aName').value,lot:$('aLot').value,mfg:$('aMfg').value,exp:$('aExp').value,qty:$('aQty').value,unit:$('aUnit').value,storage:$('aSto').value,remarks:rem0,by:$('aBy').value,photos:photos.map(function(b,i){return{b64:b,mime:PMIME[i]||'image/jpeg'}})};
+  p.code=ADD_CODE||'';p.codeOk=!!p.code;ADD_CODE='';
+  if(coaSt('a').busy){$('aStatus').innerHTML='<div class="msg info">Wait for the certificate page to finish processing.</div>';return}
+  try{var _cp=coaPayload('a');if(_cp){if(_cp.b64.length*0.75>COAMAX){$('aStatus').innerHTML='<div class="msg err">The certificate PDF is over 20 MB.</div>';return}p.coa=_cp;p.coaRetest=$('aCoaRT').checked}}catch(e){$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';return}
+  if(!p.name.trim()||!p.lot.trim()){$('aStatus').innerHTML='<div class="msg err">Material name and Lot/QC are required.</div>';return}
+  hLog('add',p.name,p.lot);try{if(p.by)localStorage.setItem('who1',p.by)}catch(e){}
+  $('aSend').disabled=true;$('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Sending...</div>';
+  if(ADMIN_KEY&&(IS_OWNER||ADMIN_NAME)){
+    google.script.run.withSuccessHandler(function(d){addAdminOk(d,p)
     }).withFailureHandler(function(e){$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).submitAdmin(ADMIN_KEY,p);
     return;
   }
   var nm0=$('aName').value.trim(),lt0=$('aLot').value.trim();
   google.script.run.withSuccessHandler(function(r){
+    if(r&&(r.txn||r.needCode)){addAdminOk(r,p);return}
     var nm=$('aName').value.trim(),lt=$('aLot').value.trim(),src=p.source;
     var dd=findDup(nm0,lt0);
     $('aStatus').innerHTML='<div class="msg ok">Sent for approval ('+esc(r.id)+'). It is not in the tracker until Ahmed approves it.</div>'+dupHtml(dd,false)+
@@ -3207,7 +3214,7 @@ function smartAuto(r){
     if(r&&r.rm){smartRoute('coa',r,true);return}
     smartMsg('<div class="msg err">Could not read this photo.</div><div class="row"><button class="btn" onclick="smartRetry()">Try again</button></div>');$('aStatus').innerHTML=summary()
   })()}
-function clearAddForm(manual){['aName','aLot','aMfg','aExp','aQty','aSto','aRem','aSup'].forEach(function(i){var e=$(i);if(e)e.value=''});['aSrc','aUnit','aDT'].forEach(function(i){var e=$(i);if(e)e.selectedIndex=0});try{dtChg()}catch(e){}photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;$('thumbs').innerHTML='';try{coaReset('a')}catch(e){}if(manual)$('aStatus').innerHTML='';try{dupLive()}catch(e){}}
+function clearAddForm(manual){ADD_CODE='';['aName','aLot','aMfg','aExp','aQty','aSto','aRem','aSup'].forEach(function(i){var e=$(i);if(e)e.value=''});['aSrc','aUnit','aDT'].forEach(function(i){var e=$(i);if(e)e.selectedIndex=0});try{dtChg()}catch(e){}photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;$('thumbs').innerHTML='';try{coaReset('a')}catch(e){}if(manual)$('aStatus').innerHTML='';try{dupLive()}catch(e){}}
 function smartClearMat(){photos=[];PMIME={};PINFO=[];AUTOF={};photoBad=false;$('thumbs').innerHTML='';['aName','aLot','aMfg','aExp','aQty','aSup'].forEach(function(i){$(i).value=''});$('aStatus').innerHTML=''}
 function smartRoute(kind,r,quiet){
   var fl=SMART_F.slice();if(!fl.length)return;if(kind==='label'&&/pdf/i.test(fl[0].type+fl[0].name))kind='coa';var prev=SMART_K;SMART_K=kind;
