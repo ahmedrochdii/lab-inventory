@@ -729,7 +729,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 12:05</span>
+  <span class="bld" id="bldH">build 2026-12-07 12:45</span>
 </section>
 
 <section id="check" class="hide">
@@ -747,7 +747,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 12:05</span>
+  <span class="bld" id="bld">build 2026-12-07 12:45</span>
 </section>
 
 <section id="add" class="hide">
@@ -1633,18 +1633,18 @@ function coaFname(k,which,fb){try{var r=null;(INV||[]).some(function(x){if(x.k==
  var sp=splitLotQc(r.l),id=sp.qc||sp.lot||'';var nm=(id?id+' - ':'')+r.n;
  nm=nm.replace(/[\\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,120).trim();
  if(which==='retest')nm+=' - retest';return nm+'.pdf'}catch(e){return fb}}
-var COAV=0,PDFJS_P=null,COACUR=null;function coaSaveCur(){if(COACUR)coaSave(COACUR.f,COACUR.b)}
+var COAV=0,PDFJS_P=null,COACUR=null;function coaSaveCur(){if(COACUR)coaSave(COACUR.f,COACUR.b)}function cvTog(f){var h=document.getElementById('cvH');if(!h)return;var on=f===undefined?!h.classList.contains('on'):!!f;h.classList.toggle('on',on);var b=document.getElementById('cvSh');if(b)b.setAttribute('aria-expanded',on?'true':'false')}function coaShareCur(mode){if(!COACUR)return;var f=COACUR.f||{},name=f.name||'COA.pdf',mime=f.mime||'application/pdf',file=null;if(mode==='wa'){coaShareFb('wa',name);return}try{file=new File([new Blob([COACUR.b],{type:mime})],name,{type:mime})}catch(e){file=null}if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(function(e){if(e&&e.name==='AbortError')return;coaShareFb('other',name)});return}coaShareFb('other',name)}function coaShareFb(mode,name){coaLinkGet(function(link,open){if(mode==='wa'){var r=null;try{(INV||[]).some(function(x){if(x.k===COACUR.k){r=x;return true}})}catch(e){}if(link&&open===false)shToast('This COA is private in Drive. People you send it to may need access.');if(!link){shToast('Could not get the COA link. Use Download instead.');return}var txt=r?shText(r,{url:link}):(name+String.fromCharCode(10)+link);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}if(link){shCopy(link);return}shToast('Sharing is not available on this phone. Use Download instead.')})}function coaShareWa(){coaShareCur('wa')}function coaShareOt(){coaShareCur('other')}function coaLinkGet(cb){if(!COACUR){cb('');return}if(COACUR.k){apiCall('coaLinkInfo',[COACUR.k]).then(function(l){cb(l&&l.url||'',l?l.open:undefined)},function(){cb('')});return}if(COACUR.d){cb('https://drive.google.com/file/d/'+COACUR.d+'/view');return}cb('')}
 function pdfjsLoad(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(PDFJS_P)return PDFJS_P;
  PDFJS_P=new Promise(function(ok,no){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=function(){try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib)}catch(e){PDFJS_P=null;no(e)}};sc.onerror=function(){PDFJS_P=null;no(new Error('pdf.js'))};document.head.appendChild(sc)});return PDFJS_P}
 function coaClose(fromPop){var v=document.getElementById('coaV');if(!v)return;
  if(!fromPop&&COAV){try{history.back()}catch(e){coaClose(1)}return}
  COAV=0;v.id='coaVx';v.classList.add('out');setTimeout(function(){try{v.remove()}catch(e){}},300)}
-function coaView(f,bytes,url){
+function coaView(f,bytes,url,rowKey,driveId){
  var old=document.getElementById('coaV');if(old)old.remove();
  var v=document.createElement('div');v.id='coaV';
- v.innerHTML='<div class="cvH"><button type="button" class="cvB" onclick="coaClose()">&#8249; Back</button><b>'+esc(f.name||'COA')+'</b><span class="cvZ"><button type="button" onclick="coaSaveCur()" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button></span></div><div class="cvW"><div class="cvS" id="cvS"><div class="cvP" id="cvP"><div class="cvL"><span class="sp"></span> Opening COA...</div></div></div><div class="cvT" id="cvT"><i></i></div><div class="cvN" id="cvN"></div></div>';
+ v.innerHTML='<div class="cvH atw" id="cvH"><button type="button" class="cvB" onclick="coaClose()">&#8249; Back</button><b>'+esc(f.name||'COA')+'</b><span class="cvZ"><button type="button" id="cvSh" onclick="cvTog()" aria-label="Share" title="Share" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button><button type="button" onclick="coaSaveCur()" aria-label="Download" title="Download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button></span><div class="atm" id="cvAtm"><button type="button" class="atp" onclick="cvTog(false);coaShareWa()"><span class="ibt">WhatsApp</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></button><button type="button" class="atp" onclick="cvTog(false);coaShareOt()"><span class="ibt">Other</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div><div class="cvW"><div class="cvS" id="cvS"><div class="cvP" id="cvP"><div class="cvL"><span class="sp"></span> Opening COA...</div></div></div><div class="cvT" id="cvT"><i></i></div><div class="cvN" id="cvN"></div></div>';
  document.body.appendChild(v);COAV=1;try{history.pushState({v:HV,coav:1},'','#'+HV)}catch(e){}
- window.__cvz=1;COACUR={f:f,b:bytes};var P=document.getElementById('cvP');coaGestures();
+ window.__cvz=1;COACUR={f:f,b:bytes,k:rowKey||'',d:driveId||''};var P=document.getElementById('cvP');coaGestures();
  var fail=function(msg){P.innerHTML='<div class="cvL"><p>'+(msg||'Could not show this file here.')+'</p><a class="btn" style="display:block;text-align:center;text-decoration:none" href="'+url+'" target="_blank" download="'+esc(f.name||'COA.pdf')+'">Download the COA</a></div>'};
  if(/^image\//i.test(f.mime||'')){P.innerHTML='<img class="cvC" src="'+url+'" alt="">';return}
  var done=false,tm=setTimeout(function(){if(done)return;done=true;fail('This file is taking too long to open here.')},6000);
@@ -1695,7 +1695,7 @@ function openCoa2(id,btn){
     done=true;clearTimeout(tm);btn.textContent=old;btn.disabled=false;
     var bytes=Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)});
     var url=URL.createObjectURL(new Blob([bytes],{type:f.mime}));
-    coaView(f,bytes,url);
+    coaView(f,bytes,url,'',id);
   }).withFailureHandler(function(e){btn.textContent=old;btn.disabled=false;alert(e.message||e)}).getCoaFile(id);
 }
 
@@ -2046,7 +2046,7 @@ function openCoa(k,btn,which){
     var bytes=Uint8Array.from(atob(b64),function(c){return c.charCodeAt(0)});
     var url=URL.createObjectURL(new Blob([bytes],{type:mime||'application/pdf'}));
     var f={b64:b64,mime:mime||'application/pdf',name:name||''};
-    f.name=coaFname(k,which,f.name);coaView(f,bytes,url);
+    f.name=coaFname(k,which,f.name);coaView(f,bytes,url,k);
   }
   function server(){
     var done=false,tm=setTimeout(function(){if(done)return;done=true;btn.textContent=old;btn.disabled=false;coaSlow(k,btn)},6000);
@@ -3400,7 +3400,7 @@ function atTog(f){var w=$('atw'),on=f===undefined?!w.classList.contains('on'):f;
 function at3Tog(f){var w=$('atw3');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;if(on&&window.__ci!=null)shPrep(window.__ci);w.classList.toggle('on',on);var b=$('atBtn3');if(b)b.setAttribute('aria-expanded',on)}
 function shareOther(i){shareFull(i,'other')}
 function atPick(id){atTog(false);document.getElementById(id).click()}
-document.addEventListener('click',function(e){if(!e.target.closest('#atw'))atTog(false);if(!e.target.closest('#atw2'))at2Tog(false);if(!e.target.closest('#atw3'))at3Tog(false)});
+document.addEventListener('click',function(e){if(!e.target.closest('#atw'))atTog(false);if(!e.target.closest('#atw2'))at2Tog(false);if(!e.target.closest('#atw3'))at3Tog(false);if(!e.target.closest('#cvH'))cvTog(false)});
 function at2Tog(f){var w=$('atw2');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);$('atBtn2').setAttribute('aria-expanded',on)}
 function at2Pick(id){at2Tog(false);document.getElementById(id).click()}
 function at4Tog(f){var w=$('atw4');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);var b=$('atBtn4');if(b)b.setAttribute('aria-expanded',on)}
@@ -3790,13 +3790,13 @@ html.dk body .stats .chip span{color:var(--muts)!important}
 
 #coaV{position:fixed;inset:0;z-index:99990;background:var(--bg);display:flex;flex-direction:column;animation:setIn .28s cubic-bezier(.32,.72,0,1);will-change:transform}
 #coaV.out{animation:pgOut .28s cubic-bezier(.32,.72,0,1) both;pointer-events:none}
-#coaV .cvH{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
+#coaV .cvH{position:relative;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border-bottom:1px solid var(--line);background:var(--bg)}
 #coaV .cvH b{flex:1 1 auto;min-width:0;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-left:2px;color:var(--ink)}
 #coaV .cvB,#coaV .cvZ button{display:inline-flex;align-items:center;justify-content:center;background:var(--sf);color:var(--acx);border:1px solid var(--bd);border-radius:12px;box-shadow:0 1px 2px #0000000f;font-family:inherit;font-size:13.5px;font-weight:600;padding:9px 13px;min-height:38px;flex:0 0 auto;transition:transform .16s var(--spring),opacity .15s}
 .cvB:active,#coaV .cvZ button:active{transform:scale(.97);opacity:.9}
 #coaV .cvZ button{width:38px;min-width:38px;padding:0}
 html.dk #coaV .cvB,html.dk #coaV .cvZ button{color:var(--acx)}
-#coaV .cvZ{display:flex}
+#coaV .cvZ{display:flex;gap:8px}#coaV .cvH .atm{right:12px}
 #coaV .cvW{position:relative;flex:1;min-height:0;display:flex}
 #coaV .cvS{flex:1;min-width:0;touch-action:pan-x pan-y;overscroll-behavior:contain;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--bg);padding-bottom:env(safe-area-inset-bottom);scrollbar-width:none;-ms-overflow-style:none}
 #coaV .cvS::-webkit-scrollbar{width:0;height:0;display:none}
