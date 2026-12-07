@@ -717,7 +717,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 09:50</span>
+  <span class="bld" id="bldH">build 2026-12-07 10:10</span>
 </section>
 
 <section id="check" class="hide">
@@ -735,7 +735,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 09:50</span>
+  <span class="bld" id="bld">build 2026-12-07 10:10</span>
 </section>
 
 <section id="add" class="hide">
@@ -1444,8 +1444,8 @@ function notFound(q){
    '<button class="btn" onclick="registerNotFound()"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.2v13.6M5.2 12h13.6"/></svg> Register it <span style="font-weight:400;font-size:13px">goes to Pending, Ahmed approves</span></button>'+
    '<button class="btn alt" onclick="searchCoaUi()"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Search for the COA</button>'+
    '<div id="coaRes"></div>'+
-   '<p class="muted" style="margin:14px 2px 4px">Search for the COA in our files first. If it is not there, ask on WhatsApp:</p>'+askCoaLinks({n:q,l:lotFrom(q)})+
    '</div>';
+  setTimeout(function(){if($('coaRes'))searchCoaInto('coaRes',q)},0);
 }
 var NFQ='',LAST_OCR='';
 function looksLot(q){q=String(q||'').trim();return !/\s/.test(q)&&/\d{5,}/.test(q)&&q.length>=6}
@@ -1471,14 +1471,16 @@ function registerNotFound(){
 }
 function searchCoaUi(){searchCoaInto('coaRes',NFQ||$('q').value.trim())}
 function searchCoaInto(box,q,src,noGuard){
-  $(box).innerHTML='<div class="msg info"><span class="sp"></span>Searching the COA folder...</div>';
-  google.script.run.withSuccessHandler(function(l){
-    var r={n:q,l:lotFrom(q)};
+  var el=$(box);if(!el)return;
+  el.innerHTML='<div class="msg info"><span class="sp"></span>Searching the COA files...</div>';
+  google.script.run.withSuccessHandler(function(res){
+    var l=(res&&res.files)||[],r={n:q,l:lotFrom(q)};
     var body;
-    if(l.length){body=l.map(function(f){return '<button class="btn alt" onclick="openCoa2(\''+f.id+'\',this)"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> '+esc(f.name)+'</button>'}).join('')}
-    else{body='<p class="muted">No COA found in the COA folder. Ask for it:</p>'+askCoaLinks(r,src,noGuard)}
-    $(box).innerHTML=body;
-  }).withFailureHandler(function(e){$(box).innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).searchCoa(q);
+    if(l.length){body='<div class="msg ok">Found this time.</div>'+l.map(function(f){return '<button class="btn alt" onclick="openCoa2(\''+f.id+'\',this)"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> '+esc(f.name)+'</button>'}).join('')+'<button class="btn alt" onclick="searchCoaInto(\''+box+'\',window.__ct'+box+',\''+esc(src||'')+'\')">Search again</button>'}
+    else{window['__ct'+box]=q;body='<div class="msg info">Not found this time'+(res&&res.partial?' (the search stopped early, press search again)':'')+'. Ask QC or the supplier:</div>'+askCoaLinks(r,src,noGuard)+'<button class="btn alt" onclick="searchCoaInto(\''+box+'\',window.__ct'+box+',\''+esc(src||'')+'\')">Search again</button>'}
+    window['__ct'+box]=q;
+    el.innerHTML=body;
+  }).withFailureHandler(function(e){el.innerHTML='<div class="msg err">'+esc(e.message||e)+'</div><button class="btn alt" onclick="searchCoaInto(\''+box+'\',window.__ct'+box+',\''+esc(src||'')+'\')">Search again</button>';window['__ct'+box]=q}).searchCoaFresh(q);
 }
 function buildGuard(yesFn,q,src){
   if(src&&src!=='Purchased'){closeSheet();yesFn();return}
@@ -1671,13 +1673,14 @@ function openCard(i,el){
   var r=LAST[i];if(!r||$('cdw'))return;try{micLearn(r)}catch(e){}try{hap()}catch(e){}window.__ci=i;var c=cls(r),src=el||$('rc'+i);hLog('search',r.n,r.l);
   var w=document.createElement('div');w.id='cdw';
   w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+
-   '<div class="crow">'+(r.coa?'<button class="btn alt pri" onclick="openCoa(\''+r.k+'\',this)">Open COA <svg class="ico" viewBox="0 -0.9 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>':'<button class="btn alt pri" onclick="coaSheet('+i+')">Ask for COA <svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg></button>')+(r.coa&&needsCoa(r,c)?'<button class="btn alt sq" aria-label="Ask for retest" title="Ask for retest" onclick="coaSheet('+i+')"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg></button>':'')+
+   '<div class="crow">'+(r.coa?'<button class="btn alt pri" onclick="openCoa(\''+r.k+'\',this)">Open COA <svg class="ico" viewBox="0 -0.9 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>':'<button class="btn alt pri" id="coaB" disabled><span class="sp"></span>&nbsp;Searching for COA...</button>')+(r.coa&&needsCoa(r,c)?'<button class="btn alt sq" aria-label="Ask for retest" title="Ask for retest" onclick="coaSheet('+i+')"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg></button>':'')+
    '<div class="atw sqw" id="atw3"><button type="button" class="btn alt sq" id="atBtn3" aria-label="Share" aria-expanded="false" onclick="at3Tog()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button><div class="atm"><button type="button" class="atp" onclick="at3Tog(false);shareFull('+i+',\'wa\')"><span class="ibt">WhatsApp</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></button><button type="button" class="atp" onclick="at3Tog(false);shareOther('+i+')"><span class="ibt">Other</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div>'+(r.coa?'<button type="button" class="btn alt sq dlq" aria-label="Download COA" title="Download COA" onclick="coaDl(\''+r.k+'\',this)"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button>':'')+'</div>'+
-   (r.coa?'':'<p class="muted" style="margin:2px 0 6px">No COA on file.</p>')+
+   (r.coa?'':'<div id="coaMsg" class="muted" style="margin:2px 0 6px">Searching the COA files first...</div>')+
    (r.rc?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this,\'retest\')">Open retest COA</button>':'')+((!r.coa||(r.dt==='Retest'&&!r.rc))?'<button class="btn alt" onclick="coaForMat(\''+r.k+'\')">+ '+(r.coa?'Add retest COA':'Add COA')+'</button>':'')+
    (typeof ADMIN_KEY!=='undefined'&&ADMIN_KEY?'<button class="btn alt" onclick="qHist('+i+')">Quantity history</button>':'')+'<button class="btn alt" onclick="takeCard('+i+')">Remaining quantity</button><button class="btn alt" onclick="closeCard()">Close</button>'+
    '<div class="ph" id="cdph" style="margin:16px 0 0">'+(r.ph?'<span class="sp"></span>&nbsp;Loading label photo...':'No label photo on file')+'</div></div>';
   document.body.appendChild(w);
+  if(!r.coa)coaAuto(i);
   var cd=w.querySelector('.cd'),bk=w.querySelector('.bk2');
   try{if(r.ph){var pe=$('cdph'),pk=pe.offsetTop+34,mx=Math.round(window.innerHeight*.86);if(pk<mx&&pk<cd.scrollHeight-8)cd.style.maxHeight=pk+'px';cd._pk=pk}}catch(e){}
   try{
@@ -1842,13 +1845,42 @@ function shareTo(k,i){
   var c=contactsFor(LAST[i])[k],r=LAST[i];
   navigator.share({files:[PHOTO],text:msgFor(c,r)}).catch(function(e){if(e&&e.name!=='AbortError'){var u='https://wa.me/'+c.number.replace(/\D/g,'')+'?text='+encodeURIComponent(msgFor(c,r));window.open(u,'_blank')}});
 }
+function coaTerm(r){var sp=splitLotQc(r.l);return [sp.qc,sp.lot].filter(Boolean).join(' ')||r.n||''}
+var ASKSVG='<svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg>';
+function coaAuto(i){
+  var r=LAST[i],b=$('coaB'),m=$('coaMsg');if(!r||!b)return;
+  b.disabled=true;b.innerHTML='<span class="sp"></span>&nbsp;Searching for COA...';if(m)m.textContent='Searching the COA files first...';
+  google.script.run.withSuccessHandler(function(res){
+    b=$('coaB');m=$('coaMsg');if(!b)return;
+    var l=(res&&res.files)||[];
+    if(l.length){b.disabled=false;b.onclick=function(){openCoa2(l[0].id,b)};b.innerHTML='Open COA file';
+      if(m)m.innerHTML='Found this time: '+esc(l[0].name)+(l.length>1?' (+'+(l.length-1)+' more)':'')+'. <a href="#" onclick="coaAuto('+i+');return false" style="color:#0b57d0">Search again</a>'}
+    else{b.disabled=false;b.onclick=function(){coaSheetAsk(i)};b.innerHTML='Ask for COA '+ASKSVG;
+      if(m)m.innerHTML='Not found this time'+(res&&res.partial?' (the search stopped early)':'')+'. <a href="#" onclick="coaAuto('+i+');return false" style="color:#0b57d0">Search again</a>'}
+  }).withFailureHandler(function(e){
+    b=$('coaB');m=$('coaMsg');if(!b)return;
+    b.disabled=false;b.onclick=function(){coaAuto(i)};b.innerHTML='Search for COA';
+    if(m)m.innerHTML='<span style="color:#b3261e">The search failed ('+esc(e.message||e)+'). Press Search for COA to try again.</span>'
+  }).searchCoaFresh(coaTerm(r));
+}
 function coaSheet(i){
+  var r=LAST[i];if(!r)return;closeSheet();
+  var d=document.createElement('div');d.id='sheet';
+  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Search for COA</h3><div id="coaRes3"><div class="msg info"><span class="sp"></span>Searching the COA files first...</div></div><button class="btn alt" onclick="closeSheet()">Close</button></div>';
+  document.body.appendChild(d);
+  google.script.run.withSuccessHandler(function(res){
+    var l=(res&&res.files)||[];
+    if(l.length){var e=$('coaRes3');if(e)e.innerHTML='<div class="msg ok">Found this time.</div>'+l.map(function(f){return '<button class="btn alt" onclick="openCoa2(\''+f.id+'\',this)">'+esc(f.name)+'</button>'}).join('')}
+    else{coaSheetAsk(i)}
+  }).withFailureHandler(function(e){var x=$('coaRes3');if(x)x.innerHTML='<div class="msg err">The search failed ('+esc(e.message||e)+').</div><button class="btn alt" onclick="coaSheet('+i+')">Search again</button>'}).searchCoaFresh(coaTerm(r));
+}
+function coaSheetAsk(i){
   var r=LAST[i];closeSheet();
   var d=document.createElement('div');d.id='sheet';
   var share=canShareFile();
   var links=waLinks(r,i);
   var noC=(r.src==='Purchased'&&!P_CONTACT.number)?'<p class="muted">The COA contact for purchased materials is not set yet. Ahmed will add the doctor\'s number.</p>':'';
-  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Ask for COA</h3>'+(r.src==='Purchased'?'<div class="msg info">Search for the COA in our files first. Ask only if it is not there.</div>':'')+'<p class="muted">'+esc(r.n)+' &middot; '+esc(r.l)+'<br>'+(share?'Pick a doctor, then choose WhatsApp and his chat. Your label photo goes with the message.':'Pick who to message on WhatsApp:')+'</p>'+links+noC+(PHOTO&&!share&&links?'<p class="muted">This phone/browser cannot attach the photo from here. Attach it from your gallery in the chat.</p>':'')+'<button class="btn alt opt" id="cpBtn" onclick="copyAsk('+i+')"><span class="wl">Copy message</span><svg class="wico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
+  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Ask for COA</h3>'+'<div class="msg info">Not found this time in our files.</div>'+'<p class="muted">'+esc(r.n)+' &middot; '+esc(r.l)+'<br>'+(share?'Pick a doctor, then choose WhatsApp and his chat. Your label photo goes with the message.':'Pick who to message on WhatsApp:')+'</p>'+links+noC+(PHOTO&&!share&&links?'<p class="muted">This phone/browser cannot attach the photo from here. Attach it from your gallery in the chat.</p>':'')+'<button class="btn alt opt" id="cpBtn" onclick="copyAsk('+i+')"><span class="wl">Copy message</span><svg class="wico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
   document.body.appendChild(d);
 }
 
@@ -2639,8 +2671,8 @@ function addAdminOk(d,p){
   ADD_CODE='';
       var nm=$('aName').value.trim(),lt=$('aLot').value.trim(),src=p.source;
       $('aStatus').innerHTML='<div class="msg ok">Registered in the tracker as '+esc(d.txn)+' ('+esc(d.addSheet)+' + '+esc(d.invSheet)+').'+(d.conv?' '+esc(d.conv)+'.':'')+(d.coaSaved?' COA saved as '+esc(d.coaSaved)+' in COAs / '+esc(d.coaFolder)+'.':'')+(d.autoLinked&&d.autoLinked.length?' Waiting certificate linked: '+esc(d.autoLinked.join(', '))+'.':'')+'</div>'+
-       '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',$(\'aName2\').value,\''+esc(src)+'\')"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Search for the COA</button><div id="coaRes2"></div>'+
-       '<p class="muted" style="margin:14px 2px 4px">Search for the COA in our files first. If it is not there, ask on WhatsApp:</p>'+askCoaLinks({n:nm,l:lt},src);
+       '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',window.COA_TERM,\''+esc(src)+'\')"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Search for the COA</button><div id="coaRes2"></div>';
+      window.COA_TERM=lt||nm;setTimeout(function(){if($('coaRes2'))searchCoaInto('coaRes2',window.COA_TERM,src)},0);
       $('aName2').value=nm;
       clearAddForm(false);$('aSend').disabled=false;window.scrollTo(0,0);
 }
@@ -2664,8 +2696,8 @@ function sendAdd(){
     var nm=$('aName').value.trim(),lt=$('aLot').value.trim(),src=p.source;
     var dd=findDup(nm0,lt0);
     $('aStatus').innerHTML='<div class="msg ok">Sent for approval ('+esc(r.id)+'). It is not in the tracker until Ahmed approves it.</div>'+dupHtml(dd,false)+
-     '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',$(\'aName2\').value,\''+esc(src)+'\')"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Search for the COA</button><div id="coaRes2"></div>'+
-     '<p class="muted" style="margin:14px 2px 4px">Search for the COA in our files first. If it is not there, ask on WhatsApp:</p>'+askCoaLinks({n:nm,l:lt},src);
+     '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',window.COA_TERM,\''+esc(src)+'\')"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Search for the COA</button><div id="coaRes2"></div>';
+    window.COA_TERM=lt||nm;setTimeout(function(){if($('coaRes2'))searchCoaInto('coaRes2',window.COA_TERM,src)},0);
     $('aName2').value=nm;
     clearAddForm(false);$('aSend').disabled=false;window.scrollTo(0,0);
   }).withFailureHandler(function(e){$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).submitPending(p);
