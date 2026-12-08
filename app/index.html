@@ -729,7 +729,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-07 20:55</span>
+  <span class="bld" id="bldH">build 2026-12-08 20:20</span>
 </section>
 
 <section id="check" class="hide">
@@ -747,7 +747,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-07 20:55</span>
+  <span class="bld" id="bld">build 2026-12-08 20:20</span>
 </section>
 
 <section id="add" class="hide">
@@ -2337,6 +2337,7 @@ function rawCheck(f,fb){
     $('pvbox').innerHTML='<div class="pv"><img src="'+phSvg()+'"><span class="muted">Label photo</span></div>';if(isHeicMime(mt))heicThumb(f,b64,function(u){$('pvbox').innerHTML='<div class="pv"><img src="'+u+'"><span class="muted">Label photo</span></div>'});
     gemRead(b64,mt).then(function(g){
       var q=g&&(g.lot||g.code||g.name);
+      if(!q&&window.GEMSG){$('ckStatus').innerHTML='<div class="msg err"><b>'+esc(window.GEMSG)+'</b><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1;margin:0" onclick="rawRetry()">Try again</button><button class="btn alt" style="flex:1;margin:0" onclick="ckClear()">Cancel</button></div></div>';return}
       if(!q&&/timeout|fetch|network|NetworkError|Exception/i.test(GEMERR||'')){window.__rawF=f;window.__rawFb=fb;$('ckStatus').innerHTML='<div class="msg err"><b>The server did not answer.</b> Nothing was saved. Check the connection and try again.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1;margin:0" onclick="rawRetry()">Try again</button><button class="btn alt" style="flex:1;margin:0" onclick="ckClear()">Cancel</button></div></div>';return}
       if(!q&&fb){fb();return}
       if(!q){$('ckStatus').innerHTML='<div class="msg err">The label could not be read from this photo (bad angle, blur or glare). Try another photo, or type the name / lot above.</div>';return}
@@ -2372,13 +2373,18 @@ var CKDONE=true,CKT=null,CKLAST=[];
 function ckFail(){
   $('ckStatus').innerHTML='<div class="msg err"><b>The server did not answer.</b> Nothing was saved. Check the connection and try again.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1;margin:0" onclick="ckRetry()">Try again</button><button class="btn alt" style="flex:1;margin:0" onclick="ckClear()">Cancel</button></div></div>';
 }
+function ckSlow(){
+  var m=window.GEMSG||PHOTOSLOW;
+  $('ckStatus').innerHTML='<div class="msg err"><b>'+esc(m)+'</b><div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1;margin:0" onclick="ckRetry()">Try again</button><button class="btn alt" style="flex:1;margin:0" onclick="ckClear()">Cancel</button></div></div>';
+}
 window.ckRetry=function(){var f=(CKLAST||[]).slice(0);if(!f.length){ckClear();return}ckRun(f,false)};
 function ckRun(files,append){
   if(CKBUSY)return;CKBUSY=true;CKDONE=false;CKLAST=files.slice(0);
+  window.GEMSG='';
   if(!append){CKR=[];CKF=[]}
   var n=files.length;
   $('ckStatus').innerHTML='<div class="msg info"><span class="sp"></span>Reading '+n+' photo'+(n===1?'':'s')+' on the server...</div>';
-  clearTimeout(CKT);CKT=setTimeout(function(){if(CKDONE)return;CKDONE=true;CKBUSY=false;ckFail()},60000);
+  clearTimeout(CKT);CKT=setTimeout(function(){if(CKDONE)return;CKDONE=true;CKBUSY=false;ckSlow()},22000);
   Promise.all(files.map(ckFile)).then(function(rs){
     if(CKDONE)return;CKDONE=true;clearTimeout(CKT);
     CKBUSY=false;var big=0,add=0;
@@ -2386,6 +2392,7 @@ function ckRun(files,append){
     ckThumbs();ckMoreBtns();
     var m=ckMerge(),q=m.lot||m.code||m.name;
     if(!q){
+      if(window.GEMSG){ckSlow();return}
       if(/timeout|fetch|network|NetworkError|Exception/i.test(GEMERR||'')){ckFail();return}
       if(CKR.length===1&&!append&&files.length===1){photoCheckOld({files:[files[0]],value:''});return}
       $('ckStatus').innerHTML='<div class="msg err">The label text could not be read yet'+(big?' ('+big+' photo(s) too large for the server)':'')+'. Add another photo of a different side of the label, or type the name / lot above.</div>';return}
@@ -2511,7 +2518,7 @@ function gemRead2s(f,b64,mt,setKb){
   return shrink(f,1800).then(function(c){var d=c.toDataURL('image/jpeg',0.85).split(',')[1];if(d&&d.length<b64.length){setKb(Math.round(d.length*.75/1024));return gemRead2(d,'image/jpeg')}return gemRead2(b64,mt)},function(){return gemRead2(b64,mt)});
 }
 function gemRead2(b64,mt){
-  var dl=Date.now()+40000;
+  var dl=Date.now()+20000;
   return gemRead(b64,mt,dl).then(function(g){
     if(g)return g;
     var why=GEMERR;
@@ -2710,17 +2717,21 @@ function gemRead(b64,mime,dl){
   return new Promise(function(res){
     var done=false;function fin(v){if(!done){done=true;try{window.RDBUSY=Math.max(0,(window.RDBUSY||0)-1)}catch(e){}res(v)}}
     try{window.RDBUSY=(window.RDBUSY||0)+1}catch(e){}
-    var left=(dl&&dl>Date.now())?Math.min(45000,dl-Date.now()):45000;
-    setTimeout(function(){GEMERR=GEMERR||'timeout';fin(null)},left);
+    var left=(dl&&dl>Date.now())?Math.min(20000,dl-Date.now()):20000;
+    setTimeout(function(){GEMERR=GEMERR||'timeout';GEMSG=GEMSG||PHOTOSLOW;fin(null)},left);
     function old(){try{google.script.run.withSuccessHandler(function(r){GEMERR=(r&&r.error)||'';fin(r&&r.ok?gemConv(r.d):null)}).withFailureHandler(function(e){GEMERR=e&&e.message||'fail';fin(null)}).geminiRead(b64,mime||'image/jpeg')}catch(e){fin(null)}}
-    GEMERR='';
+    GEMERR='';GEMSG='';
     try{google.script.run.withSuccessHandler(function(r){
       if(r&&r.ok){var o=null;try{o=g2conv(r)}catch(e){o=null}if(o){GEMERR='';window.GEMMODEL=r.model;fin(o);return}}
-      GEMERR=(r&&r.error)||'';old();
+      GEMERR=(r&&r.error)||'';
+      if(r&&r.msg){GEMSG=String(r.msg);fin(null);return}
+      old();
     }).withFailureHandler(function(e){old()}).geminiRead2(b64,mime||'image/jpeg')}catch(e){old()}
   });
 }
 var GEMERR='';
+var GEMSG='';
+var PHOTOSLOW='الصورة مش راضية تتقري دلوقتي، جرّبها تاني';
 function readCoas(){
   var st=$('coaSt'),tot=0,errs=0;st.textContent='Reading COAs...';
   (function step(){
