@@ -729,7 +729,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-08 21:50</span>
+  <span class="bld" id="bldH">build 2026-12-10 16:26</span>
 </section>
 
 <section id="check" class="hide">
@@ -747,7 +747,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-08 21:50</span>
+  <span class="bld" id="bld">build 2026-12-10 16:26</span>
 </section>
 
 <section id="add" class="hide">
@@ -2369,7 +2369,7 @@ function ckThumbs(){
 function ckDrop(i){CKF.splice(i,1);CKR.splice(i,1);ckThumbs();ckMoreBtns();if(!CKF.length){$('ckStatus').innerHTML='';return}var m=ckMerge(),q=m.lot||m.code||m.name;if(q){$('q').value=q;queue()}}
 function ckClear(){CKR=[];CKF=[];$('pvbox').innerHTML='';$('ckStatus').innerHTML='';var m=$('ckMore');if(m)m.innerHTML=''}
 function ckMoreBtns(){var m=$('ckMore');if(m)m.innerHTML=''}
-var CKDONE=true,CKT=null,CKLAST=[];
+var CKDONE=true,CKT=null,CKT2=null,CKLAST=[];
 function ckFail(){
   $('ckStatus').innerHTML='<div class="msg err"><b>The server did not answer.</b> Nothing was saved. Check the connection and try again.<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" style="flex:1;margin:0" onclick="ckRetry()">Try again</button><button class="btn alt" style="flex:1;margin:0" onclick="ckClear()">Cancel</button></div></div>';
 }
@@ -2384,9 +2384,11 @@ function ckRun(files,append){
   if(!append){CKR=[];CKF=[]}
   var n=files.length;
   $('ckStatus').innerHTML='<div class="msg info"><span class="sp"></span>Reading '+n+' photo'+(n===1?'':'s')+' on the server...</div>';
-  clearTimeout(CKT);CKT=setTimeout(function(){if(CKDONE)return;CKDONE=true;CKBUSY=false;ckSlow()},22000);
+  clearTimeout(CKT);clearTimeout(CKT2);
+  CKT2=setTimeout(function(){if(CKDONE)return;$('ckStatus').innerHTML='<div class="msg info"><span class="sp"></span>Still reading on the server. A full-size photo can take up to a minute.</div>'},20000);
+  CKT=setTimeout(function(){if(CKDONE)return;CKDONE=true;CKBUSY=false;clearTimeout(CKT2);ckSlow()},60000);
   Promise.all(files.map(ckFile)).then(function(rs){
-    if(CKDONE)return;CKDONE=true;clearTimeout(CKT);
+    if(CKDONE)return;CKDONE=true;clearTimeout(CKT);clearTimeout(CKT2);
     CKBUSY=false;var big=0,add=0;
     rs.forEach(function(r,i){if(!r)return;if(r.big){big++;return}CKR.push(r);CKF.push(files[i]);add++});
     ckThumbs();ckMoreBtns();
@@ -2518,7 +2520,7 @@ function gemRead2s(f,b64,mt,setKb){
   return shrink(f,1800).then(function(c){var d=c.toDataURL('image/jpeg',0.85).split(',')[1];if(d&&d.length<b64.length){setKb(Math.round(d.length*.75/1024));return gemRead2(d,'image/jpeg')}return gemRead2(b64,mt)},function(){return gemRead2(b64,mt)});
 }
 function gemRead2(b64,mt){
-  var dl=Date.now()+20000;
+  var dl=Date.now()+55000;
   return gemRead(b64,mt,dl).then(function(g){
     if(g)return g;
     var why=GEMERR;
@@ -2717,21 +2719,29 @@ function gemRead(b64,mime,dl){
   return new Promise(function(res){
     var done=false;function fin(v){if(!done){done=true;try{window.RDBUSY=Math.max(0,(window.RDBUSY||0)-1)}catch(e){}res(v)}}
     try{window.RDBUSY=(window.RDBUSY||0)+1}catch(e){}
-    var left=(dl&&dl>Date.now())?Math.min(20000,dl-Date.now()):20000;
+    var left=(dl&&dl>Date.now())?Math.min(55000,dl-Date.now()):55000;
     setTimeout(function(){GEMERR=GEMERR||'timeout';GEMSG=GEMSG||PHOTOSLOW;fin(null)},left);
     function old(){try{google.script.run.withSuccessHandler(function(r){GEMERR=(r&&r.error)||'';fin(r&&r.ok?gemConv(r.d):null)}).withFailureHandler(function(e){GEMERR=e&&e.message||'fail';fin(null)}).geminiRead(b64,mime||'image/jpeg')}catch(e){fin(null)}}
     GEMERR='';GEMSG='';
     try{google.script.run.withSuccessHandler(function(r){
       if(r&&r.ok){var o=null;try{o=g2conv(r)}catch(e){o=null}if(o){GEMERR='';window.GEMMODEL=r.model;fin(o);return}}
       GEMERR=(r&&r.error)||'';
-      if(r&&r.msg){GEMSG=String(r.msg);fin(null);return}
+      if(r&&r.msg){GEMSG=gemUserMsg(GEMERR);fin(null);return}
       old();
     }).withFailureHandler(function(e){old()}).geminiRead2(b64,mime||'image/jpeg')}catch(e){old()}
   });
 }
 var GEMERR='';
 var GEMSG='';
-var PHOTOSLOW='الصورة مش راضية تتقري دلوقتي، جرّبها تاني';
+var PHOTOSLOW='The photo did not finish reading. Try again, or add another photo of the label.';
+function gemUserMsg(err){
+  var e=String(err||'');
+  if(/nokey/i.test(e))return 'The label reader is not set up on the server. Type the name or lot above.';
+  if(/^size/i.test(e))return 'This photo is too large for the server. Take it again, or add a smaller photo.';
+  if(/^cap/i.test(e))return 'The label reader reached its daily limit. Try again tomorrow, or type the details.';
+  if(/Unable to process input image|INVALID_ARGUMENT|\b400\b/.test(e))return 'The photo could not be processed. Take it again, or add another photo of the same label.';
+  return PHOTOSLOW;
+}
 function readCoas(){
   var st=$('coaSt'),tot=0,errs=0;st.textContent='Reading COAs...';
   (function step(){
