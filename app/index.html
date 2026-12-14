@@ -763,7 +763,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-14 21:45</span>
+  <span class="bld" id="bldH">build 2026-12-14 22:00</span>
 </section>
 
 <section id="check" class="hide">
@@ -781,7 +781,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-14 21:45</span>
+  <span class="bld" id="bld">build 2026-12-14 22:00</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4373,10 +4373,12 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
    }
    step(0);
  }
+ function csNum(r){var m=/(\d{5,8})/.exec(String((r&&(r.rm||r.name))||''));return m?parseInt(m[1],10):-1;}
  function paint(q,rows){
    var o=document.getElementById('csOut');if(!o)return;
    if(!q){o.innerHTML='<div class="csEmpty">Type a material or a product name.</div>';return}
    if(!rows.length){o.innerHTML='<div class="csEmpty">No file matches that name.</div>';try{csSuggest(q)}catch(e){}return}
+   if(CSK==='COA'){rows=rows.slice().sort(function(a,b){var x=csNum(a),y=csNum(b);return x===y?0:(y-x)});}
    var h='<div class="csCount">'+rows.length+(rows.length===1?' file':' files')+'</div>';
    for(var i=0;i<rows.length;i++){var r=rows[i];
     var meta=[];var ty=(r.kind==='Spec')?csType(r):'';
@@ -4386,7 +4388,8 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
     var pill=(r.folder==='Dispensed'||r.folder==='Purchased'||r.folder==='Pending')?'<span class="csChip">'+esc(r.folder)+'</span>':'';
     h+='<div class="csRow"><div class="m"><div class="nm"><span class="t">'+esc(r.material||r.name)+'</span>'+pill+'</div><div class="meta">'
       +meta.join(' \u00b7 ')+'</div></div>'
-      +'<button class="csOpen" type="button" onclick="csOpenFile(\''+r.id+'\')">Open</button></div>';}
+      +'<span class="csAct"><button class="csOpen" type="button" onclick="csOpenFile(\''+r.id+'\',this)">Open</button>'
+      +'<button class="csDl" type="button" aria-label="Download" title="Download" onclick="csDlFile(\''+r.id+'\',this)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button></span></div>';}
    o.innerHTML=h;
  }
  window.csKind=function(k){CSK=k;document.getElementById('csCoa').classList.toggle('on',k==='COA');document.getElementById('csSpec').classList.toggle('on',k==='Spec');csRun()};
@@ -4397,8 +4400,27 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
   if(typeof apiCall!=='function'){paint(q,[]);return}
   apiCall('coaSearch',[q,CSK]).then(function(r){paint(q,r||[])},function(){paint(q,[])});
  };
- window.csOpenFile=function(id){if(window.CSOPEN){window.CSOPEN(id);return}
-  if(typeof apiCall==='function'){apiCall('coaFileById',[id]).then(function(r){if(r&&r.url)window.open(r.url,'_blank')},function(){});}};
+ function csGet(id){return apiCall('coaFileById',[id]).then(function(f){
+   if(!f||!f.b64)throw new Error('This file could not be read.');
+   return {f:f,bytes:Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)})};});}
+ window.csOpenFile=function(id,btn){
+   if(!id)return;var old=btn?btn.textContent:'';if(btn){btn.textContent='Opening...';btn.disabled=true}
+   csGet(id).then(function(x){
+     if(btn){btn.textContent=old;btn.disabled=false}
+     var url=URL.createObjectURL(new Blob([x.bytes],{type:x.f.mime||'application/pdf'}));
+     if(typeof coaView==='function'){coaView(x.f,x.bytes,url,'',id)}else{window.open(url,'_blank')}
+   },function(e){if(btn){btn.textContent=old;btn.disabled=false}alert((e&&e.message)||'This file could not be opened.')});
+ };
+ window.csDlFile=function(id,btn){
+   if(!id)return;if(btn)btn.disabled=true;
+   csGet(id).then(function(x){
+     if(btn)btn.disabled=false;
+     if(typeof coaSave==='function'){coaSave(x.f,x.bytes);return}
+     var url=URL.createObjectURL(new Blob([x.bytes],{type:x.f.mime||'application/pdf'}));
+     var a=document.createElement('a');a.href=url;a.download=x.f.name||'file.pdf';document.body.appendChild(a);a.click();
+     setTimeout(function(){a.remove();URL.revokeObjectURL(url)},4000);
+   },function(e){if(btn)btn.disabled=false;alert((e&&e.message)||'This file could not be downloaded.')});
+ };
  var __go=window.go||go;
  window.go=function(v,nh){__go(v,nh);if(v==='certs'){setTimeout(function(){var i=document.getElementById('cq');if(i&&!i.value)i.focus()},260)}};
 })();
@@ -4414,6 +4436,11 @@ html body #hbs .hb2 .tx{display:block!important;min-width:0!important;overflow:v
 html body #hbs .hb2 b,html body .hb2.big b{font-size:24px!important;line-height:1.2!important;white-space:normal!important;overflow:visible!important}
 html body #hbs .hb2 small,html body .hb2.big small{display:block!important;font-size:14.5px!important;line-height:1.35!important;margin-top:4px!important;white-space:normal!important;overflow:visible!important}
 html body #hbs .hb2:active,html body #hbs .hb2:active .in{transform:none!important;scale:1!important;filter:none!important}
+</style>
+<style id="csActCss">
+.csAct{display:inline-flex;align-items:center;gap:8px;flex:none}
+.csDl{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--bdr);background:var(--sf,#fff);color:var(--ac);border-radius:12px;font:inherit}
+.csDl:active{transform:scale(.96)}
 </style>
 </body></html>
 
