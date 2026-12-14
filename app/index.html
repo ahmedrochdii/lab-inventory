@@ -763,7 +763,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-14 19:20</span>
+  <span class="bld" id="bldH">build 2026-12-14 20:55</span>
 </section>
 
 <section id="check" class="hide">
@@ -781,7 +781,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-14 19:20</span>
+  <span class="bld" id="bld">build 2026-12-14 20:55</span>
 </section>
 
 <section id="certs" class="hide">
@@ -990,7 +990,7 @@ var ADMIN_KEY = '', IS_OWNER = false, ADMIN_NAME = '';
 if(ADMIN_KEY&&IS_OWNER)window.addEventListener('load',function(){$('aSend').textContent='Register now (admin)'});
 window.__t0=performance.now();var INV = null, photos = [], ocrReady = null, photoBad = false, AUTOF = {};
 function $(i){return document.getElementById(i)}
-var HBP=0,HBT=0,HBR=0,HBL=0,HBM=150,HBCSS=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline','scroll()'));
+var HBP=0,HBT=0,HBR=0,HBL=0,HBM=150,HBCSS=false;
 function hbApply(){var h=document.getElementById('hbs');if(!h||HBCSS)return;var a=h.children[0],b=h.children[1],sa=(2-HBP)/2,sb=(1+HBP)/2;
   a.style.transform='scaleY('+sa.toFixed(4)+')';a.style.borderRadius='24px / '+(24/sa).toFixed(2)+'px';a.firstChild.style.transform='scaleY('+(1/sa).toFixed(4)+')';
   b.style.transform='scaleY('+sb.toFixed(4)+')';b.style.borderRadius='24px / '+(24/sb).toFixed(2)+'px';b.firstChild.style.transform='scaleY('+(1/sb).toFixed(4)+')'}
@@ -4373,27 +4373,17 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
  window.go=function(v,nh){__go(v,nh);if(v==='certs'){setTimeout(function(){var i=document.getElementById('cq');if(i&&!i.value)i.focus()},260)}};
 })();
 </script>
-<script>
-(function(){
- var step=200;
- function tiles(){var h=document.getElementById('hbs');return h?[].slice.call(h.children):[]}
- function measure(){var h=document.getElementById('hbs');if(!h)return;var H=h.offsetHeight;step=Math.max(60,Math.round((H-14)/3))}
- function apply(){
-  var t=tiles();if(!t.length)return;
-  var x=Math.max(0,Math.min(t.length-1,(window.scrollY||0)/step));
-  for(var i=0;i<t.length;i++){
-   var d=Math.min(Math.abs(x-i),1),sc=1-0.5*d;
-   t[i].style.setProperty('transform','scaleY('+sc.toFixed(4)+')','important');
-   var inn=t[i].querySelector('.in');
-   if(inn)inn.style.setProperty('transform','scaleY('+(1/sc).toFixed(4)+')','important');
-  }
- }
- window.addEventListener('scroll',function(){requestAnimationFrame(apply)},{passive:true});
- window.addEventListener('resize',function(){measure();apply()});
- window.addEventListener('load',function(){measure();apply();setTimeout(function(){measure();apply()},800)});
- setTimeout(function(){measure();apply()},400);
- window.hb3Apply=apply;
- try{window.hbApply=function(){};window.hbTick=function(){};}catch(e){}window.hb3Measure=measure;
-})();
-</script></body></html>
+<script>(function(){window.hb3Apply=function(){};window.hb3Measure=function(){};window.hbApply=function(){};window.hbTick=function(){};window.hbTo=function(){};})();</script><style id="hb5Css">
+/* three home tiles: fixed layout, no scroll animation */
+html body #hbs.three{display:flex!important;flex-direction:column!important;gap:14px!important;height:auto!important;min-height:0!important;max-height:none!important}
+html body #hbs .hb2,html.hbcss #hbs .hb2{position:static!important;inset:auto!important;top:auto!important;bottom:auto!important;left:auto!important;right:auto!important;width:100%!important;height:auto!important;min-height:116px!important;margin:0!important;padding:22px!important;display:block!important;transform:none!important;scale:1!important;animation:none!important;animation-name:none!important;transition:none!important;border-radius:24px!important;overflow:hidden!important;will-change:auto!important;transform-origin:50% 50%!important}
+html body #hbs .hb2 .in,html.hbcss #hbs .hb2 .in{position:static!important;inset:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:18px!important;padding:0!important;transform:none!important;scale:1!important;animation:none!important;animation-name:none!important;transition:none!important;will-change:auto!important}
+html body #hbs .hb2 .ic2,html body #hbs .hb2.big .ic2{width:60px!important;height:60px!important;min-width:60px!important;flex:0 0 60px!important;border-radius:20px!important;font-size:30px!important}
+html body #hbs .hb2 .ic2 svg.icv{width:30px!important;height:30px!important}
+html body #hbs .hb2 .tx{display:block!important;min-width:0!important;overflow:visible!important}
+html body #hbs .hb2 b,html body .hb2.big b{font-size:24px!important;line-height:1.2!important;white-space:normal!important;overflow:visible!important}
+html body #hbs .hb2 small,html body .hb2.big small{display:block!important;font-size:14.5px!important;line-height:1.35!important;margin-top:4px!important;white-space:normal!important;overflow:visible!important}
+html body #hbs .hb2:active,html body #hbs .hb2:active .in{transform:none!important;scale:1!important;filter:none!important}
+</style>
+</body></html>
 
