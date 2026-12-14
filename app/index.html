@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-15 02:35</span>
+  <span class="bld" id="bldH">build 2026-12-15 03:05</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-15 02:35</span>
+  <span class="bld" id="bld">build 2026-12-15 03:05</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4528,6 +4528,62 @@ html body #certs.fpmode .csSeg>button{flex:1 1 0}
   };
   apply();
 })();
+<style id="set1">
+html body #setRows .piw{flex:none;margin-left:auto;width:30px;height:30px;border-radius:10px;border:1px solid var(--acs2);background:var(--acs);color:var(--acx);display:inline-flex;align-items:center;justify-content:center}
+html body #setRows .piw svg{width:17px!important;height:17px!important;stroke-width:2.1!important;stroke:currentColor!important}
+html body #setRows .piw svg *{stroke:currentColor!important}
+</style>
+<script id="set1">
+(function(){
+ var IC={
+  rowUa:'<circle cx="9" cy="8" r="3.2"/><path d="M3.6 20c0-3.3 2.4-5.4 5.4-5.4s5.4 2.1 5.4 5.4"/><path d="M16.2 11.2a3 3 0 1 0 0-6"/><path d="M17.4 20c0-2.5-.8-4.1-2.3-5"/>',
+  rowQa:'<path d="M12 3 3.6 7.5v9L12 21l8.4-4.5v-9z"/><path d="M3.6 7.5 12 12l8.4-4.5"/><path d="M12 12v9"/>',
+  rowCt:'<rect x="3" y="5.2" width="18" height="13.6" rx="2.6"/><path d="m3.8 6.8 8.2 5.9 8.2-5.9"/>',
+  rowRk:'<circle cx="8.2" cy="8.2" r="3.7"/><path d="m10.8 10.8 7.9 7.9"/><path d="m14.6 14.6 2-2"/><path d="m17.4 17.4 2-2"/>',
+  rowAp:'<path d="M12 3.6a8.4 8.4 0 1 0 0 16.8c1.3 0 2-.9 2-1.9 0-1.4-1.3-1.6-1.3-2.8 0-.9.8-1.6 1.8-1.6h1.8c2.4 0 4.1-1.8 4.1-4.2 0-3.6-3.7-6.3-8.4-6.3z"/><circle cx="7.6" cy="9.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="11.4" cy="7" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.4" cy="8.6" r="1.05" fill="currentColor" stroke="none"/>'
+ };
+ function mk(inner){
+  var w=document.createElement('span');w.className='piw';
+  w.innerHTML='<svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">'+inner+'</svg>';
+  return w;
+ }
+ function run(){
+  var ids=['shRow','rowUa','rowQa','rowCt','rowRk','rowAp'];
+  for(var i=0;i<ids.length;i++){
+   var row=document.getElementById(ids[i]);
+   if(!row||row.getAttribute('data-piw'))continue;
+   var chv=row.querySelector('.chv');
+   if(!chv)continue;
+   var sv=chv.querySelector('svg');
+   var inner=sv?sv.innerHTML:(IC[ids[i]]||'');
+   if(!inner)continue;
+   row.replaceChild(mk(inner),chv);
+   row.setAttribute('data-piw','1');
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+ setTimeout(run,1000);setTimeout(run,2500);
+})();
+</script>
+<script id="nav1">
+(function(){
+ var HY=null,og=window.go;
+ function homeShown(){var h=document.getElementById('home');return !!(h&&!h.classList.contains('hide'))}
+ function setY(y){try{window.scrollTo({top:y,left:0,behavior:'instant'})}catch(e){try{window.scrollTo(0,y)}catch(_){}}}
+ if(typeof og==='function'){
+  window.go=function(v){
+   var wasHome=homeShown();
+   if(v!=='home'&&wasHome)HY=window.scrollY;
+   var r=og.apply(this,arguments);
+   if(v==='home'&&!wasHome&&HY!=null){
+    var y=HY,f=function(){setY(y)};
+    f();requestAnimationFrame(f);setTimeout(f,60);setTimeout(f,220);
+   }
+   return r;
+  };
+ }
+})();
+</script>
 </script>
 </body></html>
 
