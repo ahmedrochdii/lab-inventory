@@ -743,7 +743,7 @@ html.dk .offopt.on{background:rgba(255,255,255,.07);border-color:var(--ac)}
 
 <style id="ctileCss">
 #certBlock{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0}
-html body #home #hbs{margin-bottom:14px!important}
+html body #home #hbs{margin-bottom:14px!important}html body #home div[data-role="adminnav"]{margin:14px 0 0!important}html body #home div[data-role="adminnav"]>.setrow{margin:0!important}html body #home div[data-role="notadmin"]{margin:14px 0 0!important}html body #home #instBtn{margin-top:14px!important}
 #certBlock .ctile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:150px;padding:18px 16px;border-radius:24px;background:#fff;border:1px solid var(--line);color:var(--ink);font-family:inherit;text-align:left;box-shadow:0 1px 2px #0000000a;transition:transform .15s}
 #certBlock .ctile:active{transform:scale(.98)}
 #certBlock .cico{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:rgba(120,120,128,.10);color:#7c7c82;flex:none}
@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-15 01:25</span>
+  <span class="bld" id="bldH">build 2026-12-15 02:05</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-15 01:25</span>
+  <span class="bld" id="bld">build 2026-12-15 02:05</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4473,5 +4473,61 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
 .csDl{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:1px solid var(--bdr);background:var(--sf,#fff);color:var(--ac);border-radius:12px;font:inherit}
 .csDl:active{transform:scale(.96)}
 </style>
+<style id="sep1">
+html body #certs.fpmode .csSeg{display:flex!important}
+html body #certs.coamode .csSeg{display:none!important}
+html body #certs.fpmode .csSeg>button{flex:1 1 0}
+</style>
+<script id="sep1">
+(function(){
+  var MODE='coa';
+  function el(i){return document.getElementById(i)}
+  function parts(){var c=el('certs');return {c:c,h:c?c.querySelector('.hero h2'):null,p:c?c.querySelector('.hero p'):null,seg:c?c.querySelector('.csSeg'):null}}
+  function apply(){
+    var x=parts(); if(!x.c) return;
+    var coaOnly = (MODE==='coa');
+    var coa=el('csCoa'),spec=el('csSpec'),moa=el('csMoa');
+    x.c.classList.toggle('coamode',coaOnly);
+    x.c.classList.toggle('fpmode',!coaOnly);
+    if(coa) coa.style.display = coaOnly?'':'none';
+    if(spec) spec.style.display = coaOnly?'none':'';
+    if(moa) moa.style.display = coaOnly?'none':'';
+    if(x.h) x.h.textContent = coaOnly?'Find a COA':'Finished product';
+    if(x.p) x.p.textContent = coaOnly?'Search certificates of analysis by material or product name.':'Search specifications and methods of analysis.';
+    var i=el('cq'); if(i) i.placeholder = coaOnly?'Material or product name':'Product or material name';
+  }
+  function allowed(k){ return MODE==='coa' ? k==='COA' : (k==='Spec'||k==='MOA') }
+  var oa=window.apiCall;
+  if(typeof oa==='function'){
+    window.apiCall=function(p){
+      var pr=oa.apply(this,arguments);
+      if(p==='coaSearch'&&pr&&typeof pr.then==='function'){
+        return pr.then(function(r){
+          if(!r||!r.length) return r;
+          var out=[];
+          for(var i=0;i<r.length;i++){ if(allowed(r[i]&&r[i].kind)) out.push(r[i]) }
+          return out;
+        });
+      }
+      return pr;
+    };
+  }
+  var ok=window.csKind;
+  window.csKind=function(k){
+    if(MODE==='coa') k='COA'; else if(k==='COA') k='Spec';
+    apply();
+    if(typeof ok==='function') return ok(k);
+  };
+  var og=window.certGo;
+  window.certGo=function(k){
+    MODE = (k==='COA')?'coa':'fp';
+    var i=el('cq'); if(i){ i.value=''; }
+    apply();
+    if(typeof og==='function') og(MODE==='coa'?'COA':'Spec');
+    setTimeout(function(){ apply(); try{ if(typeof window.csKind==='function') window.csKind(MODE==='coa'?'COA':'Spec') }catch(e){} },260);
+  };
+  apply();
+})();
+</script>
 </body></html>
 
