@@ -15,6 +15,22 @@ html body header #back{display:inline-flex!important;align-items:center!importan
 html body header #back:active{transform:scale(.96)!important;background:#e6f3f2!important}
 html.dk body header #back{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.22)!important;color:#e8f6f4!important}
 html.dk body header #back:active{background:rgba(255,255,255,.16)!important}
+html body header{padding:7px 14px!important;min-height:0!important}
+html body header h1{font-size:17px!important}
+html body header #back{height:32px!important;padding:0 12px!important;font-size:13.5px!important}
+html body #certs .hero{margin:0 0 10px!important}
+html body #certs .hero h2{font-size:20px!important;margin:0 0 4px!important}
+html body #certs .hero p{font-size:13px!important;margin:0!important;color:var(--sub,#5b6b68)!important}
+html body #certs .csSeg{margin-top:14px!important}
+html body #csOut .csRow{padding:9px 2px!important;cursor:pointer}
+html body #csOut .csRow .nm{font-size:14.5px!important}
+html body #csOut .csRow .meta{font-size:12.5px!important;margin-top:3px!important}
+html body #csOut .csOpen{min-height:36px!important;padding:8px 12px!important;font-size:13px!important}
+html body #csOut .csDl{width:36px!important;height:36px!important}
+.csTy{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:8px;background:rgba(29,172,199,.15);color:#147588;margin-right:8px}
+.csTy.moa{background:rgba(230,150,40,.18);color:#8a5600}
+html.dk .csTy{background:rgba(29,172,199,.22);color:#8fe3f2}
+html.dk .csTy.moa{background:rgba(230,150,40,.24);color:#ffcb85}
 </style>
 <base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"><meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0a7a5c"><script>(function(){try{var m=localStorage.getItem("dk")||"l";var d=m==="d"||(m==="a"&&matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dk");var t=document.querySelector("meta[name=theme-color]");if(t)t.setAttribute("content","#000")}}catch(e){}})()</script>
@@ -780,7 +796,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-14 22:35</span>
+  <span class="bld" id="bldH">build 2026-12-14 23:10</span>
 </section>
 
 <section id="check" class="hide">
@@ -798,13 +814,13 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-14 22:35</span>
+  <span class="bld" id="bld">build 2026-12-14 23:10</span>
 </section>
 
 <section id="certs" class="hide">
-  <div class="hero"><h2>Find a certificate</h2><p>Any certificate or spec we hold &mdash; by material or product name.</p></div>
+  <div class="hero"><h2>Find a certificate</h2><p>Search COA, specs and methods of analysis.</p></div>
   <div class="sbox"><div class="in"><span><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2 21 21"/></svg></span><input id="cq" type="search" placeholder="Material or product name" oninput="csQueue()" autocomplete="off"></div></div>
-  <div class="csSeg" role="tablist"><button type="button" id="csCoa" class="on" onclick="csKind('COA')">COA</button><button type="button" id="csSpec" onclick="csKind('Spec')">Specs</button></div>
+  <div class="csSeg" role="tablist"><button type="button" id="csCoa" class="on" onclick="csKind('COA')">COA</button><button type="button" id="csSpec" onclick="csKind('Spec')">Specs</button><button type="button" id="csMoa" onclick="csKind('MOA')">MOA</button></div>
   <div id="csOut"></div>
 </section>
 <section id="add" class="hide">
@@ -4396,20 +4412,21 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
    if(!q){o.innerHTML='<div class="csEmpty">Type a material or a product name.</div>';return}
    if(!rows.length){o.innerHTML='<div class="csEmpty">No file matches that name.</div>';try{csSuggest(q)}catch(e){}return}
    if(CSK==='COA'){rows=rows.slice().sort(function(a,b){var x=csNum(a),y=csNum(b);return x===y?0:(y-x)});}
+   else{rows=rows.slice().sort(function(a,b){return String(a.material||a.name||'').localeCompare(String(b.material||b.name||''),undefined,{sensitivity:'base',numeric:true})});}
    var h='<div class="csCount">'+rows.length+(rows.length===1?' file':' files')+'</div>';
    for(var i=0;i<rows.length;i++){var r=rows[i];
-    var meta=[];var ty=(r.kind==='Spec')?csType(r):'';
-    if(ty)meta.push(ty);
+    var meta=[];var ty=(r.kind==='COA')?'':(r.kind==='MOA'?'Method of analysis':csType(r));
+    var tyHtml=ty?('<span class="csTy'+(/method/i.test(ty)?' moa':'')+'">'+esc(ty)+'</span>'):'';
     if(r.lot)meta.push('Lot '+esc(r.lot));if(r.rm)meta.push(esc(r.rm));
     if(r.date)meta.push('Filed '+fd(r.date));
     var pill=(r.folder==='Dispensed'||r.folder==='Purchased'||r.folder==='Pending')?'<span class="csChip">'+esc(r.folder)+'</span>':'';
-    h+='<div class="csRow"><div class="m"><div class="nm"><span class="t">'+esc(r.material||r.name)+'</span>'+pill+'</div><div class="meta">'
-      +meta.join(' \u00b7 ')+'</div></div>'
-      +'<span class="csAct"><button class="csOpen" type="button" onclick="csOpenFile(\''+r.id+'\',this)">Open</button>'
-      +'<button class="csDl" type="button" aria-label="Download" title="Download" onclick="csDlFile(\''+r.id+'\',this)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button></span></div>';}
+    h+='<div class="csRow" onclick="csOpenFile(\''+r.id+'\',null)"><div class="m"><div class="nm"><span class="t">'+esc(r.material||r.name)+'</span>'+pill+'</div><div class="meta">'
+      +tyHtml+meta.join(' \u00b7 ')+'</div></div>'
+      +'<span class="csAct"><button class="csOpen" type="button" onclick="event.stopPropagation();csOpenFile(\''+r.id+'\',this)">Open</button>'
+      +'<button class="csDl" type="button" aria-label="Download" title="Download" onclick="event.stopPropagation();csDlFile(\''+r.id+'\',this)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button></span></div>';}
    o.innerHTML=h;
  }
- window.csKind=function(k){CSK=k;document.getElementById('csCoa').classList.toggle('on',k==='COA');document.getElementById('csSpec').classList.toggle('on',k==='Spec');csRun()};
+ window.csKind=function(k){CSK=k;document.getElementById('csCoa').classList.toggle('on',k==='COA');document.getElementById('csSpec').classList.toggle('on',k==='Spec');var m=document.getElementById('csMoa');if(m)m.classList.toggle('on',k==='MOA');csRun()};
  window.csQueue=function(){clearTimeout(CST);CST=setTimeout(csRun,170)};
  window.csRun=function(){var q=(document.getElementById('cq')||{}).value||'';q=q.trim();
   if(window.CSDATA){CSROWS=window.CSDATA;paint(q,local(q,CSK));return}
