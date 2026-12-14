@@ -747,7 +747,7 @@ html.dk .offopt.on{background:rgba(255,255,255,.07);border-color:var(--ac)}
 .csRow .meta{font-size:13px;color:var(--sub);margin-top:3px;line-height:1.35}
 .csChip{flex:none;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--acs);color:var(--acx);white-space:nowrap}
 .csOpen{flex:none;border:1px solid var(--bdr);background:var(--sf,#fff);color:var(--ac);font:inherit;font-size:13px;font-weight:700;padding:9px 13px;border-radius:12px}
-.csEmpty{text-align:center;padding:30px 12px;color:var(--sub);font-size:14px;line-height:1.5}
+.csEmpty{text-align:center;padding:30px 12px;color:var(--sub);font-size:14px;line-height:1.5}.csErr{text-align:center;padding:26px 14px;color:var(--sub);font-size:14px;line-height:1.5}.csErr b{display:block;color:var(--ink,#1d1d1f);font-size:15px;margin-bottom:6px}.csRetry{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:12px;padding:0 20px;border:1px solid var(--bdr);background:var(--sf,#fff);color:var(--ac);font:inherit;font-size:14px;font-weight:700;border-radius:12px;cursor:pointer}
 </style>
 
 <style id="hb3Css">
@@ -796,7 +796,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-14 23:40</span>
+  <span class="bld" id="bldH">build 2026-12-14 23:55</span>
 </section>
 
 <section id="check" class="hide">
@@ -814,7 +814,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-14 23:40</span>
+  <span class="bld" id="bld">build 2026-12-14 23:55</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4428,11 +4428,18 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
  }
  window.csKind=function(k){CSK=k;document.getElementById('csCoa').classList.toggle('on',k==='COA');document.getElementById('csSpec').classList.toggle('on',k==='Spec');var m=document.getElementById('csMoa');if(m)m.classList.toggle('on',k==='MOA');csRun()};
  window.csQueue=function(){clearTimeout(CST);CST=setTimeout(csRun,170)};
+ var CSREQ=0;
+ function paintFail(q){
+  var o=document.getElementById('csOut');if(!o)return;
+  o.innerHTML='<div class="csErr"><b>Search did not come back.</b>The sheet or the connection was slow. This does not mean the name is wrong.<div><button type="button" class="csRetry" onclick="csRun()">Try again</button></div></div>';
+ }
  window.csRun=function(){var q=(document.getElementById('cq')||{}).value||'';q=q.trim();
   if(window.CSDATA){CSROWS=window.CSDATA;paint(q,local(q,CSK));return}
   if(!q){paint('',[]);return}
-  if(typeof apiCall!=='function'){paint(q,[]);return}
-  apiCall('coaSearch',[q,CSK]).then(function(r){paint(q,r||[])},function(){paint(q,[])});
+  if(typeof apiCall!=='function'){paintFail(q);return}
+  var k=++CSREQ,done=false;
+  var wd=setTimeout(function(){if(k===CSREQ&&!done){done=true;paintFail(q)}},15000);
+  apiCall('coaSearch',[q,CSK]).then(function(r){if(k!==CSREQ||done)return;done=true;clearTimeout(wd);paint(q,r||[])},function(){if(k!==CSREQ||done)return;done=true;clearTimeout(wd);paintFail(q)});
  };
  function csGet(id){return apiCall('coaFileById',[id]).then(function(f){
    if(!f||!f.b64)throw new Error('This file could not be read.');
