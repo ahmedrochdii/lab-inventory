@@ -763,7 +763,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-14 20:55</span>
+  <span class="bld" id="bldH">build 2026-12-14 21:30</span>
 </section>
 
 <section id="check" class="hide">
@@ -781,7 +781,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-14 20:55</span>
+  <span class="bld" id="bld">build 2026-12-14 21:30</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4346,18 +4346,48 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
   out.sort(function(a,b){return b[0]-a[0]||String(b[1]).localeCompare(String(a[1]))});
   return out.slice(0,60).map(function(x){return x[2]});
  }
+ function csType(r){var n=String((r&&r.name)||'').toLowerCase();
+   if(/\bmoa\b|-moa|moa /.test(n))return 'Method of analysis';
+   if(/spx|spec/.test(n))return 'Specification';
+   if(/\bstp\b/.test(n))return 'STP';
+   return '';}
+ var CSSUGNAME='';
+ window.csUse=function(){var i=document.getElementById('cq');if(i&&CSSUGNAME){i.value=CSSUGNAME;csRun()}};
+ var CSSUGTOK=0;
+ function csSuggest(q){
+   var o=document.getElementById('csOut');if(!o)return;
+   var t=(norm(q).split(' ').filter(Boolean)[0])||'';
+   if(t.length<4)return;
+   var tries=[];for(var L=t.length-1;L>=3&&tries.length<4;L--){var x=t.slice(0,L);if(tries.indexOf(x)<0)tries.push(x);}
+   var k=++CSSUGTOK;
+   function step(i){
+     if(k!==CSSUGTOK||i>=tries.length)return;
+     apiCall('coaSearch',[tries[i],CSK]).then(function(r){
+       if(k!==CSSUGTOK)return;
+       if(r&&r.length){CSSUGNAME=r[0].material||r[0].name;
+         var el=document.getElementById('csOut');
+         if(el)el.innerHTML='<div class="csEmpty">No file matches that name.<br><span style="font-size:13px;opacity:.8">Did you mean <b class="csDid" style="cursor:pointer;text-decoration:underline" onclick="csUse()">'+esc(CSSUGNAME)+'</b>?</span></div>';
+         return}
+       step(i+1);
+     },function(){if(k===CSSUGTOK)step(i+1)});
+   }
+   step(0);
+ }
  function paint(q,rows){
-  var o=document.getElementById('csOut');if(!o)return;
-  if(!q){o.innerHTML='<div class="csEmpty">Type a material or a product name.</div>';return}
-  if(!rows.length){o.innerHTML='<div class="csEmpty">Nothing with that name in the folders we search.<br><span style="font-size:13px;opacity:.8">Company certificates and the QA specs folder are added in the next stage.</span></div>';return}
-  var h='<div class="csCount">'+rows.length+(rows.length===1?' file':' files')+'</div>';
-  for(var i=0;i<rows.length;i++){var r=rows[i];
-   var meta=[];if(r.lot)meta.push('Lot '+esc(r.lot));if(r.rm)meta.push(esc(r.rm));
-   if(r.date)meta.push('Filed '+fd(r.date));
-   h+='<div class="csRow"><div class="m"><div class="nm"><span class="t">'+esc(r.material||r.name)+'</span><span class="csChip">'+esc(r.folder==='Dispensed'?'Dispensed':r.folder==='Pending'?'Pending':'Purchased')+'</span></div><div class="meta">'
-     +meta.join(' \u00b7 ')+'</div></div>'
-     +'<button class="csOpen" type="button" onclick="csOpenFile(\''+r.id+'\')">Open</button></div>';}
-  o.innerHTML=h;
+   var o=document.getElementById('csOut');if(!o)return;
+   if(!q){o.innerHTML='<div class="csEmpty">Type a material or a product name.</div>';return}
+   if(!rows.length){o.innerHTML='<div class="csEmpty">No file matches that name.</div>';try{csSuggest(q)}catch(e){}return}
+   var h='<div class="csCount">'+rows.length+(rows.length===1?' file':' files')+'</div>';
+   for(var i=0;i<rows.length;i++){var r=rows[i];
+    var meta=[];var ty=(r.kind==='Spec')?csType(r):'';
+    if(ty)meta.push(ty);
+    if(r.lot)meta.push('Lot '+esc(r.lot));if(r.rm)meta.push(esc(r.rm));
+    if(r.date)meta.push('Filed '+fd(r.date));
+    var pill=(r.folder==='Dispensed'||r.folder==='Pending')?'<span class="csChip">'+esc(r.folder)+'</span>':'';
+    h+='<div class="csRow"><div class="m"><div class="nm"><span class="t">'+esc(r.material||r.name)+'</span>'+pill+'</div><div class="meta">'
+      +meta.join(' \u00b7 ')+'</div></div>'
+      +'<button class="csOpen" type="button" onclick="csOpenFile(\''+r.id+'\')">Open</button></div>';}
+   o.innerHTML=h;
  }
  window.csKind=function(k){CSK=k;document.getElementById('csCoa').classList.toggle('on',k==='COA');document.getElementById('csSpec').classList.toggle('on',k==='Spec');csRun()};
  window.csQueue=function(){clearTimeout(CST);CST=setTimeout(csRun,170)};
