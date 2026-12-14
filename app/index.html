@@ -741,6 +741,17 @@ html.dk .offopt.on{background:rgba(255,255,255,.07);border-color:var(--ac)}
 </style>
 
 
+<style id="ctileCss">
+#certBlock{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+#certBlock .ctile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:150px;padding:18px 16px;border-radius:24px;background:#fff;border:1px solid var(--line);color:var(--acx);font-family:inherit;text-align:left;box-shadow:0 1px 2px #0000000a;transition:transform .15s}
+#certBlock .ctile:active{transform:scale(.98)}
+#certBlock .cico{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:var(--acs);color:var(--ac);flex:none}
+#certBlock .cico svg{width:34px;height:34px;stroke-width:2.1}
+#certBlock .clab{font-size:15.5px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:auto}
+#certBlock .csub{font-size:12.5px;color:var(--sub);line-height:1.3}
+html.dk #certBlock .ctile{background:#ffffff0d;border-color:var(--line);box-shadow:none}
+html.dk #certBlock .cico{background:#ffffff14;color:var(--act,var(--ac))}
+</style>
 </head>
 <body>
 <style id="cbcss">#cbar{position:fixed;left:0;right:0;bottom:0;z-index:7;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-top:1px solid rgba(0,0,0,.08);box-shadow:0 -6px 24px rgba(0,0,0,.08)}
@@ -762,9 +773,8 @@ body.cb main{padding-bottom:110px!important}</style>
   
 </div>
   <div id="certBlock">
-   <button class="btn alt plrow" type="button" onclick="certGo('Spec')" style="margin-top:14px;font-size:14px;padding:10px">Finished Product Specs<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1.6 1.6 0 0 0-1.6 1.6v14.8A1.6 1.6 0 0 0 7 21h10a1.6 1.6 0 0 0 1.6-1.6V7.6z"/><path d="M14 3v4.6h4.6"/><path d="M9 12.5h6M9 16h4"/></svg></span></button>
-   <button class="btn alt plrow" type="button" onclick="certGo('MOA')" style="margin-top:10px;font-size:14px;padding:10px">Method of Analysis<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5"/><path d="M10.5 3v6.2L6.2 17a2.6 2.6 0 0 0 2.2 4h7.2a2.6 2.6 0 0 0 2.2-4l-4.3-7.8V3"/><path d="M7.6 15h8.8"/></svg></span></button>
-   <button class="btn alt plrow" type="button" onclick="certGo('COA')" style="margin-top:10px;font-size:14px;padding:10px">Certificates of Analysis<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h4"/><path d="M13.5 3 19 8.5V11"/><path d="M13.5 3v5.5H19"/><path d="M9 11.5h4.5M9 15h3"/><circle cx="17" cy="16.5" r="2.6"/><path d="M15.7 18.6 15.3 21.6 17 20.6 18.7 21.6 18.3 18.6"/></svg></span></button>
+   <button class="ctile" type="button" onclick="certGo('COA')"><span class="cico"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h4"/><path d="M13.5 3 19 8.5V11"/><path d="M13.5 3v5.5H19"/><path d="M9 11.5h4.5M9 15h3"/><circle cx="17" cy="16.5" r="2.6"/><path d="M15.7 18.6 15.3 21.6 17 20.6 18.7 21.6 18.3 18.6"/></svg></span><span class="clab">Certificates of Analysis</span><span class="csub">Find a COA by name</span></button>
+   <button class="ctile" type="button" onclick="certGo('Spec')"><span class="cico"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1.6 1.6 0 0 0-1.6 1.6v14.8A1.6 1.6 0 0 0 7 21h10a1.6 1.6 0 0 0 1.6-1.6V7.6z"/><path d="M14 3v4.6h4.6"/><path d="M9 12.5h6M9 16h4"/></svg></span><span class="clab">Finished Product</span><span class="csub">Specs and Method of Analysis</span></button>
   </div>
     <div data-role="adminnav" style="display:none"><button class="setrow" onclick="go('admin')"><span class="stx"><b>Pending approvals</b><small>Review what people added</small></span><span class="chv">&#8250;</span></button>
   
@@ -784,7 +794,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-15 00:25</span>
+  <span class="bld" id="bldH">build 2026-12-15 01:10</span>
 </section>
 
 <section id="check" class="hide">
@@ -802,7 +812,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-15 00:25</span>
+  <span class="bld" id="bld">build 2026-12-15 01:10</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1011,7 +1021,7 @@ var ADMIN_KEY = '', IS_OWNER = false, ADMIN_NAME = '';
 if(ADMIN_KEY&&IS_OWNER)window.addEventListener('load',function(){$('aSend').textContent='Register now (admin)'});
 window.__t0=performance.now();var INV = null, photos = [], ocrReady = null, photoBad = false, AUTOF = {};
 function $(i){return document.getElementById(i)}
-var HBP=0,HBT=0,HBR=0,HBL=0,HBM=150,HBCSS=false;
+var HBP=0,HBT=0,HBR=0,HBL=0,HBM=150,HBCSS=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline','scroll()'));
 function hbApply(){var h=document.getElementById('hbs');if(!h||HBCSS)return;var a=h.children[0],b=h.children[1],sa=(2-HBP)/2,sb=(1+HBP)/2;
   a.style.transform='scaleY('+sa.toFixed(4)+')';a.style.borderRadius='24px / '+(24/sa).toFixed(2)+'px';a.firstChild.style.transform='scaleY('+(1/sa).toFixed(4)+')';
   b.style.transform='scaleY('+sb.toFixed(4)+')';b.style.borderRadius='24px / '+(24/sb).toFixed(2)+'px';b.firstChild.style.transform='scaleY('+(1/sb).toFixed(4)+')'}
