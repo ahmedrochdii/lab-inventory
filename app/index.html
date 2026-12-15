@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-15 18:15</span>
+  <span class="bld" id="bldH">build 2026-12-15 18:35</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-15 18:15</span>
+  <span class="bld" id="bld">build 2026-12-15 18:35</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4703,7 +4703,7 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
 </script>
 <script id="cscard">
 (function(){
- var last={q:'',kind:'',rows:null},sig='',LIST=[],MU={},MUP={};
+ var last={q:'',kind:'',rows:null},sig='',LIST=[],MU={},MUN={},MUP={};
  function N(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'')}
  function ok(v){v=String(v==null?'':v).trim();return (/^(na|n\/a|none|-|x)$/i.test(v))?'':v}
  function inv(){return window.INV||[]}
@@ -4722,18 +4722,23 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
     else{o.m='this lot is not in the tracker';o.e='not available'}}
   else{o.m='not in the tracker';o.e='not available'}
   if(!o.src)o.src=row.folder||'';
-  var mu=MU[muKey(row)]||null;
+  var mk=muKey(row),mu=MU[mk]||null,mu2=MUN[mk]||null;
   if(mu&&mu.n){
     o.mu=1;
     if(!o.n||o.n==='Certificate')o.n=mu.n;
     if(mu.qc&&!o.qc)o.qc=mu.qc;
     var sp=ok(mu.sp)||ok(mu.mn);
     if(!ex){
-      if(mu.pd)o.m=mu.pd;
+      if(ok(mu.pd))o.m=mu.pd;
       if(ok(mu.ed)){o.e=mu.ed;o.dt=''}
       else if(ok(mu.rt)){o.e=mu.rt;o.dt='Retest'}
-      if(sp&&!supPick(o))o.ts=sp;
-    } else if(sp&&!supPick(o))o.ts=sp;
+    }
+    if(sp&&!supPick(o))o.ts=sp;
+  }else if(mu2&&mu2.n){
+    o.mu=2;
+    if(!o.n||o.n==='Certificate')o.n=mu2.n;
+    var sp2=ok(mu2.sp)||ok(mu2.mn);
+    if(sp2&&!supPick(o))o.ts=sp2;
   }
   var c='';try{c=cls(o)}catch(e){}
   return {row:o,coa:row,track:t,exact:ex,c:c};
@@ -4745,7 +4750,8 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
   if(r.qc)e+='QC: '+esc(r.qc)+' (Materials-UT)<br>';
   else if(!row.rm)e+='QC: no QC code on this file<br>';
   if(row.date)e+='Filed '+dfmt(row.date);
-  if(r.mu)e+='<br>Dates and supplier from Materials-UT';
+  if(r.mu===1)e+='<br>QC, dates and supplier from Materials-UT';
+  else if(r.mu===2)e+='<br>Name and supplier from Materials-UT';
   return e?('<div class="muted" style="font-size:12.5px;margin:6px 2px 0;line-height:1.6">'+e+'</div>'):'';
  }
  function cardHtml(it,i){
@@ -4774,19 +4780,27 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
  var oc=window.closeCard;
  if(typeof oc==='function'){window.closeCard=function(){if(window.__lastSaved){window.LAST=window.__lastSaved;window.__lastSaved=null}return oc.apply(window,arguments)}}
  function muKey(row){return String((row&&(row.lot||row.rm||row.material||row.name))||'').trim()}
+ function muAlt(it){return String((it.coa&&(it.coa.material||it.coa.name))||'').trim()}
  function muFill(){
   if(typeof apiCall!=='function')return;
-  for(var i=0;i<LIST.length;i++){(function(it){
-   var k=muKey(it.coa);if(!k||MU[k]||MUP[k])return;
-   MUP[k]=1;
-   function take(a){MU[k]=(a&&a.length)?a[0]:{};sig='';setTimeout(render,30)}
-   apiCall('muLookup',[k]).then(function(r){
-     if(r&&r.length){take(r);return}
-     var alt=String(it.coa.material||it.coa.name||'').trim();
-     if(!alt){take([]);return}
-     apiCall('muLookup',[alt]).then(take,function(){take([])});
-   },function(){take([])});
-  })(LIST[i])}
+  var keys=[],i,k,a;
+  for(i=0;i<LIST.length;i++){
+   k=muKey(LIST[i].coa);if(!k||MUP[k])continue;
+   MUP[k]=1;keys.push(k);
+   a=muAlt(LIST[i]);if(a&&!MUP[a]){MUP[a]=1;keys.push(a)}
+  }
+  if(!keys.length)return;
+  apiCall('muLookupMany',[keys]).then(function(m){
+   m=m||{};
+   for(var j=0;j<LIST.length;j++){
+    var it=LIST[j],kk=muKey(it.coa),al=muAlt(it);
+    var ex=(m[kk]&&m[kk].length)?m[kk][0]:null;
+    var by=(al&&m[al]&&m[al].length)?m[al][0]:null;
+    MU[kk]=(ex&&N(ex.l)===N(kk))?ex:null;
+    MUN[kk]=MU[kk]?null:(by||null);
+   }
+   sig='';setTimeout(render,30);
+  },function(){for(var j=0;j<keys.length;j++)MUP[keys[j]]=0;setTimeout(function(){sig='';render()},15000)});
  }
  function render(){
   var o=document.getElementById('csOut');if(!o)return;
