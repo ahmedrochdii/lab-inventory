@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-15 15:52</span>
+  <span class="bld" id="bldH">build 2026-12-15 17:00</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-15 15:52</span>
+  <span class="bld" id="bld">build 2026-12-15 17:00</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4703,7 +4703,7 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
 </script>
 <script id="cscard">
 (function(){
- var last={q:'',kind:'',rows:null},sig='';
+ var last={q:'',kind:'',rows:null},sig='',LIST=[];
  function N(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'')}
  function ok(v){v=String(v==null?'':v).trim();return (/^(na|n\/a|none|-|x)$/i.test(v))?'':v}
  function inv(){return window.INV||[]}
@@ -4713,28 +4713,50 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
   if(M){for(i=0;i<a.length;i++){if(N(a[i].n)===M)return {r:a[i],exact:false}}}
   return null;
  }
- function miss(t){return '<span class="muted">'+t+'</span>'}
- function one(r){
-  var f=findRow(r.material||r.name,r.lot),t=f?f.r:null,ex=f?f.exact:false;
-  var nm=(typeof esc==='function')?esc(r.material||r.name||'Certificate'):String(r.material||r.name||'');
-  var kv='';
-  kv+='QC: '+(r.rm?('<b>'+r.rm+'</b>'):miss('no QC code on this file'))+'<br>';
-  kv+='Lot: '+(r.lot?('<b>'+r.lot+'</b>'):miss('no lot on this file'))+'<br>';
-  var sup=t?ok(t.cs||t.ts):'';
-  kv+='Supplier: '+(sup?('<b>'+sup+'</b>'+(ex?'':' <span class="muted" style="font-size:12px">(other lot of this material)</span>')):miss(t?'not recorded in the tracker':'material not in the tracker'))+'<br>';
-  var m=t?String(t.m||'').trim():'', e=t?String(t.e||'').trim():'';
-  var isRT=t&&/re-?test/i.test(String(t.dt||''));
-  if(ex){kv+='MFG: '+(ok(m)?('<b>'+m+'</b>'):miss('not recorded'))+' &nbsp; '+(isRT?'Retest':'EXP')+': '+(ok(e)?('<b>'+e+'</b>'):miss('not recorded'))}
-  else{kv+='MFG: '+miss('this lot is not in the tracker')+' &nbsp; EXP: '+miss('not available')}
-  if(r.date&&typeof fd==='function')kv+='<br><span class="muted" style="font-size:12px">Filed '+fd(r.date)+'</span>';
-  var tags='';
-  if(r.kind==='COA')tags+='<span class="tag" style="background:var(--tagbg);margin-left:6px;font-size:11px">COA</span>';
-  else if(r.kind==='MOA')tags+='<span class="tag" style="background:var(--tagbg);margin-left:6px;font-size:11px">Method of analysis</span>';
-  if(r.folder==='Dispensed'||r.folder==='Purchased'||r.folder==='Pending')tags+='<span class="tag" style="background:var(--tagbg);margin-left:6px;font-size:11px">'+r.folder+'</span>';
-  return '<div class="card in" style="cursor:pointer" onclick="csOpenFile(\''+r.id+'\',null)"><h3 style="margin-bottom:6px">'+nm+tags+'</h3><div class="kv">'+kv+'</div>'
-   +'<div class="row" style="margin-top:10px"><button class="btn" type="button" onclick="event.stopPropagation();csOpenFile(\''+r.id+'\',this)">Open</button>'
-   +'<button class="btn alt" type="button" onclick="event.stopPropagation();csDlFile(\''+r.id+'\',this)">Download</button></div></div>';
+ function synth(row){
+  var f=findRow(row.material||row.name,row.lot),t=f?f.r:null,ex=f?f.exact:false;
+  var l=[row.rm,row.lot].filter(Boolean).join(' / ');
+  var o={n:row.material||row.name||'Certificate',l:l,m:'',e:'',dt:'',c:'',src:'',q:'',u:'',cs:'',ts:'',sp:'',spn:'',ph:0,k:''};
+  if(t){o.ts=t.ts;o.cs=t.cs;o.sp=t.sp;o.spn=t.spn;o.src=t.src;o.c=t.c;o.ph=t.ph;o.k=t.k;
+    if(ex){o.m=t.m;o.e=t.e;o.dt=t.dt;o.q=t.q;o.u=t.u}
+    else{o.m='this lot is not in the tracker';o.e='not available'}}
+  else{o.m='not in the tracker';o.e='not available'}
+  if(!o.src)o.src=row.folder||'';
+  var c='';try{c=cls(o)}catch(e){}
+  return {row:o,coa:row,track:t,exact:ex,c:c};
  }
+ function extras(it){
+  var e='',row=it.coa;
+  if(!ok(supPick(it.row)))e+='Supplier: not recorded in the tracker<br>';
+  if(!row.rm)e+='QC: no QC code on this file<br>';
+  if(row.date)e+='Filed '+fd(row.date);
+  return e?('<div class="muted" style="font-size:12.5px;margin:6px 2px 0;line-height:1.6">'+e+'</div>'):'';
+ }
+ function cardHtml(it,i){
+  var nm=(typeof esc==='function')?esc(it.row.n):it.row.n;
+  return '<div class="card in '+it.c+'" id="cc'+i+'" onclick="coaOpen('+i+')"><h3>'+nm+'</h3>'+detailHtml(it.row,it.c,true)+extras(it)+'<div class="more">Tap for details, label photo and COA</div></div>';
+ }
+ window.coaOpen=function(i){
+  var it=LIST[i];if(!it||document.getElementById('cdw'))return;
+  try{hap()}catch(e){}try{hLog('search',it.row.n,it.row.l)}catch(e){}
+  var w=document.createElement('div');w.id='cdw';
+  var share='<div class="atw sqw" id="atw3"><button type="button" class="btn alt sq" id="atBtn3" aria-label="Share" onclick="coaShare()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button></div>';
+  var dl='<button type="button" class="btn alt sq dlq" aria-label="Download COA" title="Download" onclick="csDlFile(\''+it.coa.id+'\',this)"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button>';
+  w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(it.row.n)+'</h3>'+detailHtml(it.row,it.c)+extras(it)+
+   '<div class="crow"><button class="btn alt pri" onclick="csOpenFile(\''+it.coa.id+'\',this)">Open COA <svg class="ico" viewBox="0 -0.9 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>'+share+dl+'</div>'+
+   (it.track?'<button class="btn alt" onclick="coaTake()">Take quantity</button>':'')+
+   '<button class="btn alt" onclick="closeCard()">Close</button>'+
+   '<div class="ph" id="cdph" style="margin:16px 0 0">'+((it.track&&it.track.ph)?'<span class="sp"></span>&nbsp;Loading label photo...':'No label photo on file')+'</div></div>';
+  document.body.appendChild(w);
+  window.__coaIt=it;
+  if(it.track&&it.track.ph){try{offPhoto(it.track.k)}catch(e){}}
+  try{lockScroll()}catch(e){}
+ };
+ function withTrack(fn){var it=window.__coaIt;if(!it||!it.track)return;var saved=window.LAST;window.__lastSaved=saved;window.LAST=[it.track];try{fn(0)}catch(e){}}
+ window.coaTake=function(){withTrack(function(i){takeCard(i)})};
+ window.coaShare=function(){withTrack(function(i){shareFull(i,'wa')})};
+ var oc=window.closeCard;
+ if(typeof oc==='function'){window.closeCard=function(){if(window.__lastSaved){window.LAST=window.__lastSaved;window.__lastSaved=null}return oc.apply(window,arguments)}}
  function render(){
   var o=document.getElementById('csOut');if(!o)return;
   var q=((document.getElementById('cq')||{}).value||'').trim();
@@ -4742,8 +4764,9 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
   if(String(last.q).toLowerCase()!==q.toLowerCase())return;
   var s2=q.toLowerCase()+'|'+last.rows.length+'|'+inv().length+'|'+(last.rows[0]?last.rows[0].id:'');
   if(s2===sig)return;
+  LIST=last.rows.map(synth);
   var h='<div class="csCount">'+last.rows.length+(last.rows.length===1?' file':' files')+'</div>';
-  for(var i=0;i<last.rows.length;i++)h+=one(last.rows[i]);
+  for(var i=0;i<LIST.length;i++)h+=cardHtml(LIST[i],i);
   sig=s2;o.innerHTML=h;
  }
  var prev=window.apiCall;
