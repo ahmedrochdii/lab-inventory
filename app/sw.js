@@ -1,5 +1,5 @@
-// BUILD:2026-12-15 18:35
-var C = 'labinv-shell-v38';
+// BUILD:2026-12-15 18:45
+var C = 'labinv-shell-v39';
 var ROOT = '/lab-inventory/app/';
 var KEY = self.location.origin + ROOT + 'index.html';
 
