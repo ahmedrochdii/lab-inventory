@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-15 15:02</span>
+  <span class="bld" id="bldH">build 2026-12-15 15:52</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-15 15:02</span>
+  <span class="bld" id="bld">build 2026-12-15 15:52</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1153,7 +1153,7 @@ function useHist(i){var x=hGet()[i];if(!x)return;closeSheet();go('check');$('q')
 var SHAPP='https://ahmedrochdii.github.io/lab-inventory/app/',SHC={};
 function shText(r,link){var c=cls(r);
  var t=['*'+r.n+'*','QC / Lot: '+(r.l||'-'),'MFG: '+(r.m||'-')+'   '+(r.dt==='Retest'?'Retest':'EXP')+': '+(r.e||'-'),'Quantity: '+(r.q||'-')+' '+(r.u||''),'Source: '+(r.src||'-')];
- var sp=r.cs||r.ts||r.sp||r.spn;if(sp)t.push('Supplier: '+sp);t.push('Status: '+(c?(CLBL[c]||c):'No date'));
+ var sp=supPick(r);if(sp)t.push('Supplier: '+sp);t.push('Status: '+(c?(CLBL[c]||c):'No date'));
  t.push('App: '+SHAPP);
  t.push(r.coa?(link&&link.url?'COA: '+link.url:'COA: on file (ask for the file)'):'COA: not on file');
  return t.join('\n')}
@@ -1782,8 +1782,10 @@ function lotQcHtml(l){
   return h||('Lot / QC: <b>'+esc(l)+'</b><br>');
 }
 
+function supOk(v){v=String(v==null?'':v).trim();return /^(na|n\/a|none|-|x)$/i.test(v)?'':v}
+function supPick(r){return supOk(r.cs)||supOk(r.ts)||supOk(r.sp)||supOk(r.spn)||''}
 function detailHtml(r,c,noQty){
-  var sup=r.cs?'<br>Supplier: <b>'+esc(r.cs)+'</b> <span class="muted">(from COA)</span>':(r.ts?'<br>Supplier: <b>'+esc(r.ts)+'</b>':(r.sp?'<br>Supplier (sheet): <b>'+esc(r.sp)+'</b>':(r.spn?'<br>Supplier (usual): <b>'+esc(r.spn)+'</b>':'')));
+  var sup=supOk(r.cs)?'<br>Supplier: <b>'+esc(r.cs)+'</b> <span class="muted">(from COA)</span>':(supOk(r.ts)?'<br>Supplier: <b>'+esc(r.ts)+'</b>':(supOk(r.sp)?'<br>Supplier (sheet): <b>'+esc(r.sp)+'</b>':(supOk(r.spn)?'<br>Supplier (usual): <b>'+esc(r.spn)+'</b>':'')));
   return '<div class="kv"><span class="tagrow"><span class="tag '+c+'">'+esc(c?(r.dt==='Retest'&&c==='red'?'Retest overdue':(r.dt==='Retest'&&c==='yel'?'Retest due soon':CLBL[c])):'No date')+'</span><span class="tag" style="background:var(--tagbg)">'+esc(r.src)+'</span>'+(r.c?'<span class="tag catg" style="background:var(--tagbg)">'+esc(r.c)+'</span>':'')+'</span><br>'+
    lotQcHtml(r.l)+'MFG: '+esc(r.m)+' &nbsp; '+dl(r)+': <b class="c-'+c+'">'+esc(r.e)+'</b>'+(noQty?'':'<br>Quantity: <b>'+esc(r.q)+' '+esc(r.u)+'</b>')+sup+'</div>';
 }
@@ -2947,7 +2949,7 @@ function dupView_old(bi,i){
   d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>'+esc(r.n)+'</h3><div class="kv">'+
    '<span class="tag '+c+'">'+esc(c?(r.dt==='Retest'&&c==='red'?'Retest overdue':(r.dt==='Retest'&&c==='yel'?'Retest due soon':CLBL[c])):'No date')+'</span><span class="tag" style="background:var(--tagbg)">'+esc(r.src)+'</span><br>'+
    lotQcHtml(r.l)+'MFG: '+esc(r.m)+' &nbsp; '+dl(r)+': <b class="c-'+c+'">'+esc(r.e)+'</b><br>'+
-   'Quantity: <b>'+esc(r.q)+' '+esc(r.u)+'</b>'+(r.cs?'<br>Supplier: <b>'+esc(r.cs)+'</b> <span class="muted">(from COA)</span>':r.ts?'<br>Supplier: <b>'+esc(r.ts)+'</b>':r.sp?'<br>Supplier (sheet): <b>'+esc(r.sp)+'</b>':(r.spn?'<br>Supplier (usual): <b>'+esc(r.spn)+'</b>':''))+'</div>'+
+   'Quantity: <b>'+esc(r.q)+' '+esc(r.u)+'</b>'+(supOk(r.cs)?'<br>Supplier: <b>'+esc(r.cs)+'</b> <span class="muted">(from COA)</span>':supOk(r.ts)?'<br>Supplier: <b>'+esc(r.ts)+'</b>':supOk(r.sp)?'<br>Supplier (sheet): <b>'+esc(r.sp)+'</b>':(supOk(r.spn)?'<br>Supplier (usual): <b>'+esc(r.spn)+'</b>':''))+'</div>'+
    (r.coa?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this)"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Open COA</button>':'<p class="muted">No COA on file.</p><button class="btn alt" onclick="dupAsk('+bi+','+i+')"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 12.6a7.6 7.6 0 0 1-8.2 7.5 8.6 8.6 0 0 1-3-.6L4.4 20.6l1.2-4.3a7.4 7.4 0 0 1-.9-3.5 7.6 7.6 0 0 1 7.7-7.6 7.6 7.6 0 0 1 8 7.4z"/></svg> Ask for COA</button>')+
    '<button class="btn alt" onclick="closeSheet()">Close</button></div>';
   document.body.appendChild(d);
