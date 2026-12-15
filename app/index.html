@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-15 12:18</span>
+  <span class="bld" id="bldH">build 2026-12-15 14:55</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-15 12:18</span>
+  <span class="bld" id="bld">build 2026-12-15 14:55</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4697,6 +4697,55 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
   if(pr&&pr.then)pr.then(function(r){if(guard()){RES[q+'|'+kind]=r||[]}},function(){});
   return pr;
  };
+})();
+</script>
+<script id="cscard">
+(function(){
+ var op=window.paint;
+ if(typeof op!=='function')return;
+ function N(s){return String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9]/g,'')}
+ function ok(v){v=String(v==null?'':v).trim();return (/^(na|n\/a|none|-|x)$/i.test(v))?'':v}
+ function inv(){return window.INV||[]}
+ function findRow(mat,lot){
+  var a=inv(),L=N(lot),M=N(mat),i;
+  if(L){for(i=0;i<a.length;i++){if(N(a[i].l)===L)return a[i]}}
+  if(M){for(i=0;i<a.length;i++){if(N(a[i].n)===M)return a[i]}}
+  return null;
+ }
+ function miss(txt){return '<span class="muted">'+txt+'</span>'}
+ function one(r){
+  var t=findRow(r.material||r.name,r.lot);
+  var nm=esc(r.material||r.name||'Certificate');
+  var kind=(r.kind==='MOA')?'Method of analysis':(r.kind==='COA'?'':(r.kind||''));
+  var kv='';
+  kv+='QC: '+(r.rm?('<b>'+esc(r.rm)+'</b>'):miss('no QC code on this file'))+'<br>';
+  kv+='Lot: '+(r.lot?('<b>'+esc(r.lot)+'</b>'):miss('no lot on this file'))+'<br>';
+  var sup=t?ok(t.cs||t.ts):'';
+  kv+='Supplier: '+(sup?('<b>'+esc(sup)+'</b>'):miss('not recorded in the tracker'))+'<br>';
+  var m=t?String(t.m||'').trim():'', e=t?String(t.e||'').trim():'';
+  var isRT=t&&/re-?test/i.test(String(t.dt||''));
+  kv+='MFG: '+(ok(m)?('<b>'+esc(m)+'</b>'):miss(t?'not recorded':'no tracker lot'))+' &nbsp; '+(isRT?'Retest':'EXP')+': '+(ok(e)?('<b>'+esc(e)+'</b>'):miss(t?'not recorded':'no tracker lot'));
+  if(r.date)kv+='<br><span class="muted" style="font-size:12px">Filed '+esc(fd(r.date))+'</span>';
+  var tag=(r.kind==='COA')?'<span class="tag" style="background:var(--tagbg);margin-left:6px;font-size:11px">COA</span>':'';
+  var pill=(r.folder==='Dispensed'||r.folder==='Purchased'||r.folder==='Pending')?('<span class="tag" style="background:var(--tagbg);margin-left:6px;font-size:11px">'+esc(r.folder)+'</span>'):'';
+  var extra=(kind&&r.kind!=='COA')?('<span class="tag" style="background:var(--tagbg);margin-left:6px;font-size:11px">'+esc(kind)+'</span>'):'';
+  return '<div class="card in" style="cursor:pointer" onclick="csOpenFile(\''+r.id+'\',null)"><h3 style="margin-bottom:6px">'+nm+tag+pill+extra+'</h3><div class="kv">'+kv+'</div>'
+   +'<div class="row" style="margin-top:10px"><button class="btn" type="button" onclick="event.stopPropagation();csOpenFile(\''+r.id+'\',this)">Open</button>'
+   +'<button class="btn alt" type="button" onclick="event.stopPropagation();csDlFile(\''+r.id+'\',this)">Download</button></div></div>';
+ }
+ window.paint=function(q,rows){
+  var o=document.getElementById('csOut');if(!o)return;
+  if(!q){o.innerHTML='<div class="csEmpty">Type a material or a product name.</div>';return}
+  if(!rows.length){o.innerHTML='<div class="csEmpty">No file matches that name.</div>';try{csSuggest(q)}catch(e){}return}
+  if(CSK==='COA'){rows=rows.slice().sort(function(a,b){var x=csNum(a),y=csNum(b);return x===y?0:(y-x)})}
+  else{rows=rows.slice().sort(function(a,b){return String(a.material||a.name||'').localeCompare(String(b.material||b.name||''),undefined,{sensitivity:'base',numeric:true})})}
+  var h='<div class="csCount">'+rows.length+(rows.length===1?' file':' files')+'</div>';
+  for(var i=0;i<rows.length;i++)h+=one(rows[i]);
+  o.innerHTML=h;
+ };
+ if(!inv().length&&typeof apiCall==='function'){
+  apiCall('inventory',[]).then(function(r){window.INV=r||[];try{var q=(document.getElementById('cq')||{}).value||'';if(q&&CSROWS){window.paint(q,local(q,CSK))}else if(q){window.csRun()}}catch(e){}},function(){});
+ }
 })();
 </script>
 </body></html>
