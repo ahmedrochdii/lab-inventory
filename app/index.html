@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-15 05:05</span>
+  <span class="bld" id="bldH">build 2026-12-15 12:06</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-15 05:05</span>
+  <span class="bld" id="bld">build 2026-12-15 12:06</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4651,23 +4651,26 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
 (function(){
  var prev=window.apiCall;
  if(typeof prev!=='function')return;
- var RES={},INF={},ORDER=[],TTL=10*60*1000;
- var B=(function(){var e=document.getElementById('bldH');return e?String(e.textContent).trim():'b'})();
+ var RES={},INF={},ORDER=[],ID='';
+ function tok(){try{return localStorage.getItem('at')||''}catch(e){return ''}}
+ function akey(){try{return (typeof accKey==='function'?accKey():'')||''}catch(e){return ''}}
+ function ident(){return tok()+'|'+akey()}
+ function drop(){RES={};INF={};ORDER=[]}
+ function guard(){
+  var i=ident();
+  if(i!==ID){drop();ID=i}
+  return true;
+ }
  function fp(){var c=document.getElementById('certs');return !!(c&&c.classList.contains('fpmode'))}
  function userQ(q){var i=document.getElementById('cq');return !!(i&&String(i.value||'').trim()===String(q||'').trim())}
- function pk(q,k){return 'csC|'+B+'|'+k+'|'+String(q||'').toLowerCase().replace(/\s+/g,' ').trim()}
- function get(k){try{var s=localStorage.getItem(k);if(!s)return null;var o=JSON.parse(s);if(!o||!o.t||(Date.now()-o.t)>TTL){try{localStorage.removeItem(k)}catch(_){}return null}return o.v}catch(e){return null}}
- function set(k,v){try{localStorage.setItem(k,JSON.stringify({t:Date.now(),v:v}))}catch(e){try{var ks=[];for(var i=0;i<localStorage.length;i++){var kk=localStorage.key(i);if(kk&&kk.indexOf('csC|')===0)ks.push(kk)}ks.forEach(function(x){localStorage.removeItem(x)});localStorage.setItem(k,JSON.stringify({t:Date.now(),v:v}))}catch(_){}}}
  function fetchKind(q,kind){
-  var k=q+'|'+kind,sk=pk(q,kind);
+  var k=q+'|'+kind;
   if(RES[k])return Promise.resolve(RES[k]);
-  var c=get(sk);
-  if(c){RES[k]=c;return Promise.resolve(c)}
   if(INF[k])return INF[k];
   var p=prev.call(window,'coaSearch',[q,kind]).then(function(r){
-   RES[k]=r||[];set(sk,RES[k]);delete INF[k];ORDER.push(k);
-   while(ORDER.length>16){var old=ORDER.shift();if(old!==k)delete RES[old]}
-   return RES[k];
+   delete INF[k];
+   if(guard()){RES[k]=r||[];ORDER.push(k);while(ORDER.length>16){var old=ORDER.shift();if(old!==k)delete RES[old]}}
+   return r||[];
   },function(e){delete INF[k];throw e});
   INF[k]=p;return p;
  }
@@ -4676,6 +4679,7 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
  if(typeof og==='function'){window.certGo=function(){warm();return og.apply(window,arguments)}}
  var CT=0;
  try{window.csQueue=function(){clearTimeout(CT);CT=setTimeout(function(){try{csRun()}catch(e){}},90)}}catch(e){}
+ try{var oL=window.accessLock;if(typeof oL==='function'){window.accessLock=function(){drop();return oL.apply(window,arguments)}}}catch(e){}
  window.apiCall=function(p){
   var a=[].slice.call(arguments);
   if(p!=='coaSearch')return prev.apply(window,a);
@@ -4686,10 +4690,8 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
    if(kind==='Spec'||kind==='MOA'){fetchKind(q,'Spec');fetchKind(q,'MOA');return fetchKind(q,kind)}
    return prev.apply(window,a);
   }
-  var sk=pk(q,kind),c=get(sk);
-  if(c)return Promise.resolve(c);
   var pr=prev.apply(window,a);
-  if(pr&&pr.then)pr.then(function(r){set(sk,r||[])},function(){});
+  if(pr&&pr.then)pr.then(function(r){if(guard()){RES[q+'|'+kind]=r||[]}},function(){});
   return pr;
  };
 })();
