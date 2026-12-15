@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-15 18:45</span>
+  <span class="bld" id="bldH">build 2026-12-15 19:35</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-15 18:45</span>
+  <span class="bld" id="bld">build 2026-12-15 19:35</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4729,9 +4729,9 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
     if(mu.qc&&!o.qc)o.qc=mu.qc;
     var sp=ok(mu.sp)||ok(mu.mn);
     if(!ex){
-      if(ok(mu.pd))o.m=mufmt(mu.pd);
-      if(ok(mu.ed)){o.e=mufmt(mu.ed);o.dt=''}
-      else if(ok(mu.rt)){o.e=mufmt(mu.rt);o.dt='Retest'}
+      if(ok(mu.pd)){var pd=muparse(mu.pd);if(pd.ok)o.m=pd.txt;else{o.m=pd.raw;o.badM=pd.raw}}
+      if(ok(mu.ed)){var ed=muparse(mu.ed);if(ed.ok){o.e=ed.txt;o.dt=''}else{o.e=ed.raw;o.dt='';o.badE=ed.raw}}
+      else if(ok(mu.rt)){var rt=muparse(mu.rt);if(rt.ok){o.e=rt.txt;o.dt='Retest'}else{o.e=rt.raw;o.dt='';o.badE=rt.raw}}
     }
     if(sp&&!supPick(o))o.ts=sp;
   }else if(mu2&&mu2.n){
@@ -4741,7 +4741,18 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
     if(sp2&&!supPick(o))o.ts=sp2;
   }
   var c='';try{c=cls(o)}catch(e){}
+  if(o.badE)c='';
   return {row:o,coa:row,track:t,exact:ex,c:c};
+ }
+ function muparse(d){
+  var t=String(d==null?'':d).trim(),m=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/.exec(t);
+  if(!m)return {ok:false,raw:t};
+  var dd=+m[1],mm=+m[2],yy=+m[3];if(yy<100)yy+=2000;
+  var leap=(yy%4===0&&(yy%100!==0||yy%400===0));
+  var dim=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  if(mm<1||mm>12||dd<1||dd>dim[mm-1]||yy<1900||yy>2200)return {ok:false,raw:t};
+  var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return {ok:true,txt:dd+'-'+M[mm-1]+'-'+yy};
  }
  function mufmt(d){var t=String(d==null?'':d).trim(),m=/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/.exec(t);if(m){var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],mm=+m[2];if(mm>=1&&mm<=12)return (+m[1])+'-'+M[mm-1]+'-'+(m[3].length===2?('20'+m[3]):m[3])}return t}
  function dfmt(d){if(!d)return '';var p=String(d).split('-');if(p.length!==3)return String(d);var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var m=M[(+p[1])-1];return m?((+p[2])+' '+m+' '+p[0]):String(d)}
@@ -4751,6 +4762,8 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
   if(r.qc&&!row.rm)e+='QC: '+esc(r.qc)+' (Materials-UT)<br>';
   else if(!row.rm)e+='QC: no QC code on this file<br>';
   if(row.date)e+='Filed '+dfmt(row.date);
+  if(r.badE)e+='<br>Expiry in Materials-UT is written "'+esc(r.badE)+'", which is not a real date. No status is shown until it is corrected.';
+  if(r.badM)e+='<br>MFG date in Materials-UT is written "'+esc(r.badM)+'", which is not a real date.';
   if(r.mu===1)e+='<br>QC, dates and supplier from Materials-UT';
   else if(r.mu===2)e+='<br>Name and supplier from Materials-UT';
   return e?('<div class="muted" style="font-size:12.5px;margin:6px 2px 0;line-height:1.6">'+e+'</div>'):'';
