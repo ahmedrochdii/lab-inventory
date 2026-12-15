@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-15 14:55</span>
+  <span class="bld" id="bldH">build 2026-12-15 15:00</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-15 14:55</span>
+  <span class="bld" id="bld">build 2026-12-15 15:00</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4707,22 +4707,23 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
  function inv(){return window.INV||[]}
  function findRow(mat,lot){
   var a=inv(),L=N(lot),M=N(mat),i;
-  if(L){for(i=0;i<a.length;i++){if(N(a[i].l)===L)return a[i]}}
-  if(M){for(i=0;i<a.length;i++){if(N(a[i].n)===M)return a[i]}}
+  if(L){for(i=0;i<a.length;i++){if(N(a[i].l)===L)return {r:a[i],exact:true}}}
+  if(M){for(i=0;i<a.length;i++){if(N(a[i].n)===M)return {r:a[i],exact:false}}}
   return null;
  }
  function miss(t){return '<span class="muted">'+t+'</span>'}
  function one(r){
-  var t=findRow(r.material||r.name,r.lot);
+  var f=findRow(r.material||r.name,r.lot),t=f?f.r:null,ex=f?f.exact:false;
   var nm=(typeof esc==='function')?esc(r.material||r.name||'Certificate'):String(r.material||r.name||'');
   var kv='';
   kv+='QC: '+(r.rm?('<b>'+r.rm+'</b>'):miss('no QC code on this file'))+'<br>';
   kv+='Lot: '+(r.lot?('<b>'+r.lot+'</b>'):miss('no lot on this file'))+'<br>';
   var sup=t?ok(t.cs||t.ts):'';
-  kv+='Supplier: '+(sup?('<b>'+sup+'</b>'):miss('not recorded in the tracker'))+'<br>';
+  kv+='Supplier: '+(sup?('<b>'+sup+'</b>'+(ex?'':' <span class="muted" style="font-size:12px">(other lot of this material)</span>')):miss(t?'not recorded in the tracker':'material not in the tracker'))+'<br>';
   var m=t?String(t.m||'').trim():'', e=t?String(t.e||'').trim():'';
   var isRT=t&&/re-?test/i.test(String(t.dt||''));
-  kv+='MFG: '+(ok(m)?('<b>'+m+'</b>'):miss(t?'not recorded':'no tracker lot'))+' &nbsp; '+(isRT?'Retest':'EXP')+': '+(ok(e)?('<b>'+e+'</b>'):miss(t?'not recorded':'no tracker lot'));
+  if(ex){kv+='MFG: '+(ok(m)?('<b>'+m+'</b>'):miss('not recorded'))+' &nbsp; '+(isRT?'Retest':'EXP')+': '+(ok(e)?('<b>'+e+'</b>'):miss('not recorded'))}
+  else{kv+='MFG: '+miss('this lot is not in the tracker')+' &nbsp; EXP: '+miss('same')}
   if(r.date&&typeof fd==='function')kv+='<br><span class="muted" style="font-size:12px">Filed '+fd(r.date)+'</span>';
   var tags='';
   if(r.kind==='COA')tags+='<span class="tag" style="background:var(--tagbg);margin-left:6px;font-size:11px">COA</span>';
