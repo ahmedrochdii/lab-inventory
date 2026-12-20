@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-20 18:26</span>
+  <span class="bld" id="bldH">build 2026-12-20 18:30</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-20 18:26</span>
+  <span class="bld" id="bld">build 2026-12-20 18:30</span>
 </section>
 
 <section id="certs" class="hide">
@@ -2126,7 +2126,6 @@ function coaGuard(k,bytes,name,wantQc){
 
 function coaResolveRetry(k,g,cb){
   if(!g.want||typeof apiCall!=='function')return coaRefuse(k,g);
-  function giveUp(){coaRefuse(k,g)}
   apiCall('coaSearch',[g.want,'']).then(function(list){
     var cand=[],seen={};
     (list||[]).forEach(function(r){
@@ -2135,23 +2134,9 @@ function coaResolveRetry(k,g,cb){
       if(hay.toUpperCase().indexOf(g.want)<0)return;
       seen[r.id]=1;cand.push(r);
     });
-    if(!cand.length)return giveUp();
-    var i=0;
-    function step(){
-      if(i>=cand.length||i>=3)return giveUp();
-      var r=cand[i++];
-      apiCall('coaFileById',[r.id]).then(function(f){
-        if(!f||!f.b64)return step();
-        var bytes=Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)});
-        coaGuard('',bytes,f.name||'',g.want).then(function(g2){
-          if(!g2.ok)return step();
-          try{if(typeof shToast==='function')shToast('Opened the certificate for '+g.want+'.')}catch(e){}
-          cb(f.b64,f.mime,f.name);
-        },function(){step()});
-      },function(){step()});
-    }
-    step();
-  },function(){giveUp()});
+    if(!cand.length)return coaRefuse(k,g);
+    cb(cand[0].id,g.want);
+  },function(){coaRefuse(k,g)});
 }
 function coaRefuse(k,g){
  try{closeCard()}catch(e){}
@@ -2160,7 +2145,7 @@ function coaRefuse(k,g){
  alert(msg);
 }
 
-function openCoa(k,btn,which){
+function openCoa(k,btn,which,noRetry){
   var key=offCoaKey(k,which||''),old=btn.textContent;
   btn.textContent='Loading COA...';btn.disabled=true;
   function draw(b64,mime,name){
@@ -2169,7 +2154,11 @@ function openCoa(k,btn,which){
     f.name=coaFname(k,which,f.name);
     coaGuard(k,bytes,f.name).then(function(g){
       btn.textContent=old;btn.disabled=false;
-      if(!g.ok){coaResolveRetry(k,g,function(b2,m2,n2){draw(b2,m2,n2)});return}
+      if(!g.ok){
+        if(noRetry)return coaRefuse(k,g);
+        coaResolveRetry(k,g,function(fid){window.csOpenFile(fid,null,g.want,k,true)});
+        return;
+      }
       var url=URL.createObjectURL(new Blob([bytes],{type:mime||'application/pdf'}));
       coaView(f,bytes,url,k);
     });
@@ -4509,18 +4498,18 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
  function csGet(id){return apiCall('coaFileById',[id]).then(function(f){
    if(!f||!f.b64)throw new Error('This file could not be read.');
    return {f:f,bytes:Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)})};});}
- window.csOpenFile=function(id,btn,qc,key){
+ window.csOpenFile=function(id,btn,qc,key,noRetry){
    if(!id)return;var old=btn?btn.textContent:'';if(btn){btn.textContent='Opening...';btn.disabled=true}
    csGet(id).then(function(x){
      var nm=(x.f&&x.f.name)||'';
      coaGuard(key||'',x.bytes,nm,qc||'').then(function(g){
        if(btn){btn.textContent=old;btn.disabled=false}
        if(!g.ok){
-         var ok=false;
-         coaResolveRetry(key||'',g,function(b2,m2,n2){
-           ok=true;
-           var u2=URL.createObjectURL(new Blob([Uint8Array.from(atob(b2),function(c){return c.charCodeAt(0)})],{type:m2||'application/pdf'}));
-           if(typeof coaView==='function'){coaView({b64:b2,mime:m2||'application/pdf',name:n2||''},Uint8Array.from(atob(b2),function(c){return c.charCodeAt(0)}),u2,'',id)}else{window.open(u2,'_blank')}
+         if(noRetry)return coaRefuse(key,g);
+         coaResolveRetry(key||'',g,function(fid,want){
+           if(!fid)return coaRefuse(key,g);
+           try{if(typeof shToast==='function')shToast('Opened the certificate for '+want+'.')}catch(e){}
+           window.csOpenFile(fid,null,want,key,true);
          });
          return;
        }
