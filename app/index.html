@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-20 18:45</span>
+  <span class="bld" id="bldH">build 2026-12-20 18:48</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-20 18:45</span>
+  <span class="bld" id="bld">build 2026-12-20 18:48</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3228,14 +3228,20 @@ function offPhoto(k,want){
  function cache(p){try{if(want&&p&&p.b64)offPut({k:'QC:'+want,qc:want,mime:p.mime,b64:p.b64})}catch(e){}}
  function fetchKey(key){google.script.run.withSuccessHandler(function(p){if(!p||!p.b64)return fail();cache(p);show(p)}).withFailureHandler(function(er){fail('Photo could not be loaded ('+(er&&er.message||'error')+')')}).getPhoto(key)}
  function rekey(){
-  if(typeof apiCall!=='function')return fail();
-  apiCall('inventory',[]).then(function(rows){
-   var hit=null,cnt=0;
-   (rows||[]).forEach(function(r){if(coaFirstRm(r&&r.l)===want){cnt++;if(!hit)hit=r}});
-   if(cnt!==1||!hit)return fail();
-   try{window.INV=rows}catch(e){}
-   fetchKey(hit.k);
-  },function(){fail()});
+  function got(rows){
+   if(!rows)return fail();
+   var cand=[],seen={};
+   rows.forEach(function(r){if(coaFirstRm(r&&r.l)===want&&r.k&&!seen[r.k]){seen[r.k]=1;cand.push(r)}});
+   if(!cand.length)return fail();
+   var i=0;
+   function step(){
+    if(i>=cand.length||i>=3)return fail();
+    var r=cand[i++];
+    phKeyOk(r.k,want,function(ok){if(ok)fetchKey(r.k);else step()});
+   }
+   step();
+  }
+  try{google.script.run.withSuccessHandler(got).withFailureHandler(function(){fail()}).getInventory()}catch(e){fail()}
  }
  if(!want){offGet(k).then(function(p){if(p&&p.b64)show(p);else online()},online);return}
  offGet('QC:'+want).then(function(p){
