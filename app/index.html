@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-20 18:25</span>
+  <span class="bld" id="bldH">build 2026-12-20 18:26</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-20 18:25</span>
+  <span class="bld" id="bld">build 2026-12-20 18:26</span>
 </section>
 
 <section id="certs" class="hide">
@@ -2126,20 +2126,32 @@ function coaGuard(k,bytes,name,wantQc){
 
 function coaResolveRetry(k,g,cb){
   if(!g.want||typeof apiCall!=='function')return coaRefuse(k,g);
-  apiCall('inventory',[]).then(function(rows){
-    try{window.INV=rows||[]}catch(e){}
-    var hit=null,cnt=0;
-    (rows||[]).forEach(function(r){if(coaFirstRm(r&&r.l)===g.want){cnt++;if(!hit)hit=r}});
-    if(cnt!==1||!hit||hit.k===k)return coaRefuse(k,g);
-    apiCall('getCoa',[hit.k]).then(function(f){
-      var bytes=Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)});
-      coaGuard(hit.k,bytes,f.name||'',g.want).then(function(g2){
-        if(!g2.ok)return coaRefuse(k,g2);
-        try{if(typeof shToast==='function')shToast('Opened the certificate for '+g.want+'.')}catch(e){}
-        cb(f.b64,f.mime,f.name);
-      },function(){coaRefuse(k,g)});
-    },function(){coaRefuse(k,g)});
-  },function(){coaRefuse(k,g)});
+  function giveUp(){coaRefuse(k,g)}
+  apiCall('coaSearch',[g.want,'']).then(function(list){
+    var cand=[],seen={};
+    (list||[]).forEach(function(r){
+      if(!r||!r.id||seen[r.id])return;
+      var hay=String(r.rm||'')+' '+String(r.name||'')+' '+String(r.material||'');
+      if(hay.toUpperCase().indexOf(g.want)<0)return;
+      seen[r.id]=1;cand.push(r);
+    });
+    if(!cand.length)return giveUp();
+    var i=0;
+    function step(){
+      if(i>=cand.length||i>=3)return giveUp();
+      var r=cand[i++];
+      apiCall('coaFileById',[r.id]).then(function(f){
+        if(!f||!f.b64)return step();
+        var bytes=Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)});
+        coaGuard('',bytes,f.name||'',g.want).then(function(g2){
+          if(!g2.ok)return step();
+          try{if(typeof shToast==='function')shToast('Opened the certificate for '+g.want+'.')}catch(e){}
+          cb(f.b64,f.mime,f.name);
+        },function(){step()});
+      },function(){step()});
+    }
+    step();
+  },function(){giveUp()});
 }
 function coaRefuse(k,g){
  try{closeCard()}catch(e){}
