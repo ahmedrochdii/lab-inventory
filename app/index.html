@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-20 18:48</span>
+  <span class="bld" id="bldH">build 2026-12-21 11:48</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-20 18:48</span>
+  <span class="bld" id="bld">build 2026-12-21 11:48</span>
 </section>
 
 <section id="certs" class="hide">
@@ -2445,7 +2445,8 @@ function applyParsed(o){
   setf('aSup',o.supplier,'supplier');setf('aMfg',o.mfg,'MFG');setf('aExp',o.exp,o.dtype==='retest'?'Retest':'EXP');if(o.exp&&o.dtype)setDT(o.dtype);
   if(o.qty&&($('aQty').value===''||$('aQty').value===AUTOF.aQty)){$('aQty').value=o.qty;AUTOF.aQty=o.qty;got.push('qty '+o.qty+' '+o.unit)}
   if(o.unit){var s=$('aUnit');for(var i=0;i<s.options.length;i++)if(s.options[i].value===o.unit){s.value=o.unit;break}}
-  if(o.code||o.wrr||o.extra){var rt=(o.code?'Material code '+o.code:'')+(o.code&&o.wrr?', ':'')+(o.wrr?'WRR '+o.wrr:'')+(o.extra?((o.code||o.wrr)?' | ':'')+o.extra:'');if(can('aRem')){$('aRem').value=rt;AUTOF.aRem=rt;got.push('remarks')}}
+  var purSrc=/purchas/i.test(String(($('aSrc')||{}).value||''));
+  if(o.code||o.wrr||o.extra){var rt=(o.code?(purSrc?'Label code ':'Material code ')+o.code:'')+(o.code&&o.wrr?', ':'')+(o.wrr?'WRR '+o.wrr:'')+(o.extra?((o.code||o.wrr)?' | ':'')+o.extra:'');if(can('aRem')){$('aRem').value=rt;AUTOF.aRem=rt;got.push('remarks')}}
   var LM={name:'aName',lot:'aLot',qty:'aQty'};['aName','aLot','aQty'].forEach(function(id){$(id).style.outline=''});
   (o.low||[]).forEach(function(k){if(LM[k]&&$(LM[k]).value===AUTOF[LM[k]])$(LM[k]).style.outline='2px solid #f5a623'});
   dupLive();return got;
@@ -2948,6 +2949,7 @@ function addPendingOk(r,p,bg){
 }
 function sendAdd(){
   var rt=$('aDT').value==='Retest',rem0=$('aRem').value;if(rt&&!isRT(rem0))rem0='Retest date'+(rem0?'. '+rem0:'');var p={supplier:$('aSup').value,source:$('aSrc').value,name:$('aName').value,lot:$('aLot').value,mfg:$('aMfg').value,exp:$('aExp').value,qty:$('aQty').value,unit:$('aUnit').value,storage:$('aSto').value,remarks:rem0,by:$('aBy').value,photos:photos.map(function(b,i){return{b64:b,mime:PMIME[i]||'image/jpeg'}})};
+  if(/purchas/i.test(String(p.source||''))){ADD_CODE='';p.code='';p.codeOk=false}
   p.code=ADD_CODE||'';p.codeOk=!!p.code;ADD_CODE='';
   if(coaSt('a').busy){$('aStatus').innerHTML='<div class="msg info">Wait for the certificate page to finish processing.</div>';return}
   try{var _cp=coaPayload('a');if(_cp){if(_cp.b64.length*0.75>COAMAX){$('aStatus').innerHTML='<div class="msg err">The certificate PDF is over 20 MB.</div>';return}p.coa=_cp;p.coaRetest=$('aCoaRT').checked}}catch(e){$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';return}
