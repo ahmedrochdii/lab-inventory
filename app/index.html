@@ -797,7 +797,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-21 11:48</span>
+  <span class="bld" id="bldH">build 2026-12-21 16:20</span>
 </section>
 
 <section id="check" class="hide">
@@ -815,7 +815,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-21 11:48</span>
+  <span class="bld" id="bld">build 2026-12-21 16:20</span>
 </section>
 
 <section id="certs" class="hide">
@@ -2921,6 +2921,17 @@ function prefill(t){
   $('aStatus').innerHTML='<div class="msg info">Photo attached. Filled from the photo: '+esc(got.filter(String).join(', '))+'. Please check every field before sending.</div>';
 }
 var ADD_CODE='';
+function bgCoaLink(tries){
+  tries=tries||0;
+  try{
+    google.script.run.withSuccessHandler(function(l){
+      if(l&&l.length){try{aqFlash('Certificate linked: '+l.join(', '))}catch(e){}}
+      else if(tries<1){setTimeout(function(){bgCoaLink(tries+1)},20000)}
+    }).withFailureHandler(function(){
+      if(tries<1)setTimeout(function(){bgCoaLink(tries+1)},20000);
+    }).linkWaitingCoas();
+  }catch(e){}
+}
 function addAdminOk(d,p,bg){
   if(d&&d.needCode){
     if(bg)return;$('aSend').disabled=false;$('aStatus').innerHTML='<div class="msg info">No code was found for this material in the codes list. Next free code: <input id="aCodeIn" value="'+esc(d.proposed)+'" style="text-transform:uppercase;width:120px" autocapitalize="characters"> <button type="button" class="btn" onclick="sendAddCode()">Register with this code</button><div class="muted" style="margin-top:6px">'+esc(d.basis||'')+'. Change it if it is wrong. Nothing is saved yet.</div></div>';return}
@@ -2929,8 +2940,8 @@ function addAdminOk(d,p,bg){
       var _h='<div class="msg ok">Registered in the tracker as '+esc(d.txn)+' ('+esc(d.addSheet)+' + '+esc(d.invSheet)+').'+(d.conv?' '+esc(d.conv)+'.':'')+(d.coaSaved?' COA saved as '+esc(d.coaSaved)+' in COAs / '+esc(d.coaFolder)+'.':'')+(d.autoLinked&&d.autoLinked.length?' Waiting certificate linked: '+esc(d.autoLinked.join(', '))+'.':'')+'</div>'+
        '<button class="btn alt" onclick="searchCoaInto(\'coaRes2\',window.COA_TERM,\''+esc(src)+'\')"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3.2H7.2A2 2 0 0 0 5.2 5.2v13.6a2 2 0 0 0 2 2h9.6a2 2 0 0 0 2-2V8z"/><path d="M14 3.2V8h4.8"/><path d="M8.6 13h6.8M8.6 16.4h4.6"/></svg> Search for the COA</button><div id="coaRes2"></div>';
       window.COA_TERM=lt||nm;
-      if(bg){aqSay(_h);return}
-      $('aStatus').innerHTML=_h;setTimeout(function(){if($('coaRes2'))searchCoaInto('coaRes2',window.COA_TERM,src)},0);
+      if(bg){aqSay(_h);if(d&&d.coaDeferred)setTimeout(function(){bgCoaLink(0)},1200);return}
+      $('aStatus').innerHTML=_h;if(d&&d.coaDeferred){setTimeout(function(){bgCoaLink(0)},1200)}else{setTimeout(function(){if($('coaRes2'))searchCoaInto('coaRes2',window.COA_TERM,src)},0)}
       $('aName2').value=nm;
       clearAddForm(false);$('aSend').disabled=false;window.scrollTo(0,0);
 }
@@ -2950,7 +2961,7 @@ function addPendingOk(r,p,bg){
 function sendAdd(){
   var rt=$('aDT').value==='Retest',rem0=$('aRem').value;if(rt&&!isRT(rem0))rem0='Retest date'+(rem0?'. '+rem0:'');var p={supplier:$('aSup').value,source:$('aSrc').value,name:$('aName').value,lot:$('aLot').value,mfg:$('aMfg').value,exp:$('aExp').value,qty:$('aQty').value,unit:$('aUnit').value,storage:$('aSto').value,remarks:rem0,by:$('aBy').value,photos:photos.map(function(b,i){return{b64:b,mime:PMIME[i]||'image/jpeg'}})};
   if(/purchas/i.test(String(p.source||''))){ADD_CODE='';p.code='';p.codeOk=false}
-  p.code=ADD_CODE||'';p.codeOk=!!p.code;ADD_CODE='';
+  p.code=ADD_CODE||'';p.codeOk=!!p.code;ADD_CODE='';p.deferCoa=true;
   if(coaSt('a').busy){$('aStatus').innerHTML='<div class="msg info">Wait for the certificate page to finish processing.</div>';return}
   try{var _cp=coaPayload('a');if(_cp){if(_cp.b64.length*0.75>COAMAX){$('aStatus').innerHTML='<div class="msg err">The certificate PDF is over 20 MB.</div>';return}p.coa=_cp;p.coaRetest=$('aCoaRT').checked}}catch(e){$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';return}
   if(!p.name.trim()||!p.lot.trim()){$('aStatus').innerHTML='<div class="msg err">Material name and Lot/QC are required.</div>';return}
