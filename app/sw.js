@@ -1,5 +1,5 @@
-// BUILD:2026-12-22 22:55
-var C = 'labinv-shell-v42';
+// BUILD:2026-12-22 23:45
+var C = 'labinv-shell-v43';
 var ROOT = (function () {
   try { return new URL(self.registration.scope).pathname; } catch (e) { return '/lab-inventory/app/'; }
 })();
@@ -29,6 +29,14 @@ self.addEventListener('fetch', function (e) {
       if (r && r.ok) c.put(KEY, r.clone());
       return r;
     });
+    // Explicit reload from "New version available" banner: fetch fresh and update cache
+    if (u.searchParams.has('fresh')) {
+      try {
+        var fr = await net;
+        if (fr && fr.ok) return fr;
+      } catch (err) {}
+      if (hit) return hit;
+    }
     // Stale-while-revalidate: open immediately from cache and refresh in the background
     if (hit) {
       e.waitUntil(net.catch(function () {}));
