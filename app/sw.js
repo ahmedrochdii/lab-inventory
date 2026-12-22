@@ -1,6 +1,8 @@
-// BUILD:2026-12-21 16:20
-var C = 'labinv-shell-v41';
-var ROOT = '/lab-inventory/app/';
+// BUILD:2026-12-22 22:55
+var C = 'labinv-shell-v42';
+var ROOT = (function () {
+  try { return new URL(self.registration.scope).pathname; } catch (e) { return '/lab-inventory/app/'; }
+})();
 var KEY = self.location.origin + ROOT + 'index.html';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
@@ -11,10 +13,6 @@ self.addEventListener('activate', function (e) {
     });
   }));
 });
-
-function timeout(ms, fallback) {
-  return new Promise(function (res) { setTimeout(function () { res(fallback); }, ms); });
-}
 
 self.addEventListener('fetch', function (e) {
   var req = e.request, u;
@@ -31,13 +29,11 @@ self.addEventListener('fetch', function (e) {
       if (r && r.ok) c.put(KEY, r.clone());
       return r;
     });
-    // fresh page when the network answers quickly, saved copy when it does not
-    var race = await Promise.race([
-      net.catch(function () { return null; }),
-      timeout(3500, null)
-    ]);
-    if (race && race.ok) return race;
-    if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
+    // Stale-while-revalidate: open immediately from cache and refresh in the background
+    if (hit) {
+      e.waitUntil(net.catch(function () {}));
+      return hit;
+    }
     return net;
   })());
 });

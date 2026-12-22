@@ -3313,9 +3313,10 @@ html.dk .us.pending{background:#3a2e10;color:#f2c260}html.dk .us.approved{backgr
 .ucd .un2{font-size:12px;color:#a3262c;margin-top:4px}
 .ucd .ub{display:flex;gap:8px;margin-top:10px}.ucd .ub button{flex:1;min-height:42px;border-radius:12px;border:1px solid var(--bd);background:var(--sf2);color:var(--ink);font:inherit;font-size:14px;font-weight:650}
 .ucd .ub button.go{background:var(--ac);color:var(--on);border-color:var(--ac)}.ucd .ub button.no{color:#c0392b}
-#accx{position:fixed;inset:0;z-index:99990;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .2s;pointer-events:none}
+body.acc-lock{overflow:hidden;height:100%}
+#accx{position:fixed;inset:0;z-index:99990;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;opacity:0;transition:opacity .2s;pointer-events:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #accx.on{opacity:1;pointer-events:auto}
-#accx .ac{width:100%;max-width:400px}
+#accx .ac{width:100%;max-width:400px;margin:auto}
 #accx .lg{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,var(--h1),var(--h2));display:flex;align-items:center;justify-content:center;margin-bottom:20px}
 #accx h2{font-size:27px;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
 #accx p{margin:0 0 22px;color:var(--sub);font-size:15.5px;line-height:1.5}
@@ -3324,6 +3325,8 @@ html.dk .us.pending{background:#3a2e10;color:#f2c260}html.dk .us.approved{backgr
 #accx button.pb{width:100%;height:56px;border-radius:16px;border:0;background:var(--ac);color:var(--on);font:inherit;font-size:17px;font-weight:700}
 #accx button.pb:disabled{opacity:.6}
 #accx button.sb{width:100%;height:48px;margin-top:10px;border-radius:14px;border:1px solid var(--bd);background:transparent;color:var(--ac);font:inherit;font-size:15px;font-weight:650}
+#accx .adm-lk{display:block;margin:16px auto 0;background:none;border:0;color:var(--sub);font:inherit;font-size:13.5px;text-decoration:underline;cursor:pointer;padding:6px 10px}
+#accx .adm-bx{margin-top:12px}
 #accx .er{color:#c0392b;font-size:14px;min-height:20px;margin:-4px 2px 12px}
 #accx .pd{width:14px;height:14px;border-radius:50%;background:var(--ac);display:inline-block;margin-right:8px;animation:accp 1.4s ease-in-out infinite}
 @keyframes accp{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1);opacity:1}}
@@ -3661,19 +3664,44 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
   var ST='',POLL=null;
   function wipe(){try{['inv1','inv1t','hist1'].forEach(function(k){localStorage.removeItem(k)});if(window.indexedDB)indexedDB.deleteDatabase('laboff')}catch(e){}try{window.INV=null}catch(e){}}
   var LOGO='<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 19a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 19l-5-10V3"/><path d="M7.5 15h9"/></svg>';
-  function view(h){var o=$('accx');if(!o){o=document.createElement('div');o.id='accx';document.body.appendChild(o);requestAnimationFrame(function(){o.classList.add('on')})}o.innerHTML='<div class="ac">'+h+'</div>';return o}
+  function view(h){var o=$('accx');if(!o){o=document.createElement('div');o.id='accx';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');document.body.appendChild(o);requestAnimationFrame(function(){o.classList.add('on')})}document.body.classList.add('acc-lock');o.innerHTML='<div class="ac">'+h+'</div>';return o}
   function stopPoll(){if(POLL){clearInterval(POLL);POLL=null}}
-  function check(){return apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r.mode!=='on'||r.admin||r.status==='approved'){stopPoll();var o=$('accx');if(o){o.classList.remove('on');setTimeout(function(){location.reload()},150)}return}if(r.status!==ST)lock(r.status)},function(){})}
+  function check(){return apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r.mode!=='on'||r.admin||r.status==='approved'){stopPoll();var o=$('accx');document.body.classList.remove('acc-lock');if(o){o.classList.remove('on');setTimeout(function(){location.reload()},150)}return}if(r.status!==ST)lock(r.status)},function(){})}
+  function bindAdm(){
+    var lk=$('accAdmLk'),bx=$('accAdmBx'),cd=$('accAdmCd'),go=$('accAdmGo'),out=$('accAdmOut');
+    if(!lk||!bx)return;
+    lk.onclick=function(){bx.classList.toggle('hide');if(!bx.classList.contains('hide')&&cd)cd.focus()};
+    if(cd)cd.oninput=function(){if(out)out.textContent=''};
+    if(cd)cd.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();go&&go.click()}};
+    if(go)go.onclick=function(){
+      var c=(cd?cd.value:'').trim();
+      if(!c){if(out)out.textContent='Enter your admin code';return}
+      go.disabled=true;go.textContent='Signing in...';if(out)out.textContent='';
+      apiCall('coAdminLogin',[c]).then(function(u){
+        if(out)out.innerHTML='<a class="pb" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:8px" target="_top" href="'+E(u)+'">Open admin view</a>';
+        try{window.open(u,'_top')}catch(e){}
+      },function(e){
+        go.disabled=false;go.textContent='Sign in as admin';
+        if(out)out.textContent=String(e.message||e).replace(/^Error: /,'');
+      });
+    };
+  }
+  var ADM_HTML='<button type="button" class="adm-lk" id="accAdmLk">Admin sign-in</button><div id="accAdmBx" class="adm-bx hide"><label for="accAdmCd">Admin code</label><input id="accAdmCd" type="text" autocomplete="off" autocapitalize="characters" placeholder="Your admin code"><div class="er" id="accAdmOut" role="alert"></div><button type="button" class="sb" id="accAdmGo">Sign in as admin</button></div>';
   function lock(st){
     if(st===ST&&$('accx'))return;ST=st;stopPoll();
-    if(st==='removed'){wipe();view('<div class="lg">'+LOGO+'</div><h2>Access removed</h2><p>Your access to this app was removed. Please contact Ahmed if you think this is a mistake.</p>');return}
-    if(st==='pending'){view('<div class="lg">'+LOGO+'</div><h2>Request sent</h2><p>Waiting for Ahmed to approve your access. This screen updates by itself, you can leave it open.</p><div style="font-size:14px;color:var(--sub);margin-bottom:18px"><span class="pd"></span>Waiting for approval</div><button class="sb" id="accChk">Check now</button>');$('accChk').onclick=check;POLL=setInterval(function(){if(!document.hidden)check()},6000);return}
-    var o=view('<div class="lg">'+LOGO+'</div><h2>Request access</h2><p>Enter your email and your name. Ahmed will approve your access.</p><label for="accE">Email</label><input id="accE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@company.com"><label for="accN">Your name</label><input id="accN" type="text" autocomplete="name" placeholder="Full name"><div class="er" id="accEr"></div><button class="pb" id="accGo">Request access</button>');
+    if(st==='removed'){wipe();view('<div class="lg">'+LOGO+'</div><h2>Access removed</h2><p>Your access to this app was removed. Please contact Ahmed if you think this is a mistake.</p>'+ADM_HTML);bindAdm();return}
+    if(st==='pending'){view('<div class="lg">'+LOGO+'</div><h2>Request sent</h2><p>Waiting for Ahmed to approve your access. This screen updates by itself, you can leave it open.</p><div style="font-size:14px;color:var(--sub);margin-bottom:18px"><span class="pd"></span>Waiting for approval</div><button class="sb" id="accChk">Check now</button>'+ADM_HTML);$('accChk').onclick=check;bindAdm();POLL=setInterval(function(){if(!document.hidden)check()},6000);return}
+    var o=view('<div class="lg">'+LOGO+'</div><h2>Request access</h2><p>Enter your email and your name. Ahmed will approve your access.</p><label for="accE">Email</label><input id="accE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@company.com" required><label for="accN">Your name</label><input id="accN" type="text" autocomplete="name" placeholder="Full name" required><div class="er" id="accEr" role="alert"></div><button class="pb" id="accGo">Request access</button>'+ADM_HTML);
+    var emIn=$('accE'),nmIn=$('accN'),erEl=$('accEr');
+    function clrEr(){if(erEl)erEl.textContent=''}
+    if(emIn){emIn.oninput=clrEr;emIn.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();nmIn&&nmIn.focus()}}}
+    if(nmIn){nmIn.oninput=clrEr;nmIn.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();$('accGo')&&$('accGo').click()}}}
     $('accGo').onclick=function(){var b=$('accGo'),em=$('accE').value.trim(),nm=$('accN').value.trim(),er=$('accEr');er.textContent='';
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){er.textContent='Enter a valid email';return}
-      if(nm.length<2){er.textContent='Enter your name';return}
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){er.textContent='Enter a valid email';emIn&&emIn.focus();return}
+      if(nm.length<2){er.textContent='Enter your name';nmIn&&nmIn.focus();return}
       b.disabled=true;b.textContent='Sending...';
       apiCall('accessRegister',[em,nm]).then(function(r){try{localStorage.setItem('at',r.token)}catch(e){}ST='';lock('pending')},function(e){b.disabled=false;b.textContent='Request access';er.textContent=String(e.message||e).replace(/^Error: /,'')})}
+    bindAdm();
   }
   window.accessLock=lock;
   function start(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r&&r.ckey&&!r.admin){try{if(localStorage.getItem('wk')!==r.ckey){localStorage.setItem('wk',r.ckey);location.reload();return}}catch(e){}}if(r&&r.mode==='on'&&!r.admin&&r.status!=='approved')lock(r.status)},function(){})}
