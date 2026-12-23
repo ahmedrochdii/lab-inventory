@@ -23,7 +23,7 @@ html.dk .csTy{background:rgba(29,172,199,.22);color:#8fe3f2}
 html.dk .csTy.moa{background:rgba(230,150,40,.24);color:#ffcb85}
 </style>
 <base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"><meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0a7a5c"><script>(function(){try{var m=localStorage.getItem("dk")||"l";var d=m==="d"||(m==="a"&&matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dk");var t=document.querySelector("meta[name=theme-color]");if(t)t.setAttribute("content","#000")}}catch(e){}})()</script>
+<meta name="theme-color" content="#f5f5f7"><script>(function(){try{var m=localStorage.getItem("dk")||"l";var d=m==="d"||(m==="a"&&matchMedia("(prefers-color-scheme: dark)").matches);if(d){document.documentElement.classList.add("dk");var t=document.querySelector("meta[name=theme-color]");if(t)t.setAttribute("content","#000000")}}catch(e){}})()</script>
 <title>R&amp;D</title>
 <meta name="apple-mobile-web-app-title" content="R&amp;D">
 <style>
@@ -833,7 +833,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-23 10:35</span>
+  <span class="bld" id="bldH">build 2026-12-23 10:40</span>
 </section>
 
 <section id="check" class="hide">
@@ -851,7 +851,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-23 10:35</span>
+  <span class="bld" id="bld">build 2026-12-23 10:40</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1941,7 +1941,7 @@ var THEMES={green:['#0a7a5c','#e3f4ee','#10a37f','#0a6b52'],blue:['#0a63c9','#e3
 function setTheme(n){var t=THEMES[n];if(!t)return;var st=document.documentElement.style;st.setProperty('--ac',t[0]);st.setProperty('--g1',t[1]);st.setProperty('--h1',t[2]);st.setProperty('--h2',t[3]);st.setProperty('--acs',t[0]+'26');st.setProperty('--acs2',t[0]+'40')}
 function thMix(h,t,a){var c=[1,3,5].map(function(i){return parseInt(h.substr(i,2),16)});var o=c.map(function(v){return Math.round(v+(t-v)*a)});return '#'+o.map(function(v){return ('0'+v.toString(16)).slice(-2)}).join('')}
 function shareApp(){var u=location.origin+location.pathname;u=u.split("?")[0].split("#")[0];if(u.slice(-11)!=="/app/index.html"&&u.slice(-5)!=="/app/"){u=u.replace(/index\.html$/,"");if(u.slice(-1)!=="/")u+="/";}var ok=function(){var b=document.getElementById("shRow");if(b){var m=b.querySelector("small");if(m){var old=m.textContent;m.textContent="Link copied";setTimeout(function(){m.textContent=old},1600)}}};if(navigator.share){navigator.share({title:"Lab Material Tracker",url:u}).catch(function(){});return u}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok).catch(function(){window.prompt("Copy this link",u)});return u}window.prompt("Copy this link",u);return u}
-function thApply(t){if(!t||t.length<4)return;var st=document.documentElement.style;st.setProperty('--ac',t[0]);st.setProperty('--g1',t[1]);st.setProperty('--h1',t[2]);st.setProperty('--h2',t[3]);st.setProperty('--acs',t[0]+'26');st.setProperty('--acs2',t[0]+'40');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',document.documentElement.classList.contains('dk')?'#000':t[0]);window.thCalc&&thCalc()}
+function thApply(t){if(!t||t.length<4)return;var st=document.documentElement.style;st.setProperty('--ac',t[0]);st.setProperty('--g1',t[1]);st.setProperty('--h1',t[2]);st.setProperty('--h2',t[3]);st.setProperty('--acs',t[0]+'26');st.setProperty('--acs2',t[0]+'40');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',document.documentElement.classList.contains('dk')?'#000000':'#f5f5f7');window.thCalc&&thCalc()}
 var TH_SEL=null;
 function thPick(n){TH_SEL=THEMES[n];thApply(TH_SEL);$('thCustom').value=TH_SEL[0];$('thSt').textContent='Preview only. Tap Save to keep it.'}
 function thCustom(h){TH_SEL=[h,thMix(h,255,.88),thMix(h,255,.14),thMix(h,0,.14)];thApply(TH_SEL);$('thSt').textContent='Preview only. Tap Save to keep it.'}
@@ -3690,12 +3690,12 @@ function thCalc(){try{palDerive()}catch(e){}var de=document.documentElement,cs=g
 var l=[ac,h1].reduce(function(a,h){return a+thLum(thMix(h,0,dk?.5:0))},0)/2;var on=1.05/(l+.05)>=2.8?'#fff':'#10201a';
 var x=ac,i;if(!dk){for(i=0;i<14&&thLum(x)>.18;i++)x=thMix(x,0,.12)}else{for(i=0;i<14&&thLum(x)<.2;i++)x=thMix(x,255,.12)}
 de.style.setProperty('--on',on);de.style.setProperty('--acx',x)}
-function dkApply(){var m=dkMode(),d=m==='d'||(m==='a'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dk',d);var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',d?'#000':(getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#0a7a5c'));var b=$('dkb');if(b){b.setAttribute('data-e',d?'d':'l');b.setAttribute('data-m',m)}try{thCalc()}catch(e){}}
+function dkApply(){var m=dkMode(),d=m==='d'||(m==='a'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dk',d);var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',d?'#000000':'#f5f5f7');var b=$('dkb');if(b){b.setAttribute('data-e',d?'d':'l');b.setAttribute('data-m',m)}try{thCalc()}catch(e){}}
 function dkSet(m){try{localStorage.setItem('dk',m)}catch(e){}dkApply()}
 (function(){var b=$('dkb'),tm=0,lp=0;if(!b)return;
 b.addEventListener('pointerdown',function(){lp=0;clearTimeout(tm);tm=setTimeout(function(){lp=1;dkSet('a');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}},550)});
 ['pointerup','pointerleave','pointercancel'].forEach(function(n){b.addEventListener(n,function(){clearTimeout(tm)})});
-b.addEventListener('click',function(){if(lp){lp=0;return}var de=document.documentElement,nd=!de.classList.contains('dk');de.classList.toggle('dk',nd);try{b.setAttribute('data-e',nd?'d':'l');b.setAttribute('data-m',nd?'d':'l')}catch(e){}try{var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',nd?'#000':(getComputedStyle(de).getPropertyValue('--ac').trim()||'#0a7a5c'))}catch(e){}try{dkSet(nd?'d':'l')}catch(e){}})})();
+b.addEventListener('click',function(){if(lp){lp=0;return}var de=document.documentElement,nd=!de.classList.contains('dk');de.classList.toggle('dk',nd);try{b.setAttribute('data-e',nd?'d':'l');b.setAttribute('data-m',nd?'d':'l')}catch(e){}try{var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',nd?'#000000':'#f5f5f7')}catch(e){}try{dkSet(nd?'d':'l')}catch(e){}})})();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(dkMode()==='a')dkApply()})}catch(e){}
 dkApply();
 </script>
