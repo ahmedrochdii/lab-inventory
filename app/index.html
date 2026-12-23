@@ -3881,7 +3881,7 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
       bindAdm();POLL=setInterval(function(){if(!document.hidden)check()},6000);return
     }
     var defE='',defN='';try{defE=localStorage.getItem('whoEmail')||'';defN=localStorage.getItem('who1')||''}catch(e){}
-    var o=view('<div class="lg">'+LOGO+'</div><h2>Request access</h2><p>Enter your email and your name. Ahmed will approve your access.</p><label for="accE">Email</label><input id="accE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@company.com" value="'+E(defE)+'" required><label for="accN">Your name</label><input id="accN" type="text" autocomplete="name" placeholder="Full name" value="'+E(defN)+'" required><div class="er" id="accEr" role="alert"></div><button class="pb" id="accGo">Request access</button>'+ADM_HTML);
+    var o=view('<div class="lg">'+LOGO+'</div><h2>Request access</h2><p>Enter your email and your name. Ahmed will approve your access.</p><label for="accE">Email</label><input id="accE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@company.com" value="'+E(defE)+'" required><label for="accN">Your name</label><input id="accN" type="text" autocomplete="name" placeholder="Full name" value="'+E(defN)+'" required><div class="er" id="accEr" role="alert"></div><button class="pb" id="accGo">Request access</button><button type="button" class="sb" id="accCodeGo" onclick="accCodeStart()">I already have access</button>'+ADM_HTML);
     var emIn=$('accE'),nmIn=$('accN'),erEl=$('accEr');
     function clrEr(){if(erEl)erEl.textContent=''}
     if(emIn){emIn.oninput=clrEr;emIn.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();nmIn&&nmIn.focus()}}}
@@ -3891,6 +3891,38 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
       if(nm.length<2){er.textContent='Enter your name';nmIn&&nmIn.focus();return}
       b.disabled=true;b.textContent='Sending...';
       apiCall('accessRegister',[em,nm]).then(function(r){var cn=nm.split(' \u00b7 ')[0].trim()||nm;try{if(r&&r.token)localStorage.setItem('at',r.token);localStorage.setItem('atName',cn);localStorage.setItem('atEmail',em);localStorage.setItem('who1',cn);localStorage.setItem('whoEmail',em);if(r&&r.ckey)localStorage.setItem('wk',r.ckey)}catch(e){}syncProf(cn,em);if(r&&(r.ckey||r.admin||r.status==='approved')){stopPoll();var o=$('accx');document.body.classList.remove('acc-lock');if(o)o.classList.remove('on');setTimeout(function(){location.reload()},120);return}ST='';lock('pending')},function(e){b.disabled=false;b.textContent='Request access';er.textContent=String(e.message||e).replace(/^Error: /,'')})}
+    bindAdm();
+  }
+  window.accCodeStart=function(){
+    var eEl=$('accE'),erEl=$('accEr');
+    var em=eEl?String(eEl.value||'').trim():'';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){if(erEl)erEl.textContent='Enter your email first';if(eEl)eEl.focus();return}
+    function devId(){try{var d=localStorage.getItem('devId');if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('devId',d)}return d}catch(e){return ''}}
+    var b=$('accCodeGo');if(b){b.disabled=true;b.textContent='Sending...'}
+    apiCall('accessCodeRequest',[em,devId()]).then(function(){accCodeStep(em)},function(e){
+      var m=String((e&&e.message)||e).replace(/^Error: /,'');
+      if(b){b.disabled=false;b.textContent='I already have access'}
+      if(erEl)erEl.textContent=/Unknown call|ACCESS:|is not a function/i.test(m)?'Signing in by email code is not available yet. Use Request access.':m;
+    });
+  };
+  function accCodeStep(em){
+    var o=$('accx');if(!o)return;
+    o.innerHTML='<div class="ac"><div class="lg">'+LOGO+'</div><h2>Enter your code</h2><p>If that email already has access, a 6-digit code is on its way to it. It works once and expires in 10 minutes.</p><label for="accC">Code</label><input id="accC" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456"><div class="er" id="accEr" role="alert"></div><button class="pb" id="accV">Sign in</button><button type="button" class="sb" id="accBack">Back</button>'+ADM_HTML+'</div>';
+    var ci=$('accC'),er2=$('accEr'),b=$('accV');
+    if(ci){ci.focus();ci.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();if(b)b.click()}}}
+    var back=$('accBack');if(back)back.onclick=function(){ST='';lock('none')};
+    if(!b)return;
+    b.onclick=function(){
+      var code=(ci&&ci.value?String(ci.value):'').replace(/[^0-9]/g,'');
+      if(code.length!==6){if(er2)er2.textContent='Enter the 6-digit code';return}
+      function devId(){try{var d=localStorage.getItem('devId');if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('devId',d)}return d}catch(e){return ''}}
+      b.disabled=true;b.textContent='Checking...';
+      apiCall('accessCodeVerify',[em,code,devId()]).then(function(r){
+        try{if(r&&r.token)localStorage.setItem('at',r.token);localStorage.setItem('atEmail',em);if(r&&r.ckey)localStorage.setItem('wk',r.ckey)}catch(e){}
+        stopPoll();var x=$('accx');if(x)x.classList.remove('on');document.body.classList.remove('acc-lock');
+        setTimeout(function(){location.reload()},120);
+      },function(e){b.disabled=false;b.textContent='Sign in';if(er2)er2.textContent=String((e&&e.message)||e).replace(/^Error: /,'')});
+    };
     bindAdm();
   }
   window.accessLock=lock;
