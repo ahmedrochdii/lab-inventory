@@ -833,7 +833,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-23 11:05</span>
+  <span class="bld" id="bldH">build 2026-12-23 11:15</span>
 </section>
 
 <section id="check" class="hide">
@@ -851,7 +851,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-23 11:05</span>
+  <span class="bld" id="bld">build 2026-12-23 11:15</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1298,7 +1298,7 @@ window.addEventListener('online',function(){if(qGet().length)qRun(1)});
 window.addEventListener('load',function(){qDot()});
 
 /* ---- add outbox: the entry is saved on this phone first, then sent in the background ---- */
-var AQBUSY=0,AQLIST=[],AQFL=0;
+var AQBUSY=0,AQLIST=[],AQFL=0,AQMSG='',AQIV=null,AQVER=0;
 function aqAll(){return offIdb().then(function(db){return new Promise(function(res,rej){try{var rq=db.transaction('outbox','readonly').objectStore('outbox').getAll();rq.onsuccess=function(){res((rq.result||[]).slice().sort(function(x,y){return (x.ts||0)-(y.ts||0)}))};rq.onerror=function(){rej(rq.error)}}catch(e){rej(e)}})})}
 function aqPut(e){return offIdb().then(function(db){return new Promise(function(res,rej){try{var rq=db.transaction('outbox','readwrite').objectStore('outbox').put(e);rq.onsuccess=function(){res(e)};rq.onerror=function(){rej(rq.error)}}catch(x){rej(x)}})})}
 function aqDel(id){return offIdb().then(function(db){return new Promise(function(res,rej){try{var rq=db.transaction('outbox','readwrite').objectStore('outbox').delete(id);rq.onsuccess=function(){res(1)};rq.onerror=function(){rej(rq.error)}}catch(x){rej(x)}})})}
@@ -1314,12 +1314,13 @@ function aqChip(msg,kind){
  b.innerHTML=(kind==='busy'?'<span class="dot"></span>':'')+'<span>'+esc(msg)+'</span>';
  b.onclick=function(){aqSheet()};
 }
-function aqFlash(t){aqChip(t,'ok');clearTimeout(AQFL);AQFL=setTimeout(function(){aqPaint()},1900)}
+function aqFlash(t){aqChip(t,'ok');clearTimeout(AQFL);AQFL=setTimeout(function(){aqPaint()},2400)}
 function aqPaint(){
  return aqAll().then(function(a){
   AQLIST=a;
   if(document.getElementById('aqS')){aqChip('');return}
-  if(AQBUSY){aqChip('Sending\u2026','busy');return}
+  if(AQBUSY){aqChip(AQMSG||'Sending\u2026','busy');return}
+  if(AQVER){aqChip('Checking tracker\u2026','busy');return}
   var q=aqN(a,'q'),u=aqN(a,'?'),c=aqN(a,'code'),b=aqN(a,'bad');
   if(u){aqChip('Not sure it saved \u00b7 '+u+' \u00b7 tap to check','err');return}
   if(c){aqChip('Needs a code \u00b7 '+c+' \u00b7 tap','wait');return}
@@ -1330,28 +1331,79 @@ function aqPaint(){
 }
 var AQ_BAD=/^(Bad material|Name is required|Name and Lot|Lot appears twice|Daily limit|Photo too large|COA too large|No photo|No COA|ACCESS:|Admin only|Not allowed|Unknown call|Not found|not found|Material not found|Sheet not found|Tracker sheets|Code must|Quantity cell|Balance cell|Unit mismatch|Taken By|No settings sheet|bad key|bad id|bad decision|Bad list)/;
 function aqFirst(a){for(var i=0;i<a.length;i++){if(a[i].st==='q')return a[i]}return null}
+function aqMatchRow(e,rows){
+ var p=e&&e.p||{};
+ var lk=typeof lotKey==='function'?lotKey(p.lot||''):'';
+ var nk=typeof tok==='function'?tok(p.name||''):'';
+ var nl=typeof norm==='function'?norm(p.lot||''):String(p.lot||'').trim().toLowerCase();
+ var genericLot=!lk||lk==='l:na'||lk==='l:none'||lk==='l:n/a';
+ for(var i=0;i<(rows||[]).length;i++){
+  var r=rows[i];if(!r)continue;
+  var rlk=typeof lotKey==='function'?lotKey(r.l||''):'';
+  if(!genericLot&&rlk&&rlk===lk)return r;
+  if(genericLot&&nk&&(typeof tok==='function'?tok(r.n||''):'')===nk&&(typeof norm==='function'?norm(r.l||''):'')===nl)return r;
+ }
+ return null;
+}
+function aqVerify(){
+ if(AQVER||navigator.onLine===false)return Promise.resolve(0);
+ return aqAll().then(function(a){
+  var unk=a.filter(function(e){return e.st==='?'&&e.own});
+  if(!unk.length)return 0;
+  AQVER=1;aqPaint();aqSheetRe();
+  return apiCall('getInventory',[]).then(function(rows){
+   AQVER=0;
+   if(Array.isArray(rows)){
+    INV=rows;
+    try{localStorage.setItem('inv1',JSON.stringify(rows));localStorage.setItem('inv1t',String(Date.now()))}catch(x){}
+    try{offUi();stats();offHome();if($('sum'))$('sum').textContent=rows.length+' materials in the tracker';doSearch()}catch(x){}
+   }
+   var confirmed=0;
+   return Promise.all(unk.map(function(e){
+    var hit=aqMatchRow(e,rows||[]);
+    if(hit){confirmed++;return aqDel(e.id)}
+    e.verifiedMiss=1;return aqPut(e);
+   })).then(function(){
+    if(confirmed){aqFlash(confirmed===1?'Already saved in tracker':'Already saved in tracker ('+confirmed+')')}
+    else{aqPaint()}
+    aqSheetRe();
+    return confirmed;
+   });
+  },function(){AQVER=0;aqPaint();aqSheetRe();return 0});
+ }).catch(function(){AQVER=0;return 0});
+}
 function aqRun(){
  if(AQBUSY)return;
  aqAll().then(function(a){
   var st=a.filter(function(e){return e.st==='s'});
   if(!st.length)return a;
-  return Promise.all(st.map(function(e){e.st='?';e.msg='The app closed before the reply came back.';return aqPut(e)})).then(function(){return aqAll()});
+  return Promise.all(st.map(function(e){e.st='?';e.verifiedMiss=0;e.msg='The app closed before the reply came back.';return aqPut(e)})).then(function(){return aqAll()});
  }).then(function(a){
+  var hasUnk=a.some(function(e){return e.st==='?'&&e.own&&!e.verifiedMiss});
   var e=aqFirst(a);
-  if(!e){aqPaint();return}
+  if(!e){aqPaint();if(hasUnk)aqVerify();return}
   if(navigator.onLine===false){aqPaint();return}
-  AQBUSY=1;e.st='s';return aqPut(e).then(function(){aqChip('Sending\u2026','busy');aqSend(e)});
+  AQBUSY=1;e.st='s';e.verifiedMiss=0;
+  return aqPut(e).then(function(){aqSend(e);if(hasUnk)setTimeout(aqVerify,1200)});
  }).catch(function(){AQBUSY=0});
 }
 function aqSend(e){
- var p=e.p||{},done=0,tmo=null;
+ var p=e.p||{},timedOut=0,settled=0,tmo=null,t0=Date.now();
  var bytes=0;
  try{(p.photos||[]).forEach(function(ph){bytes+=Math.round(String(ph&&ph.b64||'').length*0.75)});if(p.coa&&p.coa.b64)bytes+=Math.round(String(p.coa.b64).length*0.75)}catch(x){}
  var kb=bytes?Math.max(1,Math.round(bytes/1024)):0;
- aqChip(kb?('Sending ('+kb+' KB)\u2026'):'Sending\u2026','busy');
- tmo=setTimeout(function(){bad('Connection timed out. Tap to retry.')},45000);
+ var base=kb?('Sending ('+kb+' KB)'):'Sending';
+ function stopUi(){if(AQIV){clearInterval(AQIV);AQIV=null}if(tmo){clearTimeout(tmo);tmo=null}AQMSG=''}
+ function tick(){var sc=Math.max(0,Math.round((Date.now()-t0)/1000));AQMSG=sc>=2?(base+' \u00b7 '+sc+'s'):(base+'\u2026');if(!document.getElementById('aqS'))aqChip(AQMSG,'busy')}
+ stopUi();tick();AQIV=setInterval(tick,1000);
+ tmo=setTimeout(function(){
+  if(settled)return;
+  timedOut=1;stopUi();AQBUSY=0;
+  e.st='?';e.verifiedMiss=0;e.msg='Server took longer than expected \u2014 checking tracker automatically.';
+  aqPut(e).then(function(){aqPaint();aqSheetRe();setTimeout(aqVerify,1200)});
+ },110000);
  function good(r){
-  if(done)return;done=1;if(tmo){clearTimeout(tmo);tmo=null}
+  if(settled)return;settled=1;stopUi();
   if(r&&r.needCode){AQBUSY=0;e.st='code';e.msg=String(r.proposed||'');e.basis=String(r.basis||'');return aqPut(e).then(function(){aqPaint();aqSheetRe()})}
   AQBUSY=0;
   aqDel(e.id).then(function(){
@@ -1362,33 +1414,38 @@ function aqSend(e){
   });
  }
  function bad(err){
-  if(done)return;done=1;if(tmo){clearTimeout(tmo);tmo=null}
+  if(settled||timedOut)return;settled=1;stopUi();
   AQBUSY=0;var m=String((err&&err.message)||err||'');
-  if(AQ_BAD.test(m)){e.st='bad';e.msg=m}else{e.st='?';e.msg=m||'No reply from the server.'}
-  aqPut(e).then(function(){aqPaint();aqSheetRe();if(e.st==='bad')setTimeout(aqRun,120)});
+  if(AQ_BAD.test(m)){e.st='bad';e.msg=m}else{e.st='?';e.verifiedMiss=0;e.msg=m||'No reply from the server.'}
+  aqPut(e).then(function(){aqPaint();aqSheetRe();if(e.st==='bad')setTimeout(aqRun,120);else if(e.own)setTimeout(aqVerify,1500)});
  }
  try{
   if(e.own&&ADMIN_KEY){google.script.run.withSuccessHandler(good).withFailureHandler(bad).submitAdmin(ADMIN_KEY,p)}
   else{google.script.run.withSuccessHandler(good).withFailureHandler(bad).submitPending(p)}
  }catch(x){bad(x)}
 }
-function aqRetry(id){aqAll().then(function(a){var e=null;a.forEach(function(x){if(x.id===id)e=x});if(!e)return;e.st='q';e.msg='';return aqPut(e).then(function(){aqPaint();aqSheetRe();aqRun()})})}
+function aqRetry(id){aqAll().then(function(a){var e=null;a.forEach(function(x){if(x.id===id)e=x});if(!e)return;e.st='q';e.msg='';e.verifiedMiss=0;return aqPut(e).then(function(){aqPaint();aqSheetRe();aqRun()})})}
 function aqDrop(id){aqDel(id).then(function(){aqPaint();aqSheetRe();aqRun()})}
 function aqCode(id){
  var el=document.getElementById('aqIn_'+id),v=String((el&&el.value)||'').trim().toUpperCase();
  if(!/^[AEP]\d{3}\.\d{2}$/.test(v)){if(el){el.focus();el.style.borderColor='#e0564f'}return}
- aqAll().then(function(a){var e=null;a.forEach(function(x){if(x.id===id)e=x});if(!e)return;e.p=e.p||{};e.p.code=v;e.p.codeOk=true;e.st='q';e.msg='';return aqPut(e).then(function(){aqPaint();aqSheetRe();aqRun()})});
+ aqAll().then(function(a){var e=null;a.forEach(function(x){if(x.id===id)e=x});if(!e)return;e.p=e.p||{};e.p.code=v;e.p.codeOk=true;e.st='q';e.msg='';e.verifiedMiss=0;return aqPut(e).then(function(){aqPaint();aqSheetRe();aqRun()})});
 }
 function aqSay(html){try{var a=document.getElementById('add'),st=$('aStatus');if(!a||!st||a.classList.contains('hide'))return;if(String(st.textContent||'').trim())return;st.innerHTML=html}catch(e){}}
 function aqClose(){var d=document.getElementById('aqS');if(d&&d.parentNode)d.parentNode.removeChild(d);aqPaint()}
-function aqSheetRe(){if(document.getElementById('aqS'))aqSheet()}
+function aqSheetRe(){if(document.getElementById('aqS'))aqSheet(1)}
 function aqRow(e){
  var p=e.p||{},t='';
  try{t=new Date(e.ts||Date.now()).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}catch(x){}
  var st,cls='',bt='';
- if(e.st==='s'){st='Sending\u2026'}
- else if(e.st==='?'){st='Not sure it saved';cls=' bad';
-  bt='<div class="row"><button class="btn alt" onclick="aqDrop(\''+e.id+'\')">Remove</button><button class="btn alt" onclick="aqRetry(\''+e.id+'\')">Send again</button></div><div class="aqM">The reply never came back. Check the tracker first: if the row is there, remove this; if it is not, send it again.</div>'}
+ if(e.st==='s'){st=AQMSG||'Sending\u2026'}
+ else if(e.st==='?'){
+  if(AQVER&&e.own){st='Checking tracker\u2026';bt='<div class="aqM">Checking if this material is already saved in the tracker\u2026</div>'}
+  else if(e.verifiedMiss){st='Not saved yet';cls=' bad';
+   bt='<div class="row"><button class="btn alt" onclick="aqDrop(\''+e.id+'\')">Remove</button><button class="btn" onclick="aqRetry(\''+e.id+'\')">Send again</button></div><div class="aqM">Checked the tracker: not there yet.'+(e.msg?' ('+esc(e.msg)+')':'')+'</div>'}
+  else{st='Not sure it saved';cls=' bad';
+   bt='<div class="row"><button class="btn alt" onclick="aqDrop(\''+e.id+'\')">Remove</button><button class="btn alt" onclick="aqRetry(\''+e.id+'\')">Send again</button></div><div class="aqM">'+(e.msg?esc(e.msg)+' ':'')+'Tap Check tracker or Send again.</div>'}
+ }
  else if(e.st==='bad'){st='Not saved: '+esc(e.msg||'rejected');cls=' bad';
   bt='<div class="row"><button class="btn alt" onclick="aqDrop(\''+e.id+'\')">Remove</button></div>'}
  else if(e.st==='code'){st='Needs a material code';cls=' bad';
@@ -1396,17 +1453,27 @@ function aqRow(e){
  else{st='Waiting to send'}
  return '<div class="aqRow"><div class="aqH"><b>'+esc(p.name||'Untitled')+'</b><small>'+esc(t)+'</small></div><div class="aqL">Lot '+esc(p.lot||'')+(p.qty?' \u00b7 '+esc(String(p.qty))+' '+esc(p.unit||''):'')+'</div><span class="aqSt'+cls+'">'+st+'</span>'+bt+'</div>';
 }
-function aqSheet(){
+function aqSheet(noAuto){
  aqAll().then(function(a){
   var old=document.getElementById('aqS');if(old&&old.parentNode)old.parentNode.removeChild(old);
   var d=document.createElement('div');d.id='aqS';
+  var hasUnk=a.some(function(e){return e.st==='?'&&e.own});
   var rows=a.length?a.map(aqRow).join(''):'<p class="muted">Nothing waiting. Everything you registered has been sent.</p>';
-  d.innerHTML='<div class="bk" onclick="aqClose()"></div><div class="sh"><h3>Waiting to send</h3><p class="muted" style="margin:0 0 10px">These are saved on this phone. They send by themselves when the connection is back.</p><div id="aqL">'+rows+'</div><button class="btn" onclick="aqGo()">Send all now</button><button class="btn alt" onclick="aqClose()">Close</button></div>';
+  var chkBtn=hasUnk?'<button class="btn alt" onclick="aqVerify()">'+(AQVER?'Checking tracker\u2026':'Check tracker now')+'</button>':'';
+  d.innerHTML='<div class="bk" onclick="aqClose()"></div><div class="sh"><h3>Waiting to send</h3><p class="muted" style="margin:0 0 10px">These are saved on this phone. They send by themselves when the connection is back.</p><div id="aqL">'+rows+'</div>'+chkBtn+'<button class="btn" onclick="aqGo()">Send all now</button><button class="btn alt" onclick="aqClose()">Close</button></div>';
   document.body.appendChild(d);aqChip('');
+  if(!noAuto&&hasUnk&&!AQVER)aqVerify();
  }).catch(function(){});
 }
-function aqGo(){aqRun();setTimeout(aqSheetRe,400)}
-window.addEventListener('online',function(){aqRun()});
+function aqGo(){
+ aqAll().then(function(a){
+  var unv=a.filter(function(e){return e.st==='?'&&e.own&&!e.verifiedMiss});
+  if(unv.length){return aqVerify().then(function(){aqRun();setTimeout(aqSheetRe,300)})}
+  var miss=a.filter(function(e){return e.st==='?'&&(e.verifiedMiss||!e.own)});
+  return Promise.all(miss.map(function(e){e.st='q';e.msg='';e.verifiedMiss=0;return aqPut(e)})).then(function(){aqRun();setTimeout(aqSheetRe,300)});
+ }).catch(function(){aqRun();setTimeout(aqSheetRe,300)});
+}
+window.addEventListener('online',function(){aqRun();setTimeout(aqVerify,800)});
 window.addEventListener('load',function(){setTimeout(function(){aqPaint();aqRun()},900)});
 
 
