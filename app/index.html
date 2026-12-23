@@ -833,7 +833,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-23 10:55</span>
+  <span class="bld" id="bldH">build 2026-12-23 11:05</span>
 </section>
 
 <section id="check" class="hide">
@@ -851,7 +851,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-23 10:50</span>
+  <span class="bld" id="bld">build 2026-12-23 11:05</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1344,8 +1344,14 @@ function aqRun(){
  }).catch(function(){AQBUSY=0});
 }
 function aqSend(e){
- var p=e.p||{};
+ var p=e.p||{},done=0,tmo=null;
+ var bytes=0;
+ try{(p.photos||[]).forEach(function(ph){bytes+=Math.round(String(ph&&ph.b64||'').length*0.75)});if(p.coa&&p.coa.b64)bytes+=Math.round(String(p.coa.b64).length*0.75)}catch(x){}
+ var kb=bytes?Math.max(1,Math.round(bytes/1024)):0;
+ aqChip(kb?('Sending ('+kb+' KB)\u2026'):'Sending\u2026','busy');
+ tmo=setTimeout(function(){bad('Connection timed out. Tap to retry.')},45000);
  function good(r){
+  if(done)return;done=1;if(tmo){clearTimeout(tmo);tmo=null}
   if(r&&r.needCode){AQBUSY=0;e.st='code';e.msg=String(r.proposed||'');e.basis=String(r.basis||'');return aqPut(e).then(function(){aqPaint();aqSheetRe()})}
   AQBUSY=0;
   aqDel(e.id).then(function(){
@@ -1356,6 +1362,7 @@ function aqSend(e){
   });
  }
  function bad(err){
+  if(done)return;done=1;if(tmo){clearTimeout(tmo);tmo=null}
   AQBUSY=0;var m=String((err&&err.message)||err||'');
   if(AQ_BAD.test(m)){e.st='bad';e.msg=m}else{e.st='?';e.msg=m||'No reply from the server.'}
   aqPut(e).then(function(){aqPaint();aqSheetRe();if(e.st==='bad')setTimeout(aqRun,120)});
@@ -1430,7 +1437,7 @@ function qHist(i){var r=LAST[i];if(!r||document.getElementById('sheet'))return;
  var d=document.createElement('div');d.id='sheet';
  d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Quantity history</h3><p class="muted" style="margin:0 0 10px">'+esc(r.n)+' &middot; Lot '+esc(r.l)+'</p><div id="qhL"><span class="sp"></span></div><button class="btn alt" onclick="closeSheet()">Close</button></div>';
  document.body.appendChild(d);QH={n:tNorm(r.n),l:tNorm(r.l),el:'qhL'};loadTakes()}
-function whoGet(){try{return localStorage.getItem('who1')||''}catch(e){return ''}}
+function whoGet(){try{return String(localStorage.getItem('who1')||'').split(' \u00b7 ')[0].trim()}catch(e){return ''}}
 function whoUi(){var e=$('whoLine'),w=whoGet();if(e)e.innerHTML=w?'Name on this phone: <b>'+esc(w)+'</b> &middot; <a href="#" onclick="whoEdit();return false" style="color:var(--acx)">change</a>':'<a href="#" onclick="whoEdit();return false" style="color:var(--acx)">Set your name</a> (used for Add and Take)';var b=$('aBy');if(b&&!b.value)b.value=w}
 function whoEdit(){var e=$('whoLine');e.innerHTML='<input id="whoIn" value="'+esc(whoGet())+'" style="width:60%;display:inline-block;margin:0;padding:8px 10px;font-size:15px"> <button class="btn" style="display:inline-block;width:auto;margin:0;padding:8px 14px;font-size:14px" onclick="whoSave()">Save</button>';$('whoIn').focus()}
 function whoSave(){var v=$('whoIn').value.trim();try{localStorage.setItem('who1',v)}catch(e){}var b=$('aBy');if(b)b.value=v;whoUi()}
@@ -2549,9 +2556,9 @@ function ckFile(f){return new Promise(function(res){
     fr.readAsDataURL(f);
   }
   var isHeic=f&&(isHeicMime(f.type)||/\.hei[cf]$/i.test(f.name||''));
-  if(f&&!isHeic&&f.size>380*1024){
-    shrink(f,1500).then(function(c){
-      var d=c.toDataURL('image/jpeg',0.82).split(',')[1];
+  if(f&&!isHeic&&f.size>180*1024){
+    shrink(f,1280).then(function(c){
+      var d=c.toDataURL('image/jpeg',0.78).split(',')[1];
       if(!d||d.length>14000000)return raw();
       gemRead2(d,'image/jpeg').then(function(g){res({g:g,f:f})});
     },raw);
@@ -2720,8 +2727,8 @@ function finishRead(idx,resolve){
 }
 function gemPrep(c){var o=c;try{o=enhance(c)||c}catch(e){o=c}return o}
 function gemRead2s(f,b64,mt,setKb){
-  if(!f||f.size<450000)return gemRead2(b64,mt);
-  return shrink(f,1500).then(function(c){var d=c.toDataURL('image/jpeg',0.82).split(',')[1];if(d&&d.length<b64.length){setKb(Math.round(d.length*.75/1024));return gemRead2(d,'image/jpeg')}return gemRead2(b64,mt)},function(){return gemRead2(b64,mt)});
+  if(!f||f.size<250000)return gemRead2(b64,mt);
+  return shrink(f,1280).then(function(c){var d=c.toDataURL('image/jpeg',0.78).split(',')[1];if(d&&d.length<b64.length){setKb(Math.round(d.length*.75/1024));return gemRead2(d,'image/jpeg')}return gemRead2(b64,mt)},function(){return gemRead2(b64,mt)});
 }
 function gemRead2(b64,mt){
   var dl=Date.now()+55000;
@@ -2746,10 +2753,10 @@ var PWHY={};
 function addRaw(f,err){
   if(f&&f.__preB64)return addRaw0(f,err);
   var isHeic=f&&(isHeicMime(f.type)||/\.hei[cf]$/i.test(f.name||''));
-  var needCmp=f&&!isHeic&&f.size>380*1024;
+  var needCmp=f&&!isHeic&&f.size>180*1024;
   if(!needCmp)return addRaw0(f,err);
   $('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Preparing photo...</div>';
-  return shrink(f,1600).then(function(c){return new Promise(function(r){c.toBlob(function(b){r(b)},'image/jpeg',0.84)})}).then(function(b){
+  return shrink(f,1280).then(function(c){return new Promise(function(r){c.toBlob(function(b){r(b)},'image/jpeg',0.78)})}).then(function(b){
     if(!b||!b.size||b.size>=f.size)return addRaw0(f,err);
     return addRaw0(new File([b],'label.jpg',{type:'image/jpeg'}),err)
   },function(){return addRaw0(f,err)});
@@ -3050,7 +3057,7 @@ function sendAdd(){
   if(coaSt('a').busy){$('aStatus').innerHTML='<div class="msg info">Wait for the certificate page to finish processing.</div>';return}
   try{var _cp=coaPayload('a');if(_cp){if(_cp.b64.length*0.75>COAMAX){$('aStatus').innerHTML='<div class="msg err">The certificate PDF is over 20 MB.</div>';return}p.coa=_cp;p.coaRetest=$('aCoaRT').checked}}catch(e){$('aStatus').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';return}
   if(!p.name.trim()||!p.lot.trim()){$('aStatus').innerHTML='<div class="msg err">Material name and Lot/QC are required.</div>';return}
-  hLog('add',p.name,p.lot);try{if(p.by)localStorage.setItem('who1',p.by)}catch(e){}
+  hLog('add',p.name,p.lot);try{var _bn=String(p.by||'').split(' \u00b7 ')[0].trim();if(_bn)localStorage.setItem('who1',_bn)}catch(e){}
   var qe={id:'ad'+rid1(),ts:Date.now(),p:p,own:!!(ADMIN_KEY&&(IS_OWNER||ADMIN_NAME)),st:'q',msg:''};
   p.rid=qe.id;
   $('aSend').disabled=true;$('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Saving on this phone...</div>';
@@ -3437,7 +3444,7 @@ function coaReset(p){COAS[p]={pages:[],pdf:null,busy:0};coaRender(p);var c=$(p+'
 function coaPayload(p){var s=coaSt(p);if(s.pdf)return {b64:s.pdf.b64,mime:'application/pdf',pages:0};if(!s.pages.length)return null;
   var pdf=coaBuildPdf(s.pages.map(function(g){return g.useClean?g.clean:g.orig}));return {b64:coaB64(pdf),mime:'application/pdf',pages:s.pages.length}}
 function coaB64(u8){var s='',i=0,n=u8.length;while(i<n){s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));i+=0x8000}return btoa(s)}
-function coaDataBytes(c){var d=c.toDataURL('image/jpeg',0.93).split(',')[1],b=atob(d),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function coaDataBytes(c){var d=c.toDataURL('image/jpeg',0.80).split(',')[1],b=atob(d),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 // minimal PDF writer: one full-size JPEG per page (DCTDecode), no extra compression
 function coaBuildPdf(canvases){
   var enc=function(s){var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u};
@@ -3584,7 +3591,7 @@ function sendCert(key,rt){
   var pl;try{pl=coaPayload('c')}catch(e){certMsg('<div class="msg err">'+esc(e.message||e)+'</div>');return}
   if(!pl){certMsg('<div class="msg err">Scan or attach the certificate first.</div>');return}
   if(pl.b64.length*0.75>COAMAX){certMsg('<div class="msg err">The PDF is over 20 MB.</div>');return}
-  var by=$('cBy').value.trim();try{if(by)localStorage.setItem('who1',by)}catch(e){}
+  var by=$('cBy').value.trim();try{var _cn=by.split(' \u00b7 ')[0].trim();if(_cn)localStorage.setItem('who1',_cn)}catch(e){}
   var p={rm:rm,lot:lot,name:$('cName').value.trim(),coa:pl,by:by,key:key||''};
   if(rt===true||(rt===undefined&&$('cCoaRT').checked))p.retest=true;
   $('cGo').disabled=true;certMsg('<div class="msg info"><span class="sp"></span>Sending...</div>');
@@ -3628,8 +3635,8 @@ function smartScan(inp){
     fr.onerror=function(){smartRoute('coa',null)};fr.readAsDataURL(f);return}
   SMART_F=imgs;
   to=setTimeout(function(){fail('slow')},30000);
-  shrink(imgs[0],1500).then(function(c){
-    var b=c.toDataURL('image/jpeg',0.84).split(',')[1];
+  shrink(imgs[0],1280).then(function(c){
+    var b=c.toDataURL('image/jpeg',0.78).split(',')[1];
     if(b&&imgs[0]){imgs[0].__preB64=b;imgs[0].__preGem=gemRead2(b,'image/jpeg')}
     google.script.run.withSuccessHandler(function(r){clearTimeout(to);if(done)return;done=true;if(r&&r.ok)smartAsk(r,'');else smartAsk(null,(r&&r.error)||'fail')}).withFailureHandler(function(){clearTimeout(to);fail('fail')}).geminiKind(b,'image/jpeg')
   },function(){clearTimeout(to);fail('img')})}
@@ -3772,7 +3779,7 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
       if(typeof window.pfSyncBtn==='function')window.pfSyncBtn();
     }catch(e){}
   }
-  function check(){return apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r&&(r.name||r.email))syncProf(r.name,r.email);if(r.mode!=='on'||r.admin||r.status==='approved'){stopPoll();var o=$('accx');document.body.classList.remove('acc-lock');if(o){o.classList.remove('on');setTimeout(function(){location.reload()},150)}return}if(r.status!==ST)lock(r.status)},function(){})}
+  function check(){return apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r&&r.ckey){try{localStorage.setItem('wk',r.ckey)}catch(e){}}if(r&&(r.name||r.email))syncProf(r.name,r.email);if(r.mode!=='on'||r.admin||r.ckey||r.status==='approved'){stopPoll();var o=$('accx');document.body.classList.remove('acc-lock');if(o){o.classList.remove('on');setTimeout(function(){location.reload()},150)}return}if(r.status!==ST)lock(r.status)},function(){})}
   function bindAdm(){
     var lk=$('accAdmLk'),bx=$('accAdmBx'),cd=$('accAdmCd'),go=$('accAdmGo'),out=$('accAdmOut');
     if(!lk||!bx)return;
@@ -3816,11 +3823,11 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){er.textContent='Enter a valid email';emIn&&emIn.focus();return}
       if(nm.length<2){er.textContent='Enter your name';nmIn&&nmIn.focus();return}
       b.disabled=true;b.textContent='Sending...';
-      apiCall('accessRegister',[em,nm]).then(function(r){try{localStorage.setItem('at',r.token);localStorage.setItem('atName',nm);localStorage.setItem('atEmail',em);localStorage.setItem('who1',nm);localStorage.setItem('whoEmail',em)}catch(e){}syncProf(nm,em);ST='';lock('pending')},function(e){b.disabled=false;b.textContent='Request access';er.textContent=String(e.message||e).replace(/^Error: /,'')})}
+      apiCall('accessRegister',[em,nm]).then(function(r){var cn=nm.split(' \u00b7 ')[0].trim()||nm;try{if(r&&r.token)localStorage.setItem('at',r.token);localStorage.setItem('atName',cn);localStorage.setItem('atEmail',em);localStorage.setItem('who1',cn);localStorage.setItem('whoEmail',em);if(r&&r.ckey)localStorage.setItem('wk',r.ckey)}catch(e){}syncProf(cn,em);if(r&&(r.ckey||r.admin||r.status==='approved')){stopPoll();var o=$('accx');document.body.classList.remove('acc-lock');if(o)o.classList.remove('on');setTimeout(function(){location.reload()},120);return}ST='';lock('pending')},function(e){b.disabled=false;b.textContent='Request access';er.textContent=String(e.message||e).replace(/^Error: /,'')})}
     bindAdm();
   }
   window.accessLock=lock;
-  function start(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r&&r.ckey&&!r.admin){try{if(localStorage.getItem('wk')!==r.ckey){localStorage.setItem('wk',r.ckey);location.reload();return}}catch(e){}}if(r&&(r.name||r.email))syncProf(r.name,r.email);if(r&&r.mode==='on'&&!r.admin&&r.status!=='approved')lock(r.status)},function(){})}
+  function start(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r&&r.ckey){try{if(localStorage.getItem('wk')!==r.ckey){localStorage.setItem('wk',r.ckey);location.reload();return}}catch(e){}}if(r&&(r.name||r.email))syncProf(r.name,r.email);if(r&&r.mode==='on'&&!r.admin&&!r.ckey&&r.status!=='approved')lock(r.status)},function(){})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
   // ---- owner: users page ----
   var MODE='off';
@@ -4547,9 +4554,10 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
  function E(t,a){var e=document.createElement(t);for(var k in a)e.setAttribute(k,a[k]);return e}
  function G(k){try{return localStorage.getItem(k)||''}catch(e){return ''}}
  function S(k,v){try{localStorage.setItem(k,v)}catch(e){}}
- window.pfBy=function(){var n=G('who1').trim(),p=G('whoPhone').trim(),m=G('whoEmail').trim(),r=n;
-   if(p)r+=(r?' \u00b7 ':'')+p; if(m)r+=(r?' \u00b7 ':'')+m; return r.slice(0,60)};
- function fill(){var v=pfBy();if(!v)return;['aBy','cBy','tkWho'].forEach(function(id){var e=document.getElementById(id);if(e&&!e.value.trim())e.value=v})}
+ function cleanName(s){return String(s||'').split(' \u00b7 ')[0].trim()}
+ (function(){var raw=G('who1');if(raw&&raw.indexOf(' \u00b7 ')>=0){var cl=cleanName(raw);if(cl)S('who1',cl)}})();
+ window.pfBy=function(){return cleanName(G('who1')||window.ADMIN_NAME||'')};
+ function fill(){var v=pfBy();if(!v)return;['aBy','cBy','tkWho'].forEach(function(id){var e=document.getElementById(id);if(e&&(!e.value.trim()||e.value.indexOf(' \u00b7 ')>=0))e.value=v})}
  window.pfFill=fill;
  var css=document.createElement('style');
  css.textContent='header{position:relative}'
@@ -4576,7 +4584,7 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
  var b=E('button',{id:'pfBtn',type:'button','aria-label':'My details'});
  b.innerHTML=ICON;
  function syncBtn(){
-   var n=(G('who1')||window.ADMIN_NAME||'').trim(),rl=document.body.getAttribute('data-rl')||'';
+   var n=cleanName(G('who1')||window.ADMIN_NAME||''),rl=document.body.getAttribute('data-rl')||'';
    if(n){
      var pts=n.split(/\s+/).filter(Boolean);
      var ini=(pts.length>=2?(pts[0][0]+pts[pts.length-1][0]):n.slice(0,2)).toUpperCase();
@@ -4593,16 +4601,16 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
  if(hd){b.onclick=function(){pfOpen()};hd.insertBefore(b,hd.firstChild);syncBtn()}
  var sh=E('div',{id:'pfSh'});sh.innerHTML='<div id="pfScrim" onclick="pfClose()"></div><div id="pfCard"><h3>My details</h3><div id="pfWho"><span id="pfWhoTxt"></span><button type="button" id="pfOut" onclick="pfSignOut()">Sign out</button></div><p>Saved on this phone only. Your name fills itself in on Add, Take and Certificate, and these details go with everything you send.</p><label for="pfN">Name</label><input id="pfN" autocomplete="name" placeholder="Your name"><label for="pfE">Email</label><input id="pfE" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com"><label for="pfP">WhatsApp number</label><input id="pfP" type="tel" inputmode="tel" autocomplete="tel" placeholder="+20 101 510 9732"><div id="pfPrev"></div><div id="pfMsg"></div><div class="pfrow"><button class="btn" type="button" onclick="pfSave()">Save</button><button class="btn alt" type="button" onclick="pfClose()">Close</button></div></div>';
  document.body.appendChild(sh);
- function prev(){var n=document.getElementById('pfN'),e=document.getElementById('pfE'),p=document.getElementById('pfP'),o=document.getElementById('pfPrev');
-   var r=[n.value.trim(),p.value.trim(),e.value.trim()].filter(Boolean).join(' \u00b7 ');
-   o.textContent=r?'Goes with your entries as: '+r.slice(0,60):''}
+ function prev(){var n=document.getElementById('pfN'),o=document.getElementById('pfPrev');
+   var r=cleanName(n?n.value:'');
+   o.textContent=r?'Fills Your name as: '+r:''}
  window.pfSignOut=function(){
    if(!confirm('Sign out on this phone? You will need to sign in or request access again.'))return;
    try{['at','atName','atEmail','wk','who1','whoEmail','whoPhone'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
    location.replace(location.pathname);
  };
  window.pfOpen=function(){
-   var n=G('who1'),em=G('whoEmail'),rl=document.body.getAttribute('data-rl')||'',tok=G('at')||G('wk');
+   var n=cleanName(G('who1')),em=G('whoEmail'),rl=document.body.getAttribute('data-rl')||'',tok=G('at')||G('wk');
    document.getElementById('pfN').value=n;document.getElementById('pfE').value=em;document.getElementById('pfP').value=G('whoPhone');
    var wh=document.getElementById('pfWho'),wt=document.getElementById('pfWhoTxt');
    if(wh&&wt){
@@ -5274,17 +5282,6 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
   window.apiCall=function(p){
    var a=[].slice.call(arguments);
    if(p==='coaSearch'){
-    var pr=prev.apply(window,a);
-    if(pr&&pr.then)pr.then(function(r){var cs=document.getElementById('certs');if(cs&&cs.classList.contains('fpmode'))return;last={q:(a[1]||[])[0]||'',kind:(a[1]||[])[1]||'',rows:r||[]};sig='';setTimeout(render,30)},function(){});
-    return pr;
-   }
-   return prev.apply(window,a);
-  };
- }
-})();
-</script>
-</body></html>
-='coaSearch'){
     var pr=prev.apply(window,a);
     if(pr&&pr.then)pr.then(function(r){var cs=document.getElementById('certs');if(cs&&cs.classList.contains('fpmode'))return;last={q:(a[1]||[])[0]||'',kind:(a[1]||[])[1]||'',rows:r||[]};sig='';setTimeout(render,30)},function(){});
     return pr;
