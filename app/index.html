@@ -833,7 +833,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-23 10:50</span>
+  <span class="bld" id="bldH">build 2026-12-23 10:55</span>
 </section>
 
 <section id="check" class="hide">
@@ -5274,6 +5274,17 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
   window.apiCall=function(p){
    var a=[].slice.call(arguments);
    if(p==='coaSearch'){
+    var pr=prev.apply(window,a);
+    if(pr&&pr.then)pr.then(function(r){var cs=document.getElementById('certs');if(cs&&cs.classList.contains('fpmode'))return;last={q:(a[1]||[])[0]||'',kind:(a[1]||[])[1]||'',rows:r||[]};sig='';setTimeout(render,30)},function(){});
+    return pr;
+   }
+   return prev.apply(window,a);
+  };
+ }
+})();
+</script>
+</body></html>
+='coaSearch'){
     var pr=prev.apply(window,a);
     if(pr&&pr.then)pr.then(function(r){var cs=document.getElementById('certs');if(cs&&cs.classList.contains('fpmode'))return;last={q:(a[1]||[])[0]||'',kind:(a[1]||[])[1]||'',rows:r||[]};sig='';setTimeout(render,30)},function(){});
     return pr;
