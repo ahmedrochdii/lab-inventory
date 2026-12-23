@@ -833,7 +833,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-23 10:45</span>
+  <span class="bld" id="bldH">build 2026-12-23 10:50</span>
 </section>
 
 <section id="check" class="hide">
@@ -851,7 +851,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-23 10:45</span>
+  <span class="bld" id="bld">build 2026-12-23 10:50</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1935,7 +1935,7 @@ function openCard(i,el){
     cd.animate([{transform:from,opacity:.4},{transform:'none',opacity:1}],{duration:250,easing:"cubic-bezier(.2,1.1,.3,1)"});
     
   }catch(e){}
-  if(r.ph)offPhoto(r.k,coaFirstRm(r.l));
+  if(r.ph)offPhoto(r.k,coaFirstRm(r.l),phId(r.n,r.l));
 lockScroll();}
 var THEMES={green:['#0a7a5c','#e3f4ee','#10a37f','#0a6b52'],blue:['#0a63c9','#e3eefb','#3b8eea','#0a56b3'],purple:['#6d3fc8','#eee6fb','#8f63e6','#5a2fb0'],orange:['#d9650a','#fdeedd','#f58a2f','#c2570a'],teal:['#0c6b7d','#dff0f3','#18a0b5','#12395e'],graphite:['#3a3f47','#eceef0','#5b616b','#2a2e35']};
 function setTheme(n){var t=THEMES[n];if(!t)return;var st=document.documentElement.style;st.setProperty('--ac',t[0]);st.setProperty('--g1',t[1]);st.setProperty('--h1',t[2]);st.setProperty('--h2',t[3]);st.setProperty('--acs',t[0]+'26');st.setProperty('--acs2',t[0]+'40')}
@@ -3267,7 +3267,7 @@ function offGo(){OFF_RUN=true;OFF_PAUSE=false;try{localStorage.removeItem('offPa
  function pz(){OFF_RUN=false;OFF_PAUSE=false;try{localStorage.setItem('offPaused','1')}catch(e){}offSaveMeta(prev,keys,man,pm,bytes,OFF_PH);bytes=0;offCtl('pause');offHome()}
  function step(){if(OFF_PAUSE)return pz();if(done>=phs.length)return coaStart();var r=phs[done];if($('offProg'))$('offProg').textContent=(upd?'Updating':'Saving')+' label photos '+(done+1)+' / '+phs.length+' (already saved: '+Object.keys(pm).length+')';
   function nxt(ok){done++;if(ok){i++;pm[r.k]=1;try{localStorage.setItem('offPh',JSON.stringify(pm))}catch(e){}}if($('offBar'))$('offBar').style.width=Math.round(done/phs.length*100)+'%';if(done%5===0){offSaveMeta(prev,keys,man,pm,bytes,OFF_PH);bytes=0;offHome()}setTimeout(step,40)}
-  google.script.run.withSuccessHandler(function(p){if(p&&p.b64){bytes+=Math.round(p.b64.length*0.75);offPut({k:r.k,mime:p.mime,b64:p.b64,qc:coaFirstRm(r.l)}).then(function(){var q=coaFirstRm(r.l);if(!q)return nxt(true);offPut({k:'QC:'+q,qc:q,mime:p.mime,b64:p.b64}).then(function(){nxt(true)},function(){nxt(true)})},function(){nxt(false)})}else nxt(false)})
+  google.script.run.withSuccessHandler(function(p){if(p&&p.b64){bytes+=Math.round(p.b64.length*0.75);var pid=phId(r.n,r.l),q=coaFirstRm(r.l);offPut({k:pid||r.k,pid:pid,qc:q,mime:p.mime,b64:p.b64}).then(function(){nxt(true)},function(){nxt(false)})}else nxt(false)})
    .withFailureHandler(function(){nxt(false)}).getPhoto(r.k)}
  function coaStart(){if(!coaJobs.length)return fin();if($('offBar'))$('offBar').style.width='0%';
   offCoaKeys().then(function(ks){var have={};(ks||[]).forEach(function(x){have[x]=1});coaJobs.forEach(function(j){if(have[offCoaKey(j[0].k,j[1])])j[2]=true});coaStep(0)},function(){coaStep(0)})}
@@ -3317,13 +3317,20 @@ function phKeyOk(k,want,cb){
   PH_OK[ck]={ok:ok,t:now};cb(ok);
  },function(){cb(true)});
 }
-function offPhoto(k,want){
+function phId(name,lot){
+ var q=coaFirstRm(lot);if(q)return 'QC:'+q;
+ var l=norm(lot),n=norm(name);
+ if(l)return 'LOT:'+l+'|'+n.slice(0,24);
+ return n?('NM:'+n.slice(0,40)):'';
+}
+function offPhoto(k,want,pid){
  want=String(want||'').toUpperCase();
+ pid=String(pid||'');
  function show(p){var e=$('cdph');if(!e)return;if(!p||!p.b64){e.textContent='Photo could not be loaded';return}
   var im=new Image();im.onload=function(){e.innerHTML='';e.classList.add('pz');e.style.height='84px';e.appendChild(im);var hn=document.createElement('span');hn.className='pzh';hn.textContent='Drag up to enlarge';e.appendChild(hn);requestAnimationFrame(function(){im.style.opacity=1});phInit(e,im,hn)};im.src='data:'+p.mime+';base64,'+p.b64}
  function fail(msg){var e=$('cdph');if(e)e.textContent=msg||('The label photo for '+want+' could not be confirmed, so it is hidden.')}
- function online(){google.script.run.withSuccessHandler(show).withFailureHandler(function(er){var e=$('cdph');if(e)e.textContent='Photo could not be loaded ('+(er&&er.message||'error')+')'}).getPhoto(k)}
- function cache(p){try{if(want&&p&&p.b64)offPut({k:'QC:'+want,qc:want,mime:p.mime,b64:p.b64})}catch(e){}}
+ function cache(p){try{if(!p||!p.b64)return;if(want)offPut({k:'QC:'+want,pid:'QC:'+want,qc:want,mime:p.mime,b64:p.b64});else if(pid)offPut({k:pid,pid:pid,mime:p.mime,b64:p.b64})}catch(e){}}
+ function online(){google.script.run.withSuccessHandler(function(p){cache(p);show(p)}).withFailureHandler(function(er){var e=$('cdph');if(e)e.textContent='Photo could not be loaded ('+(er&&er.message||'error')+')'}).getPhoto(k)}
  function fetchKey(key){google.script.run.withSuccessHandler(function(p){if(!p||!p.b64)return fail();cache(p);show(p)}).withFailureHandler(function(er){fail('Photo could not be loaded ('+(er&&er.message||'error')+')')}).getPhoto(key)}
  function rekey(){
   function got(rows){
@@ -3341,7 +3348,11 @@ function offPhoto(k,want){
   }
   try{google.script.run.withSuccessHandler(got).withFailureHandler(function(){fail()}).getInventory()}catch(e){fail()}
  }
- if(!want){offGet(k).then(function(p){if(p&&p.b64)show(p);else online()},online);return}
+ if(!want){
+  if(!pid){online();return}
+  offGet(pid).then(function(p){if(p&&p.b64&&p.pid===pid)show(p);else online()},online);
+  return;
+ }
  offGet('QC:'+want).then(function(p){
   if(p&&p.b64&&String(p.qc||'')===want)return show(p);
   phKeyOk(k,want,function(ok){if(ok)fetchKey(k);else rekey()});
@@ -5212,7 +5223,7 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
    '<div class="ph" id="cdph" style="margin:16px 0 0">'+((it.track&&it.track.ph)?'<span class="sp"></span>&nbsp;Loading label photo...':'No label photo on file')+'</div></div>';
   document.body.appendChild(w);
   window.__coaIt=it;
-  if(it.track&&it.track.ph){try{offPhoto(it.track.k,coaFirstRm(it.row.l))}catch(e){}}
+  if(it.track&&it.track.ph){try{offPhoto(it.track.k,coaFirstRm(it.row.l),phId(it.track.n||it.row.n,it.track.l||it.row.l))}catch(e){}}
   try{lockScroll()}catch(e){}
  };
  function withTrack(fn){var it=window.__coaIt;if(!it||!it.track)return;var saved=window.LAST;window.__lastSaved=saved;window.LAST=[it.track];try{fn(0)}catch(e){}}
