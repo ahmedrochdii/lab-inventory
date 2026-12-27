@@ -833,7 +833,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 05:20</span>
+  <span class="bld" id="bldH">build 2026-12-27 05:45</span>
 </section>
 
 <section id="check" class="hide">
@@ -851,7 +851,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 05:20</span>
+  <span class="bld" id="bld">build 2026-12-27 05:45</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1181,11 +1181,17 @@ function loadInv(cb){
   contactsLoad();
 }
 
+function invRefresh(){
+  try{var b=document.getElementById('offb');if(b)b.innerHTML='Refreshing...'}catch(e){}
+  INV=null;try{localStorage.removeItem('inv1');localStorage.removeItem('inv1t')}catch(e){}
+  loadInv();
+}
+
 // ---------- offline status, history, share ----------
 function offUi(){var b=$('offb'),hs=document.querySelectorAll('.hisB');if(b){var on=navigator.onLine!==false,t=0;try{t=+localStorage.getItem('inv1t')||0}catch(e){}
  var ago=t?(function(m){return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'})(Math.round((Date.now()-t)/60000)):'';
  b.className='offl'+(on?'':' offx');
- b.innerHTML=on?(INV?'Saved on this phone: '+INV.length+' materials'+(ago?' &middot; updated '+ago:''):'Loading materials...'):'Offline. Searching the list saved on this phone'+(ago?' ('+ago+')':'')+'. COA files and photos need internet.';
+ b.innerHTML=on?(INV?'Saved on this phone: '+INV.length+' materials'+(ago?' &middot; updated '+ago:'')+' &middot; <a href="#" onclick="invRefresh();return false" style="color:var(--acx)">refresh</a>':'Loading materials...'):'Offline. Searching the list saved on this phone'+(ago?' ('+ago+')':'')+'. COA files and photos need internet.';
  if(on&&!INV)b.className='hide'}
  var l=hGet();for(var hi=0;hi<hs.length;hi++)hs[hi].classList.toggle('hide',!l.length)}
 function hGet(){try{return JSON.parse(localStorage.getItem('hist1')||'[]')}catch(e){return[]}}
