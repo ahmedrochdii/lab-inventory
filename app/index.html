@@ -816,13 +816,18 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #pv .m24 .mname{font-size:11px}
 @media print{#pv .lsheet{margin:0;width:auto;min-height:0}#pv .plab,#pv .mlab{border-color:#bbb}}
 #lblPage{width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:10mm 5mm;display:grid;grid-template-columns:repeat(var(--lcols,2),1fr);column-gap:3mm;row-gap:5mm;box-sizing:border-box;align-content:start;color:#000;box-shadow:0 2px 12px rgba(0,0,0,.14)}
-#lblPage .ulabel{border:4px double #000;outline:1.5px solid #000;outline-offset:-2px;min-height:calc(45mm * var(--lh,1));display:grid;grid-template-columns:1fr 2fr;align-content:start;page-break-inside:avoid;background:#fff}
-#lblPage .uk,#lblPage .uv,#lblPage .ulogo,#lblPage .uhdr{border:1.5px solid #000;padding:calc(5px * var(--lh,1));font-weight:700;font-size:calc(var(--lf,1rem) * (0.8 + 0.2 * var(--lh,1)));display:flex;align-items:center;word-break:break-word;box-sizing:border-box}
-#lblPage .ulogo{justify-content:center;padding:3px}
-#lblPage .ulogo img{width:calc(22mm * var(--lh,1));max-width:100%;height:auto;object-fit:contain}
-#lblPage .uv{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
-#lblPage .utrack{font-size:.72em;font-weight:600;color:#333;margin-top:2px;letter-spacing:.02em}
-#lblPage .uqr{justify-content:center;padding:4px}
+#lblPage .ulabel{border:.3mm solid #d9dde2;min-height:calc(45mm * var(--lh,1));display:flex;flex-direction:column;padding:calc(3.4mm * var(--lh,1)) calc(3.8mm * var(--lh,1)) calc(2.6mm * var(--lh,1));box-sizing:border-box;page-break-inside:avoid;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#lblPage .uh2{display:flex;align-items:center;justify-content:space-between;gap:3mm;padding-bottom:calc(1.7mm * var(--lh,1));border-bottom:.45mm solid #ED1B2C}
+#lblPage .ulogo{display:block;line-height:0}
+#lblPage .ulogo img{width:calc(22mm * var(--lh,1));max-width:100%;height:auto;object-fit:contain;display:block}
+#lblPage .uhdr{font-size:calc(6pt * var(--lfm,1));letter-spacing:.15em;text-transform:uppercase;color:#6b7280;font-weight:700;white-space:nowrap}
+#lblPage .urows{margin-top:calc(1mm * var(--lh,1));display:flex;flex-direction:column;flex:1;justify-content:space-between}
+#lblPage .ur{display:grid;grid-template-columns:calc(19mm * var(--lh,1)) 1fr;gap:2.4mm;padding:calc(1.4mm * var(--lh,1)) 0;border-bottom:.2mm solid #ededed;align-items:baseline}
+#lblPage .ur:last-child{border-bottom:0}
+#lblPage .uk{font-size:calc(6pt * var(--lfm,1));letter-spacing:.1em;text-transform:uppercase;color:#6f757e;font-weight:700;line-height:1.2}
+#lblPage .uv{font-size:calc(9.2pt * var(--lfm,1));font-weight:700;line-height:1.18;word-break:break-word;color:#111}
+#lblPage .utrack{display:block;font-size:calc(6pt * var(--lfm,1));font-weight:600;color:#9aa0a6;letter-spacing:.07em;margin-top:.5mm}
+#lblPage .uqr{display:flex;align-items:center;justify-content:center;padding:2px}
 #lblPage .uqr svg{width:calc(16mm * var(--lh,1));height:calc(16mm * var(--lh,1));max-width:100%;display:block}
 #lblPage .lblempty{grid-column:1/-1;color:#666;font-size:13px;text-align:center;padding:40px 10px}
 .lbform{display:flex;flex-direction:column;gap:10px}
@@ -895,7 +900,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 14:10</span>
+  <span class="bld" id="bldH">build 2026-12-27 14:22</span>
 </section>
 
 <section id="labels" class="hide">
@@ -948,7 +953,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 14:10</span>
+  <span class="bld" id="bld">build 2026-12-27 14:22</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3594,22 +3599,23 @@ function lblRender(){
   LB.forEach(function(v){
     for(var i=0;i<v.qty;i++){
       var s='<div class="ulabel">';
-      if(v.head) s+='<div class="ulogo"><img src="'+LBL_LOGO+'" alt="Utopia"></div><div class="uhdr">R&amp;D Department</div>';
-      if(v.name) s+='<div class="uk">Name</div><div class="uv">'+esc(v.name)+'</div>';
+      if(v.head) s+='<div class="uh2"><span class="ulogo"><img src="'+LBL_LOGO+'" alt="Utopia"></span><span class="uhdr">R&amp;D Department</span></div>';
+      s+='<div class="urows">';
+      if(v.name) s+='<div class="ur"><span class="uk">Name</span><span class="uv">'+esc(v.name)+'</span></div>';
       if(v.batch||v.wh){
-        s+='<div class="uk">'+(v.batch?'Batch Num.:':'Tracker no.:')+'</div><div class="uv">'+
-           (v.batch?'<div>'+esc(v.batch)+'</div>':'')+
-           (v.wh?'<div class="utrack">'+esc(v.wh)+'</div>':'')+'</div>';
+        s+='<div class="ur"><span class="uk">'+(v.batch?'Batch':'Tracker')+'</span><span class="uv">'+
+           (v.batch?esc(v.batch):'')+
+           (v.wh?'<span class="utrack">'+esc(v.wh)+'</span>':'')+'</span></div>';
       }
-      if(v.type) s+='<div class="uk">Type:</div><div class="uv">'+esc(v.type)+'</div>';
-      if(v.date) s+='<div class="uk">MFG date:</div><div class="uv">'+esc(v.date)+'</div>';
-      if(v.optT) s+='<div class="uk">'+esc(v.optT)+'</div><div class="uv">'+esc(v.optV)+'</div>';
+      if(v.type) s+='<div class="ur"><span class="uk">Type</span><span class="uv">'+esc(v.type)+'</span></div>';
+      if(v.date) s+='<div class="ur"><span class="uk">MFG date</span><span class="uv">'+esc(v.date)+'</span></div>';
+      if(v.optT) s+='<div class="ur"><span class="uk">'+esc(v.optT)+'</span><span class="uv">'+esc(v.optV)+'</span></div>';
       if(v.qr&&v.wh){
         var qsvg='';
         try{ var qq=qrcode(0,'M'); qq.addData(location.origin+location.pathname+'?wh='+encodeURIComponent(v.wh)); qq.make(); qsvg=qq.createSvgTag({scalable:true,margin:1}); }catch(e){}
-        if(qsvg) s+='<div class="uk">Scan</div><div class="uv uqr">'+qsvg+'</div>';
+        if(qsvg) s+='<div class="ur"><span class="uk">Scan</span><span class="uv uqr">'+qsvg+'</span></div>';
       }
-      s+='</div>';
+      s+='</div></div>';
       h.push(s);
     }
   });
@@ -3617,7 +3623,7 @@ function lblRender(){
   var c=$('lbCount'); if(c) c.textContent=LB.length?h.length+(h.length===1?' label':' labels')+' on this sheet':'';
 }
 function lblSize(v){ document.documentElement.style.setProperty('--lh',v); lblRender(); }
-function lblFont(v){ document.documentElement.style.setProperty('--lf',v+'rem'); lblRender(); }
+function lblFont(v){ document.documentElement.style.setProperty('--lf',v+'rem'); document.documentElement.style.setProperty('--lfm',v); lblRender(); }
 function lblFromMaterial(){
   placesLoad(function(){
     pickSheet('From the tracker','Pick a material and the label fields fill themselves.',
@@ -8181,6 +8187,125 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
    return prev.apply(window,a);
   };
  }
+})();
+</script>
+
+<style>
+.lbsug{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:60;background:var(--card,#fff);border:1px solid var(--line,#e5e5ea);border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.18);overflow:hidden;display:none}
+.lbsug.on{display:block}
+.lbsug button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line,#eee);padding:9px 12px;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lbsug button:last-child{border-bottom:0}
+.lbsug button:active,.lbsug button.sel{background:var(--acs,#0a7a5c26)}
+.lbsug b{display:block;font-size:13.5px;font-weight:700;line-height:1.2}
+.lbsug small{display:block;font-size:11.5px;color:var(--sub,#6b7280);margin-top:2px}
+.lbsug .didh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub,#6b7280);padding:7px 12px 3px;font-weight:800}
+</style>
+<script>
+/* Label maker: forgiving suggestions while typing. Product name and batch come from the
+   tracker (INV), type comes from the types he has actually used on this phone. */
+(function(){
+  var nm=document.getElementById('lbName'), bt=document.getElementById('lbBatch'), ty=document.getElementById('lbType');
+  if(!nm||!bt||!ty) return;
+  function N(s){return String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()}
+  function lev(a,b){var m=a.length,n=b.length,i,j,prev=[],cur;if(!m)return n;if(!n)return m;for(j=0;j<=n;j++)prev[j]=j;for(i=1;i<=m;i++){cur=[i];for(j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1))}prev=cur}return prev[n]}
+  function inv(){return (window.INV||[])}
+  function whOf(it){return (it&&it.wh)?String(it.wh):''}
+  function usedTypes(){try{return JSON.parse(localStorage.getItem('lbTypes')||'[]')}catch(e){return []}}
+  function remType(v){v=String(v||'').trim();if(!v)return;var t=usedTypes().filter(function(x){return N(x)!==N(v)});t.unshift(v);try{localStorage.setItem('lbTypes',JSON.stringify(t.slice(0,15)))}catch(e){}}
+  function score(c,q){
+    if(!c||!q)return -1;
+    if(c===q)return 100;
+    if(c.indexOf(q)===0)return 92;
+    var tk=c.split(' '),i;
+    for(i=0;i<tk.length;i++) if(tk[i].indexOf(q)===0) return 86-Math.min(i,6);
+    if(c.indexOf(q)>=0)return 78;
+    var best=99,d;
+    for(i=0;i<tk.length;i++){d=lev(q,tk[i]);if(d<best)best=d}
+    d=lev(q,c); if(d<best)best=d;
+    if(best<=(q.length<=4?1:2)) return 62-best*7;
+    return -1;
+  }
+  function uniq(arr){var out=[],seen={};arr.forEach(function(it){var k=N(it.v);if(!k||seen[k])return;seen[k]=1;out.push(it)});return out}
+  var POOL={};
+  function pool(kind){
+    if(kind==='lbName'){
+      if(!POOL.n)POOL.n=uniq(inv().filter(function(x){return x&&x.n}).map(function(x){return {v:String(x.n),sub:[String(x.l||''),whOf(x)].filter(Boolean).join(' \u00b7 ')}}));
+      return POOL.n;
+    }
+    if(kind==='lbBatch'){
+      if(!POOL.b)POOL.b=uniq(inv().filter(function(x){return x&&x.l}).map(function(x){return {v:String(x.l),sub:[String(x.n||''),whOf(x)].filter(Boolean).join(' \u00b7 ')}}));
+      return POOL.b;
+    }
+    return usedTypes().map(function(t){return {v:String(t),sub:''}});
+  }
+  function boxFor(input){
+    var p=input.parentNode; p.style.position='relative';
+    var b=p.querySelector('.lbsug');
+    if(!b){b=document.createElement('div');b.className='lbsug';p.appendChild(b)}
+    return b;
+  }
+  function fill(kind,v){
+    if(kind==='lbName'){
+      nm.value=v;
+      var hits=inv().filter(function(x){return N(x.n)===N(v)});
+      if(hits.length===1){ if(hits[0].l) bt.value=String(hits[0].l); document.getElementById('lbWh').value=whOf(hits[0]); }
+      else if(hits.length>1){ document.getElementById('lbWh').value=whOf(hits[0]); }
+    } else if(kind==='lbBatch'){
+      bt.value=v;
+      var hit=null; inv().forEach(function(x){ if(!hit&&N(x.l)===N(v)) hit=x });
+      if(hit){ if(!nm.value.trim()) nm.value=String(hit.n||''); document.getElementById('lbWh').value=whOf(hit); }
+    } else { ty.value=v; }
+  }
+  function esc2(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  function setup(input,kind){
+    var box=boxFor(input), idx=-1, items=[];
+    function close(){box.classList.remove('on');box.innerHTML='';idx=-1;items=[]}
+    function pick(k){
+      if(!items[k])return;
+      fill(kind,items[k].it.v);
+      close();
+      try{input.blur()}catch(e){}
+      try{ if(window.syChip) syChip('Filled from the tracker','ok') }catch(e){}
+    }
+    function draw(){
+      var q=N(input.value);
+      if(q.length<2){close();return}
+      var res=[],list=pool(kind),i;
+      for(i=0;i<list.length;i++){var s=score(N(list[i].v),q);if(s>=0)res.push({it:list[i],s:s})}
+      res.sort(function(a,b){return b.s-a.s});
+      var exact=res.length&&res[0].s===100;
+      var top=res.slice(0,6);
+      if(!top.length){close();return}
+      var hint=(!exact&&top[0].s<78)?'<div class="didh">Did you mean</div>':'';
+      box.innerHTML=hint+top.map(function(r,k){
+        return '<button type="button" data-k="'+k+'"><b>'+esc2(r.it.v)+'</b>'+(r.it.sub?'<small>'+esc2(r.it.sub)+'</small>':'')+'</button>';
+      }).join('');
+      box.classList.add('on'); items=top; idx=-1;
+      Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
+        b.addEventListener('mousedown',function(e){e.preventDefault()});
+        b.addEventListener('click',function(){ pick(+b.getAttribute('data-k')) });
+      });
+    }
+    input.setAttribute('autocomplete','off');
+    input.addEventListener('input',draw);
+    input.addEventListener('focus',function(){ if(input.value.trim().length>=2) draw() });
+    input.addEventListener('blur',function(){ setTimeout(close,180) });
+    input.addEventListener('keydown',function(e){
+      if(!box.classList.contains('on'))return;
+      var bs=box.querySelectorAll('button');
+      if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+        e.preventDefault();
+        idx=(e.key==='ArrowDown')?Math.min(idx+1,bs.length-1):Math.max(idx-1,0);
+        Array.prototype.forEach.call(bs,function(b,i){b.classList.toggle('sel',i===idx)});
+      } else if(e.key==='Enter'){ e.preventDefault(); pick(idx>=0?idx:0); }
+      else if(e.key==='Escape'){ close() }
+    });
+  }
+  setup(nm,'lbName'); setup(bt,'lbBatch'); setup(ty,'lbType');
+  document.addEventListener('click',function(e){
+    var b=(e.target&&e.target.closest)?e.target.closest('button'):null;
+    if(b&&/lblAdd\(\)/.test(b.getAttribute('onclick')||'')) remType(ty.value);
+  });
 })();
 </script>
 </body></html>
