@@ -815,6 +815,19 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #pv .mname{font-size:8px;color:#333;line-height:1.15;margin-top:1mm}
 #pv .m24 .mname{font-size:11px}
 @media print{#pv .lsheet{margin:0;width:auto;min-height:0}#pv .plab,#pv .mlab{border-color:#bbb}}
+#lblPage{width:210mm;min-height:297mm;margin:12px auto;background:#fff;padding:10mm 5mm;display:grid;grid-template-columns:repeat(var(--lcols,2),1fr);column-gap:3mm;row-gap:5mm;box-sizing:border-box;align-content:start;color:#000;box-shadow:0 2px 12px rgba(0,0,0,.14)}
+#lblPage .ulabel{border:4px double #000;outline:1.5px solid #000;outline-offset:-2px;min-height:calc(45mm * var(--lh,1));display:grid;grid-template-columns:1fr 2fr;align-content:start;page-break-inside:avoid;background:#fff}
+#lblPage .uk,#lblPage .uv,#lblPage .ulogo,#lblPage .uhdr{border:1.5px solid #000;padding:calc(5px * var(--lh,1));font-weight:700;font-size:calc(var(--lf,1rem) * (0.8 + 0.2 * var(--lh,1)));display:flex;align-items:center;word-break:break-word;box-sizing:border-box}
+#lblPage .ulogo{justify-content:center;padding:3px}
+#lblPage .ulogo img{max-width:100%;max-height:calc(30px * var(--lh,1) + 8px);object-fit:contain}
+#lblPage .lblempty{grid-column:1/-1;color:#666;font-size:13px;text-align:center;padding:40px 10px}
+.lbform{display:flex;flex-direction:column;gap:10px}
+.lbrow{display:flex;gap:10px}
+.lbrow>div{flex:1;display:flex;flex-direction:column;gap:4px}
+.lbrow label{font-size:12.5px;font-weight:600;color:#4a5560}
+.lbrow input[type=text],.lbrow input[type=number],.lbrow select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:var(--card,#fff);color:inherit}
+.lbchk{display:flex;align-items:center;gap:8px;font-size:13.5px}
+@media print{header,#qd,#sy,.lbform,#lbBar{display:none!important}#lblPage{margin:0;box-shadow:none;width:210mm;min-height:0}body{background:#fff}@page{size:A4;margin:0}}
 #pv{position:fixed;inset:0;background:#fff;color:#000;z-index:70;overflow:auto;padding:16px;display:none}
 body.pvo #pv{display:block}
 body.pvo{overflow:hidden}
@@ -857,6 +870,7 @@ body.cb main{padding-bottom:110px!important}</style>
    <button class="ctile" type="button" onclick="certGo('Spec')"><span class="cico"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1.6 1.6 0 0 0-1.6 1.6v14.8A1.6 1.6 0 0 0 7 21h10a1.6 1.6 0 0 0 1.6-1.6V7.6z"/><path d="M14 3v4.6h4.6"/><path d="M9 12.5h6M9 16h4"/></svg></span><span class="clab">Finished Product</span><span class="csub">Specs and Method of Analysis</span></button>
   </div>
     <button class="setrow" onclick="go('places')"><span class="stx"><b>Store places</b><small>Every box, shelf, bench and floor area</small></span><span class="chv">&#8250;</span></button>
+    <button class="setrow" onclick="go('labels')"><span class="stx"><b>Utopia labels</b><small>Make a label and print the sheet</small></span><span class="chv">&#8250;</span></button>
     <div data-role="adminnav" style="display:none"><button class="setrow" onclick="go('admin')"><span class="stx"><b>Pending approvals</b><small>Review what people added</small></span><span class="chv">&#8250;</span></button>
   
 <div id="admPool" style="display:none"><div class="ctsec" style="margin:0 0 16px"><h3 style="margin:0 0 4px;font-size:16px">Contacts</h3><p class="muted" style="margin:0 0 10px;font-size:12.5px">Who gets asked for a COA.</p><div id="ctList"></div><button class="btn alt" type="button" onclick="ctEdit(-1)" style="margin-top:10px;padding:10px">+ Add contact</button><div id="ctMsg"></div></div><div id="setRows"><button class="setrow" id="shRow" onclick="shareApp()"><span class="stx"><b>Share the app</b><small>Send the app link to a colleague</small></span><span class="chv" style="color:var(--ac)"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.6" cy="5.6" r="2.6"/><circle cx="6.4" cy="12" r="2.6"/><circle cx="17.6" cy="18.4" r="2.6"/><path d="M8.7 10.7 15.3 6.9M8.7 13.3l6.6 3.8"/></svg></span></button><button class="setrow" id="rowUa" data-role="owner" style="display:none" onclick="setOpen('ua')"><span class="stx"><b>Users and admin</b><small id="stUa">Users, co-admins, codes</small></span><span id="usrN" class="usrn hide"></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowQa" data-role="owner" style="display:none" onclick="setOpen('qa')"><span class="stx"><b>Quantity updates</b><small id="stQa">Recorded quantities and reorder</small></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowCt" data-role="owner" style="display:none" onclick="setOpen('ct')"><span class="stx"><b>Contacts for COAs request</b><small id="stCt">Who gets asked</small></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowRk" data-role="owner" style="display:none" onclick="setOpen('rk')"><span class="stx"><b>Reader and keys</b><small id="stRk"><i class="lamp y"></i>Checking</small></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowAp" data-role="owner" style="display:none" onclick="setOpen('ap')"><span class="stx"><b>Appearance</b><small id="stAp">App colour</small></span><span class="chv">&#8250;</span></button></div><div class="ha" id="usrBox" style="font-size:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Require approval</b><button type="button" id="usrSw" class="usrsw" role="switch" aria-checked="false" aria-label="Require approval" onclick="usrToggle()"><span></span></button></div><div id="usrMode" class="muted" style="font-size:12.5px;margin:4px 0 10px">Require approval is off. Everyone can use the app.</div></div><div class="ha" id="uaBox" style="font-size:14px"><div id="usrList"></div></div><div class="ha" id="ptkBox" style="font-size:14px"><div class="muted" style="font-size:12.5px;margin:0 0 8px">Everyone can record the remaining quantity. Each update keeps who, when, and the number it replaced.</div><div id="ptk"></div></div><div class="ha" id="coBox" style="font-size:14px"><h3 style="margin:6px 0 4px;font-size:15px">Generate code</h3><div class="muted" style="font-size:12.5px;margin:0 0 10px">Give the code to anyone. They enter it in the code field in the app and become co-admin. Each code works for 24 hours. Co-admins can approve what people add, not settings.</div><label>Person's name</label><input id="coName" placeholder="Who is it for?" autocomplete="off" style="margin:6px 0 10px"><button class="btn" type="button" onclick="coMake()">Generate code</button><div id="coOut"></div><h3 style="margin:18px 0 6px;font-size:14px">Active codes</h3><div id="coList"></div></div><div class="ha" id="gkBox" style="font-size:14px"><button class="btn alt" type="button" onclick="gkOpen()" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><span>Gemini label reader</span><span id="gkSt" class="muted" style="font-size:12px;font-weight:600"><i class="lamp y"></i>Checking</span></button></div><div class="ha" id="coaBox" style="font-size:14px"><span id="coaSt">Suppliers from COA files: not read yet</span><button class="btn alt" onclick="readCoas()">Read suppliers from COAs</button></div><div class="ha" id="thmBox" style="font-size:14px"><b>App colour</b><div class="muted" style="font-size:12px;margin:2px 0 6px">Pick a colour to preview it, then tap Save. Everyone sees it.</div><div class="thm"><button style="background:#0a7a5c" onclick="thPick('green')">Green</button><button style="background:#0a63c9" onclick="thPick('blue')">Blue</button><button style="background:#6d3fc8" onclick="thPick('purple')">Purple</button><button style="background:#d9650a" onclick="thPick('orange')">Orange</button><button style="background:#0c6b7d" onclick="thPick('teal')">Teal navy</button><button style="background:#3a3f47" onclick="thPick('graphite')">Graphite</button></div><div class="cc" id="cc"><input id="thCustom" type="hidden" value="#0a7a5c"><button type="button" class="ccrow" onclick="ccTog()" aria-expanded="false"><span class="ccdot"><i id="ccDot"></i></span><span class="cct"><b>Custom colour</b><small id="ccHex">#0a7a5c</small></span><span class="ccch">&#8250;</span></button><div class="ccp"><div class="ccin"><div class="ccsv" id="ccSV"><u id="ccK"></u></div><div class="cch" id="ccH"><u id="ccHK"></u></div><div class="ccf"><span>#</span><input id="ccIn" maxlength="6" autocapitalize="off" autocomplete="off" spellcheck="false" oninput="ccType(this.value)"></div></div></div></div><button class="btn alt" id="thSave" onclick="thSave()">Save colour</button><div id="thSt" class="muted" style="font-size:12px;margin-top:6px"></div></div></div></div>
@@ -875,7 +889,32 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 14:00</span>
+  <span class="bld" id="bldH">build 2026-12-27 14:20</span>
+</section>
+
+<section id="labels" class="hide">
+  <div class="hero"><h2>Utopia labels</h2><p>Fill a label, add as many as you need to the sheet, print at true size.</p></div>
+  <div class="lbform" id="lbForm">
+    <div class="lbrow"><div style="flex:2.2"><label>Product name</label><input type="text" id="lbName" placeholder="Product name" autocomplete="off"></div>
+      <div><label>Copies</label><input type="number" id="lbQty" value="2" min="1" max="50"></div></div>
+    <div class="lbrow"><div><label>Batch number</label><input type="text" id="lbBatch" placeholder="Optional" autocomplete="off"></div>
+      <div><label>Type</label><input type="text" id="lbType" placeholder="Placebo without APIs" autocomplete="off"></div></div>
+    <div class="lbrow"><div><label>MFG date</label><input type="text" id="lbDate" placeholder="Date" autocomplete="off"></div>
+      <div style="flex:0 0 96px;justify-content:flex-end"><label>&nbsp;</label><button class="btn alt" type="button" onclick="lblToday()">Today</button></div></div>
+    <div class="lbrow"><div><label>Extra row title</label><input type="text" id="lbOptT" placeholder="e.g. Exp date" autocomplete="off"></div>
+      <div><label>Extra row value</label><input type="text" id="lbOptV" placeholder="e.g. 11 May 2028" autocomplete="off"></div></div>
+    <div class="lbrow"><div><label>Columns</label><select id="lbCols" onchange="lblRender()"><option value="1">1 wide</option><option value="2" selected>2 standard</option><option value="3">3 small</option><option value="4">4 tiny</option></select></div>
+      <div><label>Height <span class="muted" id="lbHv">1.0</span></label><input type="range" id="lbH" min="0.2" max="2" step="0.05" value="1" oninput="$('lbHv').textContent=this.value;lblSize(this.value)"></div>
+      <div><label>Font <span class="muted" id="lbFv">1.0</span></label><input type="range" id="lbF" min="0.5" max="1.5" step="0.1" value="1" oninput="$('lbFv').textContent=this.value;lblFont(this.value)"></div></div>
+    <label class="lbchk"><input type="checkbox" id="lbHead" checked onchange="lblRender()"> Show the Utopia logo and R&amp;D Department</label>
+    <div class="lbrow"><div><button class="btn" type="button" onclick="lblAdd()">Add to page</button></div>
+      <div><button class="btn alt" type="button" onclick="lblFromMaterial()">From the tracker</button></div>
+      <div><button class="btn alt" type="button" onclick="lblUndo()">Undo</button></div>
+      <div><button class="btn alt" type="button" onclick="lblClear()">Clear</button></div></div>
+    <div class="lbrow"><div><button class="btn" type="button" onclick="window.print()">Print the sheet</button></div></div>
+    <p class="muted" id="lbCount" style="margin:2px 0 0;font-size:12.5px"></p>
+  </div>
+  <div id="lblPage"></div>
 </section>
 
 <section id="places" class="hide">
@@ -901,7 +940,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 14:00</span>
+  <span class="bld" id="bld">build 2026-12-27 14:20</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3508,6 +3547,85 @@ function countSave(){
   });
 }
 
+var LBL_LOGO='data:image/png;base64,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';
+/* ---- Utopia label maker: A4 sheets of bordered labels, print at true size ---- */
+var LB=[];   /* batches on the page, so undo can take the last one off */
+function lblOpen(){ go('labels'); lblRender(); }
+function lblToday(){
+  var d=new Date();
+  var m=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var e=$('lbDate'); if(e) e.value=d.getDate()+' '+m[d.getMonth()]+' '+d.getFullYear();
+}
+function lblVals(){
+  var g=function(id){ var e=$(id); return e?String(e.value||'').trim():'' };
+  return {
+    name:g('lbName'), batch:g('lbBatch'), type:g('lbType'), date:g('lbDate'),
+    optT:g('lbOptT'), optV:g('lbOptV'),
+    qty:Math.max(1,Math.min(50,parseInt(g('lbQty'),10)||1)),
+    head:!!($('lbHead')&&$('lbHead').checked)
+  };
+}
+function lblAdd(){
+  var v=lblVals();
+  if(!v.name){ syChip('Type the product name first','err'); return; }
+  LB.push(v);
+  lblRender();
+  syChip(v.qty+(v.qty===1?' label':' labels')+' added','ok');
+}
+function lblUndo(){ if(!LB.length){ syChip('Nothing to undo','err'); return } LB.pop(); lblRender(); }
+function lblClear(){ if(!LB.length) return; LB=[]; lblRender(); }
+function lblRender(){
+  var host=$('lblPage'); if(!host) return;
+  var cols=($('lbCols')&&$('lbCols').value)||'2';
+  document.documentElement.style.setProperty('--lcols',cols);
+  var h=[];
+  LB.forEach(function(v){
+    for(var i=0;i<v.qty;i++){
+      var s='<div class="ulabel">';
+      if(v.head) s+='<div class="ulogo"><img src="'+LBL_LOGO+'" alt="Utopia"></div><div class="uhdr">R&amp;D Department</div>';
+      if(v.name) s+='<div class="uk">Name</div><div class="uv">'+esc(v.name)+'</div>';
+      if(v.batch) s+='<div class="uk">Batch Num.:</div><div class="uv">'+esc(v.batch)+'</div>';
+      if(v.type) s+='<div class="uk">Type:</div><div class="uv">'+esc(v.type)+'</div>';
+      if(v.date) s+='<div class="uk">MFG date:</div><div class="uv">'+esc(v.date)+'</div>';
+      if(v.optT) s+='<div class="uk">'+esc(v.optT)+'</div><div class="uv">'+esc(v.optV)+'</div>';
+      s+='</div>';
+      h.push(s);
+    }
+  });
+  host.innerHTML=h.length?h.join(''):'<div class="lblempty">No labels yet. Fill the fields above and press Add to page.</div>';
+  var c=$('lbCount'); if(c) c.textContent=LB.length?h.length+(h.length===1?' label':' labels')+' on this sheet':'';
+}
+function lblSize(v){ document.documentElement.style.setProperty('--lh',v); lblRender(); }
+function lblFont(v){ document.documentElement.style.setProperty('--lf',v+'rem'); lblRender(); }
+function lblFromMaterial(){
+  placesLoad(function(){
+    pickSheet('From the tracker','Pick a material and the label fields fill themselves.',
+      '<div class="sbox"><div class="in"><input id="lbq" type="search" placeholder="Name or lot" autocomplete="off"></div></div><div id="lbres"></div>');
+    var q=$('lbq'); if(q) q.addEventListener('input',function(){ lblFind(q.value) });
+  });
+}
+function lblFind(q){
+  var res=$('lbres'); if(!res) return;
+  q=String(q||'').trim().toLowerCase();
+  if(q.length<2){ res.innerHTML=''; return; }
+  var hits=(INV||[]).filter(function(it){ return String(it.n||'').toLowerCase().indexOf(q)>=0 || String(it.l||'').toLowerCase().indexOf(q)>=0 }).slice(0,12);
+  if(!hits.length){ res.innerHTML='<div class="msg info">No match.</div>'; return; }
+  res.innerHTML=hits.map(function(it,i){
+    return '<button class="setrow" onclick="lblUse(\''+esc(it.k)+'\')"><span class="stx"><b>'+esc(it.n)+'</b><small>'+esc(it.l||'')+' &middot; '+esc(whOf(it)||'')+'</small></span><span class="chv">&#8250;</span></button>';
+  }).join('');
+}
+function lblUse(k){
+  var it=null; (INV||[]).forEach(function(x){ if(x.k===k) it=x });
+  if(!it) return;
+  pickClose();
+  if($('lbName')) $('lbName').value=String(it.n||'');
+  if($('lbBatch')) $('lbBatch').value=String(it.l||'');
+  if(!$('lbDate').value) lblToday();
+  if($('lbType') && !$('lbType').value) $('lbType').value='';
+  syChip('Filled from the tracker','ok');
+  try{ go('labels') }catch(e){}
+}
+
 /* ---- place card: print a card with the code, the name and a QR that opens this place ---- */
 function placeCardPrint(code){
   var p=placeByCode(code); if(!p){ placesLoad(function(){ placeCardPrint(code); }); return; }
@@ -3744,14 +3862,15 @@ function go(v,noHist){mFin();
   var __old=($(from)||null),__back=(v==='home');
   if(!RM&&from!==v&&__old){pgGhost(__old,__back?'out':'und')}
   function muts(){
-    ['home','check','add','admin','review','certs','places'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
+    ['home','check','add','admin','review','certs','places','labels'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
     $('back').classList.toggle('hide',v==='home');if(v!=='check'){$('cbar').classList.add('hide');document.body.classList.remove('cb')}
-    $('title').textContent={home:'R&D inventory system',check:ALL?'All materials':'Check',add:'Add',admin:'Approvals',review:'Review & register',certs:'Certificates',places:'Store places'}[v];
+    $('title').textContent={home:'R&D inventory system',check:ALL?'All materials':'Check',add:'Add',admin:'Approvals',review:'Review & register',certs:'Certificates',places:'Store places',labels:'Utopia labels'}[v];
     if(v==='check'){$('cbar').classList.toggle('hide',!(ALL&&v==='check'));document.body.classList.toggle('cb',!!ALL);if(ALL){syncF();syncC()}}
     if(m!==1){if(v==='check'&&SCY.check){var y=SCY.check;requestAnimationFrame(function(){window.scrollTo(0,y)})}else{window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0)})}}
     HV=v;
   }
   if(v==='places'){placesLoad()}
+  if(v==='labels'){lblRender()}
   if(v==='admin'){loadPending();if(IS_OWNER){if(!CT_LOADED)contactsLoad();else ctRender()}}
   if((v==='add'||v==='certs')&&(!window.__lastWarm||Date.now()-window.__lastWarm>45000)){window.__lastWarm=Date.now();try{if(typeof API_URL!=='undefined')fetch(API_URL+'?ping=1&warm='+Date.now(),{cache:'no-store'}).catch(function(){})}catch(e){}}
   if(m===1){muts()}
