@@ -798,6 +798,13 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #cbar button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 4px;font-size:14px;font-weight:650;font-family:inherit;color:var(--ink);white-space:nowrap}
 #cbar .r2 button{padding:6px 4px;font-size:12px;font-weight:600}
 #cbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#plBar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 0}
+#plBarIn{height:100%;width:0;background:var(--ac);border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.plh{margin:18px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#7b8794}
+.plh .muted{font-weight:400;letter-spacing:0;text-transform:none}
+.plm{display:flex;flex-direction:column;gap:8px;max-height:44vh;overflow:auto}
+.plr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.plr small{color:#7b8794;font-size:12px}
 body.cb main{padding-bottom:110px!important}</style>
 
 <header><button id="back" class="hide" onclick="go('home')">&#8592; Home</button><h1 id="title">R&amp;D inventory system</h1></header>
@@ -815,6 +822,7 @@ body.cb main{padding-bottom:110px!important}</style>
    <button class="ctile" type="button" onclick="certGo('COA')"><span class="cico"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h4"/><path d="M13.5 3 19 8.5V11"/><path d="M13.5 3v5.5H19"/><path d="M9 11.5h4.5M9 15h3"/><circle cx="17" cy="16.5" r="2.6"/><path d="M15.7 18.6 15.3 21.6 17 20.6 18.7 21.6 18.3 18.6"/></svg></span><span class="clab">Certificates of Analysis</span><span class="csub">Find a COA by name</span></button>
    <button class="ctile" type="button" onclick="certGo('Spec')"><span class="cico"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1.6 1.6 0 0 0-1.6 1.6v14.8A1.6 1.6 0 0 0 7 21h10a1.6 1.6 0 0 0 1.6-1.6V7.6z"/><path d="M14 3v4.6h4.6"/><path d="M9 12.5h6M9 16h4"/></svg></span><span class="clab">Finished Product</span><span class="csub">Specs and Method of Analysis</span></button>
   </div>
+    <button class="setrow" onclick="go('places')"><span class="stx"><b>Store places</b><small>Every box, shelf, bench and floor area</small></span><span class="chv">&#8250;</span></button>
     <div data-role="adminnav" style="display:none"><button class="setrow" onclick="go('admin')"><span class="stx"><b>Pending approvals</b><small>Review what people added</small></span><span class="chv">&#8250;</span></button>
   
 <div id="admPool" style="display:none"><div class="ctsec" style="margin:0 0 16px"><h3 style="margin:0 0 4px;font-size:16px">Contacts</h3><p class="muted" style="margin:0 0 10px;font-size:12.5px">Who gets asked for a COA.</p><div id="ctList"></div><button class="btn alt" type="button" onclick="ctEdit(-1)" style="margin-top:10px;padding:10px">+ Add contact</button><div id="ctMsg"></div></div><div id="setRows"><button class="setrow" id="shRow" onclick="shareApp()"><span class="stx"><b>Share the app</b><small>Send the app link to a colleague</small></span><span class="chv" style="color:var(--ac)"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.6" cy="5.6" r="2.6"/><circle cx="6.4" cy="12" r="2.6"/><circle cx="17.6" cy="18.4" r="2.6"/><path d="M8.7 10.7 15.3 6.9M8.7 13.3l6.6 3.8"/></svg></span></button><button class="setrow" id="rowUa" data-role="owner" style="display:none" onclick="setOpen('ua')"><span class="stx"><b>Users and admin</b><small id="stUa">Users, co-admins, codes</small></span><span id="usrN" class="usrn hide"></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowQa" data-role="owner" style="display:none" onclick="setOpen('qa')"><span class="stx"><b>Quantity updates</b><small id="stQa">Recorded quantities and reorder</small></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowCt" data-role="owner" style="display:none" onclick="setOpen('ct')"><span class="stx"><b>Contacts for COAs request</b><small id="stCt">Who gets asked</small></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowRk" data-role="owner" style="display:none" onclick="setOpen('rk')"><span class="stx"><b>Reader and keys</b><small id="stRk"><i class="lamp y"></i>Checking</small></span><span class="chv">&#8250;</span></button><button class="setrow" id="rowAp" data-role="owner" style="display:none" onclick="setOpen('ap')"><span class="stx"><b>Appearance</b><small id="stAp">App colour</small></span><span class="chv">&#8250;</span></button></div><div class="ha" id="usrBox" style="font-size:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><b>Require approval</b><button type="button" id="usrSw" class="usrsw" role="switch" aria-checked="false" aria-label="Require approval" onclick="usrToggle()"><span></span></button></div><div id="usrMode" class="muted" style="font-size:12.5px;margin:4px 0 10px">Require approval is off. Everyone can use the app.</div></div><div class="ha" id="uaBox" style="font-size:14px"><div id="usrList"></div></div><div class="ha" id="ptkBox" style="font-size:14px"><div class="muted" style="font-size:12.5px;margin:0 0 8px">Everyone can record the remaining quantity. Each update keeps who, when, and the number it replaced.</div><div id="ptk"></div></div><div class="ha" id="coBox" style="font-size:14px"><h3 style="margin:6px 0 4px;font-size:15px">Generate code</h3><div class="muted" style="font-size:12.5px;margin:0 0 10px">Give the code to anyone. They enter it in the code field in the app and become co-admin. Each code works for 24 hours. Co-admins can approve what people add, not settings.</div><label>Person's name</label><input id="coName" placeholder="Who is it for?" autocomplete="off" style="margin:6px 0 10px"><button class="btn" type="button" onclick="coMake()">Generate code</button><div id="coOut"></div><h3 style="margin:18px 0 6px;font-size:14px">Active codes</h3><div id="coList"></div></div><div class="ha" id="gkBox" style="font-size:14px"><button class="btn alt" type="button" onclick="gkOpen()" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0"><span>Gemini label reader</span><span id="gkSt" class="muted" style="font-size:12px;font-weight:600"><i class="lamp y"></i>Checking</span></button></div><div class="ha" id="coaBox" style="font-size:14px"><span id="coaSt">Suppliers from COA files: not read yet</span><button class="btn alt" onclick="readCoas()">Read suppliers from COAs</button></div><div class="ha" id="thmBox" style="font-size:14px"><b>App colour</b><div class="muted" style="font-size:12px;margin:2px 0 6px">Pick a colour to preview it, then tap Save. Everyone sees it.</div><div class="thm"><button style="background:#0a7a5c" onclick="thPick('green')">Green</button><button style="background:#0a63c9" onclick="thPick('blue')">Blue</button><button style="background:#6d3fc8" onclick="thPick('purple')">Purple</button><button style="background:#d9650a" onclick="thPick('orange')">Orange</button><button style="background:#0c6b7d" onclick="thPick('teal')">Teal navy</button><button style="background:#3a3f47" onclick="thPick('graphite')">Graphite</button></div><div class="cc" id="cc"><input id="thCustom" type="hidden" value="#0a7a5c"><button type="button" class="ccrow" onclick="ccTog()" aria-expanded="false"><span class="ccdot"><i id="ccDot"></i></span><span class="cct"><b>Custom colour</b><small id="ccHex">#0a7a5c</small></span><span class="ccch">&#8250;</span></button><div class="ccp"><div class="ccin"><div class="ccsv" id="ccSV"><u id="ccK"></u></div><div class="cch" id="ccH"><u id="ccHK"></u></div><div class="ccf"><span>#</span><input id="ccIn" maxlength="6" autocapitalize="off" autocomplete="off" spellcheck="false" oninput="ccType(this.value)"></div></div></div></div><button class="btn alt" id="thSave" onclick="thSave()">Save colour</button><div id="thSt" class="muted" style="font-size:12px;margin-top:6px"></div></div></div></div>
@@ -833,7 +841,14 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 05:45</span>
+  <span class="bld" id="bldH">build 2026-12-27 12:35</span>
+</section>
+
+<section id="places" class="hide">
+  <div class="hero"><h2>Store places</h2><p>Every box, shelf, bench and floor area, and what is in it.</p></div>
+  <div id="plBar"><div id="plBarIn"></div></div>
+  <p class="muted" id="plProg" style="margin:8px 0 4px;font-size:13px"></p>
+  <div id="plList"></div>
 </section>
 
 <section id="check" class="hide">
@@ -851,7 +866,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 05:45</span>
+  <span class="bld" id="bld">build 2026-12-27 12:35</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1055,7 +1070,83 @@ function apiCall(fn, args){
   setTimeout(check, 2500);
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
   setInterval(check, 240000);
-  if('serviceWorker' in navigator && location.protocol === 'https:'){
+  /* ---- store places: the list, a place, and putting a material in one ---- */
+var PL=null, LOC={};
+function placesLoad(cb){
+  if(PL){cb&&cb();return}
+  apiCall('getPlaces',[]).then(function(r){
+    PL=(r&&r.places)||[]; LOC=(r&&r.locs)||{};
+    placesRender(); cb&&cb();
+  },function(e){
+    var h=$('plList'); if(h) h.innerHTML='<div class="msg err">'+esc(String((e&&e.message)||e))+'</div>';
+  });
+}
+function placeByCode(c){ for(var i=0;i<(PL||[]).length;i++){ if(PL[i].c===c) return PL[i]; } return null; }
+function whOf(it){ return (it&&it.wh)?String(it.wh):''; }
+function standOf(it){ var L=LOC[whOf(it)]; return (L&&L.stand)?String(L.stand):''; }
+function placesRender(){
+  var h=$('plList'); if(!h) return;
+  var here={}, placed=0, tot=(INV||[]).length;
+  (INV||[]).forEach(function(it){ var st=standOf(it); if(st){ placed++; here[st]=(here[st]||0)+1; } });
+  var pct=tot?Math.round(placed/tot*100):0;
+  var bar=$('plBarIn'); if(bar) bar.style.width=pct+'%';
+  var pr=$('plProg'); if(pr) pr.textContent='Organised '+pct+'% - '+placed+' of '+tot+' materials have a place';
+  var KINDS=[['Box','Boxes'],['Shelf','Shelves'],['Bench','Bench'],['Floor','Floor']];
+  var out='';
+  KINDS.forEach(function(k){
+    var list=(PL||[]).filter(function(p){return p.kind===k[0]});
+    if(!list.length) return;
+    out+='<h3 class="plh">'+k[1]+' <span class="muted">'+list.length+'</span></h3>';
+    list.forEach(function(p){
+      var n=here[p.c]||0;
+      out+='<button class="setrow" onclick="placeOpen(\''+esc(p.c)+'\')"><span class="stx"><b>'+esc(p.c)+' &middot; '+esc(p.n)+'</b><small>'+(n?n+' material'+(n===1?'':'s')+' here':'Nothing placed here yet')+'</small></span><span class="chv">&#8250;</span></button>';
+    });
+  });
+  h.innerHTML=out||'<div class="msg info">No places yet. Add them to the App Places tab.</div>';
+}
+function placeOpen(code){
+  var p=placeByCode(code); if(!p) return;
+  placeClose();
+  var mine=(INV||[]).filter(function(it){return standOf(it)===code});
+  var w=document.createElement('div'); w.id='plw';
+  w.innerHTML='<div class="bk2" onclick="placeClose()"></div><div class="cd"><button class="x" onclick="placeClose()">&times;</button>'+
+    '<h3>'+esc(p.c)+'</h3><p class="muted" style="margin:0 0 2px">'+esc(p.n)+'</p>'+
+    '<p class="muted" style="margin:0 0 12px">'+esc(p.kind)+(mine.length?' - '+mine.length+' material'+(mine.length===1?'':'s')+' here':' - nothing here yet')+'</p>'+
+    (mine.length?'<div class="plm">'+mine.map(function(it){return '<div class="plr"><b>'+esc(it.n)+'</b><small>'+esc(it.l||'')+((it.q!==''&&it.q!==undefined&&it.q!==null)?' &middot; '+esc(it.q)+' '+esc(it.u||''):'')+'</small></div>'}).join('')+'</div>':'')+
+    '<div class="sbox" style="margin-top:14px"><div class="in"><input id="plq" type="search" placeholder="Put a material here: name or lot" autocomplete="off"></div></div><div id="plres"></div></div>';
+  document.body.appendChild(w);
+  var inp=w.querySelector('#plq'); if(inp) inp.addEventListener('input',function(){ placeSearch(code, inp.value); });
+}
+function placeClose(){ var w=$('plw'); if(w&&w.parentNode) w.parentNode.removeChild(w); }
+function placeSearch(code,q){
+  var res=$('plres'); if(!res) return;
+  q=String(q||'').trim().toLowerCase();
+  if(q.length<2){ res.innerHTML=''; return; }
+  var hits=(INV||[]).filter(function(it){
+    return String(it.n||'').toLowerCase().indexOf(q)>=0 || String(it.l||'').toLowerCase().indexOf(q)>=0;
+  }).slice(0,12);
+  if(!hits.length){ res.innerHTML='<div class="msg info">No match.</div>'; return; }
+  res.innerHTML=hits.map(function(it){
+    var cur=standOf(it);
+    return '<button class="setrow" onclick="placeSet(\''+esc(code)+'\',\''+esc(it.k)+'\',\''+esc(it.l||'')+'\',this)"><span class="stx"><b>'+esc(it.n)+'</b><small>'+esc(it.l||'')+(cur?' &middot; now at '+esc(cur):' &middot; no place yet')+'</small></span><span class="chv">&#8250;</span></button>';
+  }).join('');
+}
+function placeSet(code,key,lot,btn){
+  if(btn) btn.disabled=true;
+  var who=whoGet()||'Owner';
+  apiCall('setStand',[key,lot,code,'',who]).then(function(r){
+    var wh=''; (INV||[]).forEach(function(it){ if(it.k===key) wh=whOf(it); });
+    if(wh){ LOC[wh]=LOC[wh]||{}; LOC[wh].stand=code; if(r&&r.loc) LOC[wh].loc=r.loc; LOC[wh].by=who; }
+    syChip(r&&r.unchanged?('Already in '+code):('Moved to '+code),'ok');
+    placesRender();
+    if($('plw')){ placeOpen(code); }
+  },function(e){
+    if(btn) btn.disabled=false;
+    syChip('Not saved - '+String((e&&e.message)||e).slice(0,44),'err');
+  });
+}
+
+if('serviceWorker' in navigator && location.protocol === 'https:'){
     navigator.serviceWorker.register('sw.js', {scope:'./', updateViaCache:'none'}).catch(function(){});
   }
 })();
@@ -1115,13 +1206,14 @@ function go(v,noHist){mFin();
   var __old=($(from)||null),__back=(v==='home');
   if(!RM&&from!==v&&__old){pgGhost(__old,__back?'out':'und')}
   function muts(){
-    ['home','check','add','admin','review','certs'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
+    ['home','check','add','admin','review','certs','places'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
     $('back').classList.toggle('hide',v==='home');if(v!=='check'){$('cbar').classList.add('hide');document.body.classList.remove('cb')}
-    $('title').textContent={home:'R&D inventory system',check:ALL?'All materials':'Check',add:'Add',admin:'Approvals',review:'Review & register',certs:'Certificates'}[v];
+    $('title').textContent={home:'R&D inventory system',check:ALL?'All materials':'Check',add:'Add',admin:'Approvals',review:'Review & register',certs:'Certificates',places:'Store places'}[v];
     if(v==='check'){$('cbar').classList.toggle('hide',!(ALL&&v==='check'));document.body.classList.toggle('cb',!!ALL);if(ALL){syncF();syncC()}}
     if(m!==1){if(v==='check'&&SCY.check){var y=SCY.check;requestAnimationFrame(function(){window.scrollTo(0,y)})}else{window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0)})}}
     HV=v;
   }
+  if(v==='places'){placesLoad()}
   if(v==='admin'){loadPending();if(IS_OWNER){if(!CT_LOADED)contactsLoad();else ctRender()}}
   if((v==='add'||v==='certs')&&(!window.__lastWarm||Date.now()-window.__lastWarm>45000)){window.__lastWarm=Date.now();try{if(typeof API_URL!=='undefined')fetch(API_URL+'?ping=1&warm='+Date.now(),{cache:'no-store'}).catch(function(){})}catch(e){}}
   if(m===1){muts()}
