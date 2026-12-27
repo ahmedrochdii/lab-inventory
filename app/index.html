@@ -925,7 +925,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 21:45</span>
+  <span class="bld" id="bldH">build 2026-12-27 22:15</span>
 </section>
 
 <section id="labels" class="hide">
@@ -936,15 +936,15 @@ body.cb main{padding-bottom:110px!important}</style>
     <div class="lbrow"><div><label>Batch number</label><input type="text" id="lbBatch" placeholder="Optional" autocomplete="off"></div>
       <div><label>QC number</label><input type="text" id="lbQc" placeholder="RM260101" autocomplete="off"></div></div>
     <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Excipient" autocomplete="off"></div>
-      <div><label>MFG date</label><div class="lbdt"><input type="text" id="lbDateT" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbDate')"><button type="button" class="lbdcal" onclick="lblDPick('lbDate')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbDate" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbDate');lblPrev()"></div></div>
-      <div style="flex:0 0 96px;justify-content:flex-end"><label>&nbsp;</label><button class="btn alt" type="button" onclick="lblToday()">Today</button></div></div>
-    <div class="lbrow"><div><label>EXP date</label><div class="lbdt"><input type="text" id="lbExpT" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbExp')"><button type="button" class="lbdcal" onclick="lblDPick('lbExp')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbExp" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbExp');lblPrev()"></div></div>
       <div><label>Supplier</label><input type="text" id="lbSup" placeholder="Purchased materials only" autocomplete="off"></div></div>
+    <div class="lbrow lbdates"><div><label>MFG date</label><div class="lbdt"><input type="text" id="lbDateT" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbDate')"><button type="button" class="lbdcal" onclick="lblDPick('lbDate')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbDate" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbDate');lblPrev()"></div></div>
+      <div><label>EXP date</label><div class="lbdt"><input type="text" id="lbExpT" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbExp')"><button type="button" class="lbdcal" onclick="lblDPick('lbExp')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbExp" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbExp');lblPrev()"></div></div>
+      <div class="lbtoday"><label>&nbsp;</label><button class="btn alt" type="button" onclick="lblToday()">Today</button></div></div>
     <div class="lbrow"><div><label>Extra row title</label><input type="text" id="lbOptT" placeholder="e.g. Retest" autocomplete="off"></div>
       <div><label>Extra row value</label><input type="text" id="lbOptV" placeholder="e.g. 11 May 2028" autocomplete="off"></div></div>
-    <div class="lbrow lbone"><div><label>Columns</label><select id="lbCols" onchange="lblRender()"><option value="1">1 wide</option><option value="2" selected>2 standard</option><option value="3">3 small</option><option value="4">4 tiny</option></select></div></div>
-    <div class="lbrow lbone"><div><label>Height <span class="lbslv" id="lbHv">1.0</span></label><input type="range" id="lbH" min="0.2" max="2" step="0.05" value="1" oninput="$('lbHv').textContent=this.value;lblSlide(this);lblSize(this.value);lblPrev()"></div></div>
-    <div class="lbrow lbone"><div><label>Font <span class="lbslv" id="lbFv">1.0</span></label><input type="range" id="lbF" min="0.5" max="1.5" step="0.1" value="1" oninput="$('lbFv').textContent=this.value;lblSlide(this);lblFont(this.value);lblPrev()"></div></div>
+    <div class="lbrow lb3"><div><label>Columns</label><select id="lbCols" onchange="lblRender()"><option value="1">1 wide</option><option value="2" selected>2 standard</option><option value="3">3 small</option><option value="4">4 tiny</option></select></div>
+      <div><label>Height <span class="lbslv" id="lbHv">1.0</span></label><input type="range" id="lbH" min="0.2" max="2" step="0.05" value="1" oninput="$('lbHv').textContent=this.value;lblSlide(this);lblSize(this.value);lblPrev()"></div>
+      <div><label>Font <span class="lbslv" id="lbFv">1.0</span></label><input type="range" id="lbF" min="0.5" max="1.5" step="0.1" value="1" oninput="$('lbFv').textContent=this.value;lblSlide(this);lblFont(this.value);lblPrev()"></div></div>
     <input type="hidden" id="lbWh">
     <label class="lbchk"><input type="checkbox" id="lbHead" checked onchange="lblRender()"> Show the Utopia logo and R&amp;D Department</label>
     <label class="lbchk"><input type="checkbox" id="lbQr" onchange="lblRender()"> Add a small QR that opens this material in the app</label>
@@ -998,7 +998,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 21:45</span>
+  <span class="bld" id="bld">build 2026-12-27 22:15</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3665,6 +3665,7 @@ function lblVals(){
 }
 function lblAdd(){
   var v=lblVals();
+  try{ if(window.__remLabelName) window.__remLabelName(v.name) }catch(e){}
   if(!v.name){ syChip('Type the product name first','err'); return; }
   if(v.qc&&!v.batch){ syChip('A QC number goes on with its batch, not alone','err'); return; }
   LB.push(v);
@@ -8504,10 +8505,49 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
     return -1;
   }
   function uniq(arr){var out=[],seen={};arr.forEach(function(it){var k=N(it.v);if(!k||seen[k])return;seen[k]=1;out.push(it)});return out}
+  /* Every product name the app can legitimately know: the tracker first (its spelling wins),
+     then the UTOPIA product tree and the Registration folders from the names feed, then names
+     typed on a label before. The feed is a small file next to the app, cached in localStorage. */
+  var NFEED_TAG='names1', NFEED={list:null,loading:false};
+  function feedCached(){
+    try{ var c=JSON.parse(localStorage.getItem('nameFeed1')||'null'); if(c&&c.tag===NFEED_TAG&&c.names&&c.names.length) return c.names }catch(e){}
+    return null;
+  }
+  function feedList(){
+    if(NFEED.list) return NFEED.list;
+    var c=feedCached(); if(c){NFEED.list=c;return c}
+    return null;
+  }
+  function feedLoad(){
+    if(NFEED.loading||feedList()) return;
+    NFEED.loading=true;
+    try{
+      fetch('names.json?t='+NFEED_TAG).then(function(r){return r.json()}).then(function(j){
+        if(!j||!j.names||!j.names.length) return;
+        NFEED.list=j.names;
+        try{ localStorage.setItem('nameFeed1',JSON.stringify({tag:NFEED_TAG,names:j.names})) }catch(e){}
+        POOL.n=null;
+      }).catch(function(){});
+    }catch(e){}
+  }
+  function labelNames(){
+    try{ return JSON.parse(localStorage.getItem('lbNames')||'[]') }catch(e){ return [] }
+  }
+  function remLabelName(v){
+    v=String(v||'').trim(); if(!v) return;
+    var t=labelNames().filter(function(x){return N(x)!==N(v)});
+    t.unshift(v);
+    try{ localStorage.setItem('lbNames',JSON.stringify(t.slice(0,300))) }catch(e){}
+  }
   var POOL={};
   function pool(kind){
     if(kind==='lbName'){
-      if(!POOL.n)POOL.n=uniq(inv().filter(function(x){return x&&x.n}).map(function(x){return {v:String(x.n),sub:[String(x.c||''),supOf(x)].filter(Boolean).join(' \u00b7 ')}}));
+      if(!POOL.n){
+        var base=inv().filter(function(x){return x&&x.n}).map(function(x){return {v:String(x.n),sub:[String(x.c||''),supOf(x)].filter(Boolean).join(' \u00b7 ')}});
+        var feed=(feedList()||[]).map(function(f){return {v:String(f.n),sub:[f.p,(f.s&&f.s!=='tracker')?'':''].filter(Boolean).join(' \u00b7 ')}});
+        var typed=labelNames().map(function(n){return {v:String(n),sub:'typed on a label before'}});
+        POOL.n=uniq(base.concat(feed).concat(typed));
+      }
       return POOL.n;
     }
     if(kind==='lbBatch'){
@@ -8566,14 +8606,15 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
       if(!all&&q.length<2){close();return}
       for(i=0;i<list.length;i++){ s=all?100:score(N(list[i].v),q); if(s>=0)res.push({it:list[i],s:s}) }
       res.sort(function(a,b){return b.s-a.s});
-      if(res.length){ var cut=Math.max(60,res[0].s-24); res=res.filter(function(r){return r.s>=cut}) }
+      var isName=(kind==='lbName');
+      if(res.length&&!isName){ var cut=Math.max(60,res[0].s-24); res=res.filter(function(r){return r.s>=cut}) }
       var exact=!all&&res.length&&res[0].s===100;
-      var top=res.slice(0, all?8:6);
+      var top=res.slice(0, all?8:(isName?40:6));
       if(!top.length){close();return}
       var hint=(!all&&!exact&&top[0].s<78)?'<div class="didh">Did you mean</div>':'';
       box.innerHTML=hint+top.map(function(r,k){
         return '<button type="button" data-k="'+k+'"><b>'+esc2(r.it.v)+'</b>'+(r.it.sub?'<small>'+esc2(r.it.sub)+'</small>':'')+'</button>';
-      }).join('');
+      }).join('')+((isName&&res.length>top.length)?'<div class="moreh">Showing '+top.length+' of '+res.length+' matches \u00b7 type another letter to narrow it</div>':'');
       box.classList.add('on'); items=top; idx=-1;
       Array.prototype.forEach.call(box.querySelectorAll('button'),function(b){
         b.addEventListener('mousedown',function(e){e.preventDefault()});
@@ -8611,6 +8652,8 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
     });
   }
   setup(nm,'lbName'); setup(bt,'lbBatch'); setup(ty,'lbType'); if(sp) setup(sp,'lbSup');
+  feedLoad();
+  try{ window.__remLabelName=remLabelName }catch(e){}
   document.addEventListener('click',function(e){
     var b=(e.target&&e.target.closest)?e.target.closest('button'):null;
     if(b&&/lblAdd\(\)/.test(b.getAttribute('onclick')||'')) remType(ty.value);
@@ -8652,6 +8695,34 @@ html.dk .lbsug button:active,html.dk .lbsug button.sel{background:#26332f}
 html.dk #lbPrev{background:#14181c}
 #lbPrev .ulabel{box-shadow:0 2px 10px rgba(0,0,0,.14);flex:0 0 auto;margin:0 auto}
 #lbPrev .lbpv-empty{font-size:12.5px;color:var(--sub,#6b7280)}
+/* Compact density pass: same fields, less air. Every control keeps a 36px+ tap target. */
+.lbform{gap:8px}
+.lbrow{gap:8px}
+.lbrow>div{gap:3px}
+.lbrow label{font-size:12px;line-height:1.15}
+.lbrow input[type=text],.lbrow input[type=number],.lbrow select{padding:7px 9px;border-radius:9px;font-size:14px;min-height:36px;box-sizing:border-box}
+.lbrow select{min-height:36px}
+.lbrow.lb3>div{flex:1 1 0;min-width:0}
+.lbrow.lb3>div:first-child{flex:0 0 30%}
+.lbtoday{flex:0 0 52px!important;justify-content:flex-end}
+.lbtoday .btn{padding:8px 4px;font-size:12.5px;min-height:36px;width:100%}
+.lbdt input[type=text]{padding:7px 34px 7px 9px;min-height:36px}
+.lbdt .lbdcal{width:28px;height:28px;right:3px}
+.lbdt .lbdcal svg{width:16px;height:16px}
+.lbrow input[type=range]{height:22px;margin:4px 0 0}
+.lbrow input[type=range]::-webkit-slider-runnable-track{height:6px}
+.lbrow input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-7px;border-width:2px}
+.lbrow .lbslv{font-size:11.5px}
+.lbchk{font-size:12.5px;gap:7px;line-height:1.25;margin:-1px 0}
+.lbchk input[type=checkbox]{width:17px;height:17px;flex:0 0 17px}
+.lbbtns{gap:8px}
+.lbbtns .btn{padding:9px 6px;font-size:14px;min-height:38px}
+#lbPrevBox{gap:4px}
+#lbPrev{padding:8px;min-height:66px;border-radius:12px}
+.lbsheet button{padding:6px 9px;font-size:12.5px;margin:0 4px 4px 0}
+.lbsug.on{overflow-y:auto;max-height:min(58vh,330px);-webkit-overflow-scrolling:touch}
+.lbsug .moreh{font-size:11px;color:var(--sub,#6b7280);padding:7px 12px;border-top:1px solid var(--line,#eee)}
+html.dk .lbsug .moreh{border-top-color:#2c3238}
 </style>
 <script>
 /* Label form: a live preview of the label, real sliders, and the label CSS mirrored onto the
