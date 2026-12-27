@@ -925,7 +925,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 17:02</span>
+  <span class="bld" id="bldH">build 2026-12-27 17:08</span>
 </section>
 
 <section id="labels" class="hide">
@@ -1000,7 +1000,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 17:02</span>
+  <span class="bld" id="bld">build 2026-12-27 17:08</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3659,11 +3659,16 @@ function lblSheet(m){
   if(LBL_SHEETS[m].places){ lblPlacesLoad(function(){ lblRender() }); } else { lblRender(); }
 }
 function lblPlacesLoad(cb){
-  placesLoad(function(){
-    if((PL||[]).length){ cb(); return; }
-    PL=null;
-    setTimeout(function(){ placesLoad(function(){ cb() }) },1200);
-  });
+  var tries=0;
+  function go2(){
+    placesLoad(function(){
+      if((PL||[]).length){ cb(); return; }
+      if(tries>=3){ cb(); return; }
+      tries++; PL=null;
+      setTimeout(go2,1500);
+    });
+  }
+  go2();
 }
 function lblSheetMarks(){
   var box=$('lbSheet');
@@ -3973,7 +3978,9 @@ function placesLoad(cb){
   if(PL){cb&&cb();return}
   apiCall('getPlaces',[]).then(function(r){
     PL=(r&&r.places)||[]; LOC=(r&&r.locs)||{};
-    placesRender(); cb&&cb();
+    placesRender();
+    try{ if(typeof LBL_MODE!=='undefined'&&LBL_SHEETS[LBL_MODE]&&LBL_SHEETS[LBL_MODE].places) lblRender(); }catch(e){}
+    cb&&cb();
   },function(e){
     var h=$('plList'); if(h) h.innerHTML='<div class="msg err">'+esc(String((e&&e.message)||e))+'</div>';
   });
