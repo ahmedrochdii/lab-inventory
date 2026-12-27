@@ -828,6 +828,7 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #lblPage .uhdr{font-size:calc(6pt * var(--lfm,1) * var(--lS,1));letter-spacing:.15em;text-transform:uppercase;color:#6b7280;font-weight:700;white-space:nowrap}
 #lblPage .upur{font-size:calc(5.5pt * var(--lfm,1) * var(--lS,1));letter-spacing:.1em;text-transform:uppercase;color:#ED1B2C;border:calc(.28mm * var(--lS,1)) solid #ED1B2C;padding:calc(.6mm * var(--lS,1)) calc(1.3mm * var(--lS,1));font-weight:700;white-space:nowrap;line-height:1.1}
 #lblPage .urows{margin-top:calc(1mm * var(--lS,1));display:flex;flex-direction:column;flex:1;justify-content:space-between}
+#lblPage .urows.few{justify-content:center;gap:calc(5mm * var(--lS,1))}
 #lblPage .ur{display:grid;grid-template-columns:calc(19mm * var(--lS,1)) 1fr;gap:calc(2.4mm * var(--lS,1));padding:calc(var(--urpad,1.4mm) * var(--lS,1)) 0;border-bottom:calc(.2mm * var(--lS,1)) solid #ededed;align-items:baseline}
 #lblPage .ur:last-child{border-bottom:0}
 #lblPage .uk{font-size:calc(6pt * var(--lfm,1) * var(--lS,1));letter-spacing:.1em;text-transform:uppercase;color:#6f757e;font-weight:700;line-height:1.2}
@@ -3627,10 +3628,10 @@ function lblUndo(){ if(!LB.length){ syChip('Nothing to undo','err'); return } LB
 function lblClear(){ if(!LB.length) return; LB=[]; lblRender(); }
 /* ---- sheet layouts: how many labels on one A4 page, and the label size that fits ---- */
 var LBL_SHEETS={
-  small:{land:false,lw:100,lh:0,pad:'10mm 5mm',gap:'5mm 3mm',cap:0},
-  '1':{land:true,lw:277,lh:190,pad:'10mm',gap:'0mm',cap:1},
-  '2':{land:false,lw:180,lh:120,pad:'19mm 15mm',gap:'19mm',cap:2},
-  '4':{land:true,lw:133.5,lh:90,pad:'10mm 15mm',gap:'10mm',cap:4}
+  small:{land:false,lw:100,lh:0,pad:'10mm 5mm',gap:'5mm 3mm',cols:0,cap:0},
+  '1':{land:true,lw:277,lh:190,pad:'10mm',gap:'0mm',cols:1,cap:1},
+  '2':{land:false,lw:180,lh:120,pad:'19mm 15mm',gap:'19mm',cols:1,cap:2},
+  '4':{land:true,lw:133.5,lh:90,pad:'10mm 15mm',gap:'10mm',cols:2,cap:4}
 };
 var LBL_MODE='2';
 try{ var _lm=localStorage.getItem('lbSheet'); if(_lm&&LBL_SHEETS[_lm]) LBL_MODE=_lm; }catch(e){}
@@ -3654,7 +3655,8 @@ function lblSheetMarks(){
 function lblHTML(v){
   var s='<div class="ulabel">';
   if(v.head) s+='<div class="uh2"><span class="ulogo"><img src="'+LBL_LOGO+'" alt="Utopia"></span><span class="uhr"><span class="uhdr">R&amp;D Department</span>'+(v.pur?'<span class="upur">Purchased</span>':'')+'</span></div>';
-  s+='<div class="urows">';
+  var rn=0; ['name','batch','qc','type','date','exp','sup','optT'].forEach(function(k){ if(v[k]) rn++ }); if(v.wh&&!v.batch) rn++;
+  s+='<div class="urows'+(rn<=2?' few':'')+'">';
   if(v.name) s+='<div class="ur unr"><span class="uk">Name</span><span class="uv">'+esc(v.name)+'</span></div>';
   if(v.batch||v.wh){
     s+='<div class="ur"><span class="uk">'+(v.batch?'Batch':'Tracker')+'</span><span class="uv">'+
@@ -3679,7 +3681,7 @@ function lblRender(){
   var host=$('lblPage'); if(!host) return;
   var mode=(LBL_SHEETS[LBL_MODE]?LBL_MODE:'2'), M=LBL_SHEETS[mode];
   var lh=(parseFloat(($('lbH')&&$('lbH').value)||'1')||1);
-  var cols=(mode==='small')?(parseInt(($('lbCols')&&$('lbCols').value)||'2',10)||2):M.cap;
+  var cols=(mode==='small')?(parseInt(($('lbCols')&&$('lbCols').value)||'2',10)||2):(M.cols||1);
   var R=document.documentElement.style;
   R.setProperty('--lcols',cols);
   if(mode==='small'){
