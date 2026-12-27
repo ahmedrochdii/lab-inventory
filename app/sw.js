@@ -1,5 +1,5 @@
-// BUILD:2026-12-27 22:30
-var C = 'labinv-shell-v107';
+// BUILD:2026-12-27 22:45
+var C = 'labinv-shell-v108';
 var ROOT = (function () {
   try { return new URL(self.registration.scope).pathname; } catch (e) { return '/lab-inventory/app/'; }
 })();
