@@ -8216,13 +8216,21 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
     if(!c||!q)return -1;
     if(c===q)return 100;
     if(c.indexOf(q)===0)return 92;
-    var tk=c.split(' '),i;
-    for(i=0;i<tk.length;i++) if(tk[i].indexOf(q)===0) return 86-Math.min(i,6);
+    var tk=c.split(' '), qk=q.split(' '), i, j, allPre=true, allFuzzy=true, first=-1;
+    for(i=0;i<qk.length;i++){
+      var hitP=false, bestD=99, d;
+      for(j=0;j<tk.length;j++){
+        if(tk[j].indexOf(qk[i])===0){ hitP=true; if(first<0||j<first) first=j; }
+        d=lev(qk[i],tk[j]); if(d<bestD) bestD=d;
+      }
+      if(!hitP) allPre=false;
+      var tol=qk[i].length<=4?1:2;
+      if(qk[i].length<3) { if(!hitP) allFuzzy=false; }
+      else if(bestD>tol) allFuzzy=false;
+    }
+    if(allPre) return (qk.length>1?88:86)-Math.min(Math.max(first,0),6);
     if(c.indexOf(q)>=0)return 78;
-    var best=99,d;
-    for(i=0;i<tk.length;i++){d=lev(q,tk[i]);if(d<best)best=d}
-    d=lev(q,c); if(d<best)best=d;
-    if(best<=(q.length<=4?1:2)) return 62-best*7;
+    if(allFuzzy) return 60;
     return -1;
   }
   function uniq(arr){var out=[],seen={};arr.forEach(function(it){var k=N(it.v);if(!k||seen[k])return;seen[k]=1;out.push(it)});return out}
