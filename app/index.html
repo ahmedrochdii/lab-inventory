@@ -925,7 +925,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 21:20</span>
+  <span class="bld" id="bldH">build 2026-12-27 21:35</span>
 </section>
 
 <section id="labels" class="hide">
@@ -936,9 +936,9 @@ body.cb main{padding-bottom:110px!important}</style>
     <div class="lbrow"><div><label>Batch number</label><input type="text" id="lbBatch" placeholder="Optional" autocomplete="off"></div>
       <div><label>QC number</label><input type="text" id="lbQc" placeholder="RM260101" autocomplete="off"></div></div>
     <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Excipient" autocomplete="off"></div>
-      <div><label>MFG date</label><input type="date" id="lbDate" lang="en-GB" autocomplete="off" onchange="lblPrev()"></div>
+      <div><label>MFG date</label><div class="lbdt"><input type="text" id="lbDateT" inputmode="numeric" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbDate')"><button type="button" class="lbdcal" onclick="lblDPick('lbDate')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbDate" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbDate');lblPrev()"></div></div>
       <div style="flex:0 0 96px;justify-content:flex-end"><label>&nbsp;</label><button class="btn alt" type="button" onclick="lblToday()">Today</button></div></div>
-    <div class="lbrow"><div><label>EXP date</label><input type="date" id="lbExp" lang="en-GB" autocomplete="off" onchange="lblPrev()"></div>
+    <div class="lbrow"><div><label>EXP date</label><div class="lbdt"><input type="text" id="lbExpT" inputmode="numeric" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbExp')"><button type="button" class="lbdcal" onclick="lblDPick('lbExp')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbExp" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbExp');lblPrev()"></div></div>
       <div><label>Supplier</label><input type="text" id="lbSup" placeholder="Purchased materials only" autocomplete="off"></div></div>
     <div class="lbrow"><div><label>Extra row title</label><input type="text" id="lbOptT" placeholder="e.g. Retest" autocomplete="off"></div>
       <div><label>Extra row value</label><input type="text" id="lbOptV" placeholder="e.g. 11 May 2028" autocomplete="off"></div></div>
@@ -998,7 +998,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 21:20</span>
+  <span class="bld" id="bld">build 2026-12-27 21:35</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3618,9 +3618,36 @@ function lblFmtD(v){
   if(!m) return t;
   return (+m[3])+' '+LBL_M[(+m[2])-1]+' '+m[1];
 }
+/* date fields are day-first: he types dd/mm/yyyy, the calendar button opens the phone's own picker,
+   and the printed label still reads "11 May 2026". The native input holds the value as yyyy-mm-dd. */
+function lblDSync(id){
+  var n=$(id), t=$(id+'T'); if(!n||!t) return;
+  var v=String(n.value||'');
+  if(/^\d{4}-\d{2}-\d{2}$/.test(v)){ var q=v.split('-'); t.value=q[2]+'/'+q[1]+'/'+q[0]; }
+  else t.value='';
+}
+function lblDParse(id){
+  var n=$(id), t=$(id+'T'); if(!n||!t) return;
+  var s=String(t.value||'').replace(/\s+/g,'');
+  if(!s){ n.value=''; try{lblPrev()}catch(e){} return; }
+  var m=/^(\d{1,2})[\/\-.,](\d{1,2})[\/\-.,](\d{2}|\d{4})$/.exec(s);
+  if(!m){ n.value=''; try{lblPrev()}catch(e){} return; }
+  var d=+m[1], mo=+m[2], y=+m[3]; if(y<100) y+=2000;
+  if(d<1||d>31||mo<1||mo>12||y<1900||y>2200){ n.value=''; try{lblPrev()}catch(e){} return; }
+  var dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d){ n.value=''; try{lblPrev()}catch(e){} return; }
+  n.value=y+'-'+('0'+mo).slice(-2)+'-'+('0'+d).slice(-2);
+  try{lblPrev()}catch(e){}
+}
+function lblDPick(id){
+  var n=$(id); if(!n) return;
+  try{ if(n.showPicker){ n.showPicker(); return; } }catch(e){}
+  try{ n.focus(); n.click(); }catch(e2){}
+}
 function lblToday(){
   var d=new Date(), mm=('0'+(d.getMonth()+1)).slice(-2), dd=('0'+d.getDate()).slice(-2);
   var e=$('lbDate'); if(e){ e.value=d.getFullYear()+'-'+mm+'-'+dd; }
+  try{ lblDSync('lbDate') }catch(e3){}
   try{ lblPrev() }catch(e2){}
 }
 function lblVals(){
@@ -8593,6 +8620,15 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
 <style id="lbForm2">
 .lbrow.lbone>div{flex:1 1 100%}
 .lbrow input[type=date]{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:var(--card,#fff);color:inherit;min-height:40px;box-sizing:border-box;width:100%}
+/* day-first date fields: a dd/mm/yyyy text box he can type into, with the native calendar behind the icon button */
+.lbdt{position:relative;display:block;width:100%}
+.lbdt input[type=text]{padding:9px 40px 9px 10px;min-height:40px;box-sizing:border-box;width:100%}
+.lbdt .lbnat{position:absolute;right:10px;bottom:8px;width:1px;height:1px;opacity:0;border:0;padding:0;margin:0;pointer-events:none}
+.lbdt .lbdcal{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink,#1b1f23);cursor:pointer;padding:0;border-radius:8px;line-height:0}
+.lbdt .lbdcal:active{background:rgba(0,0,0,.07)}
+.lbdt .lbdcal svg{width:18px;height:18px;display:block}
+html.dk .lbdt .lbdcal{color:#eef2f0}
+html.dk .lbdt .lbdcal:active{background:rgba(255,255,255,.10)}
 html.dk .lbrow input[type=date]{color-scheme:dark}
 .lbrow .lbslv{font-weight:700;color:var(--ac,#ED1B2C);font-variant-numeric:tabular-nums}
 .lbrow input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;outline:none;margin:6px 0 2px;padding:0}
@@ -8670,7 +8706,7 @@ function lblPrev(){
     st.id='lbPrevCSS'; st.textContent=out.join('\n');
     if(!st.parentNode) document.head.appendChild(st);
   }
-  var ids=['lbName','lbBatch','lbQc','lbType','lbDate','lbExp','lbSup','lbOptT','lbOptV','lbQty','lbHead','lbQr','lbPur','lbCols'];
+  var ids=['lbName','lbBatch','lbQc','lbType','lbDateT','lbExpT','lbSup','lbOptT','lbOptV','lbQty','lbHead','lbQr','lbPur','lbCols'];
   ids.forEach(function(id){
     var e=document.getElementById(id); if(!e) return;
     e.addEventListener('input',function(){ try{lblPrev()}catch(x){} });
