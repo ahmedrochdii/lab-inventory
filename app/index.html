@@ -827,7 +827,8 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #lblPage .ur{display:grid;grid-template-columns:calc(19mm * var(--lh,1)) 1fr;gap:2.4mm;padding:calc(var(--urpad,1.4mm) * var(--lh,1)) 0;border-bottom:.2mm solid #ededed;align-items:baseline}
 #lblPage .ur:last-child{border-bottom:0}
 #lblPage .uk{font-size:calc(6pt * var(--lfm,1));letter-spacing:.1em;text-transform:uppercase;color:#6f757e;font-weight:700;line-height:1.2}
-#lblPage .uv{font-size:calc(9.2pt * var(--lfm,1));font-weight:700;line-height:1.06;word-break:break-word;color:#111}
+#lblPage .uv{font-size:calc(8.8pt * var(--lfm,1));font-weight:700;line-height:1.06;word-break:break-word;color:#111}
+#lblPage .unr .uv{font-size:calc(11.6pt * var(--lfm,1));line-height:1.04}
 #lblPage .utrack{display:block;font-size:calc(6pt * var(--lfm,1));font-weight:600;color:#9aa0a6;letter-spacing:.07em;margin-top:.5mm}
 #lblPage .uqr{display:flex;align-items:center;justify-content:center;padding:2px}
 #lblPage .uqr svg{width:calc(16mm * var(--lh,1));height:calc(16mm * var(--lh,1));max-width:100%;display:block}
@@ -3612,7 +3613,7 @@ function lblRender(){
       var s='<div class="ulabel">';
       if(v.head) s+='<div class="uh2"><span class="ulogo"><img src="'+LBL_LOGO+'" alt="Utopia"></span><span class="uhr"><span class="uhdr">R&amp;D Department</span>'+(v.pur?'<span class="upur">Purchased</span>':'')+'</span></div>';
       s+='<div class="urows">';
-      if(v.name) s+='<div class="ur"><span class="uk">Name</span><span class="uv">'+esc(v.name)+'</span></div>';
+      if(v.name) s+='<div class="ur unr"><span class="uk">Name</span><span class="uv">'+esc(v.name)+'</span></div>';
       if(v.batch||v.wh){
         s+='<div class="ur"><span class="uk">'+(v.batch?'Batch':'Tracker')+'</span><span class="uv">'+
            (v.batch?esc(v.batch):'')+
