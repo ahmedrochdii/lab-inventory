@@ -841,7 +841,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 12:45</span>
+  <span class="bld" id="bldH">build 2026-12-27 13:00</span>
 </section>
 
 <section id="places" class="hide">
@@ -866,7 +866,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 12:45</span>
+  <span class="bld" id="bld">build 2026-12-27 13:00</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1076,6 +1076,86 @@ function apiCall(fn, args){
 })();
 </script>
 <script>
+/* ---- place and group on a material, and changing them ---- */
+var GRPS=null;
+function normKey(s){ return String(s==null?'':s).toLowerCase().replace(/\s+/g,' ').trim(); }
+function groupsLoad(cb){
+  if(GRPS){cb&&cb();return}
+  apiCall('getGroups',[]).then(function(r){ GRPS=r||{g:{},list:[]}; pgRefresh(window.__ci); cb&&cb(); },
+    function(){ GRPS={g:{},list:[]}; cb&&cb(); });
+}
+function groupOf(r){ return (GRPS&&GRPS.g)?String(GRPS.g[normKey(r&&r.n)]||''):''; }
+function pgRefresh(i){
+  if(i===undefined||i===null) i=window.__ci;
+  var b=document.getElementById('pgBox'); if(!b) return;
+  var r=(typeof LAST!=='undefined'&&LAST)?LAST[i]:null; if(!r) return;
+  var st=standOf(r), p=st?placeByCode(st):null, grp=groupOf(r);
+  b.innerHTML='<div class="kv" style="margin-top:8px">'+
+    'Place: '+(st?('<b>'+esc(st)+'</b>'+(p?' &middot; '+esc(p.n):'')):'<span class="muted">not set yet</span>')+
+    '<br>Group: '+(grp?('<b>'+esc(grp)+'</b>'):'<span class="muted">not set yet</span>')+'</div>'+
+    '<div class="crow" style="margin-top:8px"><button class="btn alt" onclick="placePick()">'+(st?'Change place':'Set place')+'</button>'+
+    '<button class="btn alt" onclick="groupPick()">'+(grp?'Change group':'Set group')+'</button></div>';
+}
+function pickSheet(title,sub,body){
+  var old=$('pkw'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+  var w=document.createElement('div'); w.id='pkw';
+  w.innerHTML='<div class="bk2" onclick="pickClose()"></div><div class="cd"><button class="x" onclick="pickClose()">&times;</button><h3>'+esc(title)+'</h3><p class="muted" style="margin:0 0 12px">'+esc(sub)+'</p>'+body+'</div>';
+  document.body.appendChild(w);
+  return w;
+}
+function pickClose(){ var w=$('pkw'); if(w&&w.parentNode) w.parentNode.removeChild(w); }
+function placePick(){
+  var r=LAST[window.__ci]; if(!r) return;
+  placesLoad(function(){
+    var KINDS=[['Box','Boxes'],['Shelf','Shelves'],['Bench','Bench'],['Floor','Floor']], out='';
+    KINDS.forEach(function(k){
+      var list=(PL||[]).filter(function(p){return p.kind===k[0]});
+      if(!list.length) return;
+      out+='<h3 class="plh">'+k[1]+'</h3>';
+      list.forEach(function(p){
+        var on=(standOf(r)===p.c);
+        out+='<button class="setrow" onclick="placeChoose(\''+esc(p.c)+'\')"><span class="stx"><b>'+esc(p.c)+' &middot; '+esc(p.n)+'</b><small>'+(on?'current place':'')+'</small></span><span class="chv">'+(on?'&#10003;':'&#8250;')+'</span></button>';
+      });
+    });
+    pickSheet('Place','Where does '+r.n+' sit?',out);
+  });
+}
+function placeChoose(code){
+  var r=LAST[window.__ci]; if(!r) return;
+  pickClose();
+  placeSet(code, r.k, r.l||'', null);
+  var wh=whOf(r); if(wh){ LOC[wh]=LOC[wh]||{}; LOC[wh].stand=code; }
+  setTimeout(function(){ pgRefresh(window.__ci); placesRender(); }, 1200);
+}
+function groupPick(){
+  var r=LAST[window.__ci]; if(!r) return;
+  groupsLoad(function(){
+    var list=(GRPS&&GRPS.list)||[], cur=groupOf(r);
+    var body='<div class="sbox"><div class="in"><input id="gq" type="text" placeholder="Group name" value="'+esc(cur)+'" autocomplete="off"></div></div>'+
+      (list.length?'<div class="plm" style="margin-top:10px">'+list.map(function(g){
+        return '<button class="setrow" onclick="groupChoose(\''+esc(g).replace(/'/g,'&#39;')+'\')"><span class="stx"><b>'+esc(g)+'</b></span><span class="chv">&#8250;</span></button>';
+      }).join('')+'</div>':'')+
+      '<button class="btn" style="margin-top:12px" onclick="groupSave()">Save group</button>';
+    pickSheet('Group','Which group does '+r.n+' belong to?',body);
+  });
+}
+function groupChoose(g){ var q=$('gq'); if(q) q.value=g; groupSave(); }
+function groupSave(){
+  var r=LAST[window.__ci]; if(!r) return;
+  var q=$('gq'), g=q?String(q.value||'').trim():'';
+  if(!g){ syChip('Type a group name','err'); return; }
+  pickClose();
+  apiCall('setGroup',[r.k, r.l||'', g, whoGet()||'Owner']).then(function(x){
+    if(!GRPS) GRPS={g:{},list:[]};
+    GRPS.g[normKey(r.n)]=g;
+    if(GRPS.list.indexOf(g)<0){ GRPS.list.push(g); GRPS.list.sort(); }
+    syChip(x&&x.unchanged?('Already in '+g):('Group saved: '+g),'ok');
+    pgRefresh(window.__ci);
+  },function(e){
+    syChip('Not saved - '+String((e&&e.message)||e).slice(0,44),'err');
+  });
+}
+
 /* ---- store places: the list, a place, and putting a material in one ---- */
 var PL=null, LOC={};
 function placesLoad(cb){
@@ -2099,7 +2179,7 @@ function phInit(e,im,hn){
 function openCard(i,el){
   var r=LAST[i];if(!r||$('cdw'))return;try{micLearn(r)}catch(e){}try{hap()}catch(e){}window.__ci=i;var c=cls(r),src=el||$('rc'+i);hLog('search',r.n,r.l);
   var w=document.createElement('div');w.id='cdw';
-  w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+
+  w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd"><button class="x" onclick="closeCard()">&times;</button><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c)+'<div id="pgBox"></div>'+
    '<div class="crow">'+(r.coa?'<button class="btn alt pri" onclick="openCoa(\''+r.k+'\',this)">Open COA <svg class="ico" viewBox="0 -0.9 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></button>':'<button class="btn alt pri" id="coaB" disabled><span class="sp"></span>&nbsp;Searching for COA...</button>')+(r.coa&&needsCoa(r,c)?'<button class="btn alt sq" aria-label="Ask for retest" title="Ask for retest" onclick="coaSheet('+i+')"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><path d="M12 8v4M12 15.5v.01"/></svg></button>':'')+
    '<div class="atw sqw" id="atw3"><button type="button" class="btn alt sq" id="atBtn3" aria-label="Share" aria-expanded="false" onclick="at3Tog()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button><div class="atm"><button type="button" class="atp" onclick="at3Tog(false);shareFull('+i+',\'wa\')"><span class="ibt">WhatsApp</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></button><button type="button" class="atp" onclick="at3Tog(false);shareOther('+i+')"><span class="ibt">Other</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div>'+(r.coa?'<button type="button" class="btn alt sq dlq" aria-label="Download COA" title="Download COA" onclick="coaDl(\''+r.k+'\',this)"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button>':'')+'</div>'+
    (r.coa?'':'<div id="coaMsg" class="muted" style="margin:2px 0 6px">Searching the COA files first...</div>')+
@@ -2107,6 +2187,8 @@ function openCard(i,el){
    (typeof IS_OWNER!=='undefined'&&IS_OWNER&&ADMIN_KEY?'<button class="btn alt" onclick="qHist('+i+')">Quantity history</button>':'')+'<button class="btn alt" onclick="takeCard('+i+')">Take quantity</button>'+(typeof ADMIN_KEY!=='undefined'&&ADMIN_KEY?'<button class="btn alt" onclick="fixCard('+i+')">Edit remaining</button>':'')+'<button class="btn alt" onclick="closeCard()">Close</button>'+
    '<div class="ph" id="cdph" style="margin:16px 0 0">'+(r.ph?'<span class="sp"></span>&nbsp;Loading label photo...':'No label photo on file')+'</div></div>';
   document.body.appendChild(w);
+  try{pgRefresh(i)}catch(e){}
+  try{placesLoad(function(){pgRefresh(i)});groupsLoad(function(){pgRefresh(i)})}catch(e){}
   if(!r.coa)coaAuto(i);
   var cd=w.querySelector('.cd'),bk=w.querySelector('.bk2');
   try{if(r.ph){var pe=$('cdph'),pk=pe.offsetTop+34,mx=Math.round(window.innerHeight*.86);if(pk<mx&&pk<cd.scrollHeight-8)cd.style.maxHeight=pk+'px';cd._pk=pk}}catch(e){}
