@@ -875,7 +875,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 13:45</span>
+  <span class="bld" id="bldH">build 2026-12-27 14:00</span>
 </section>
 
 <section id="places" class="hide">
@@ -901,7 +901,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 13:45</span>
+  <span class="bld" id="bld">build 2026-12-27 14:00</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3478,6 +3478,36 @@ function showPrint(html){
   try{ window.scrollTo(0,0) }catch(e){}
 }
 
+/* ---- stock count: record what is actually in the container ---- */
+function countCard(){
+  var r=LAST[window.__ci]; if(!r) return;
+  var cur=(r.q===''||r.q===undefined||r.q===null)?'':String(r.q);
+  var body='<p class="muted" style="margin:0 0 10px">Recorded now: <b>'+(cur?esc(cur)+' '+esc(r.u||''):'nothing')+'</b></p>'+
+    '<div class="sbox"><div class="in"><input id="cntQ" type="number" inputmode="decimal" min="0" step="any" placeholder="What you counted" value="'+esc(cur)+'"></div></div>'+
+    '<p class="muted" style="margin:8px 0 0;font-size:12.5px">Unit: '+esc(r.u||'')+'. This replaces the quantity and the balance for this lot.</p>'+
+    '<div id="cntSt"></div><button class="btn" style="margin-top:12px" onclick="countSave()">Save count</button>';
+  pickSheet('Count', r.n, body);
+}
+function countSave(){
+  var r=LAST[window.__ci]; if(!r) return;
+  var q=$('cntQ'), v=q?String(q.value||'').trim():'';
+  var st=$('cntSt');
+  if(v===''||isNaN(Number(v.replace(',','.')))||Number(v.replace(',','.'))<0){ if(st) st.innerHTML='<div class="msg err">Enter the quantity you counted.</div>'; return; }
+  pickClose();
+  var was=(r.q===''||r.q===undefined)?'':String(r.q);
+  apiCall('setCount',[r.k, r.l||'', v, r.u||'', whoGet()||'Owner', '']).then(function(x){
+    var nv=(x&&x.qty!==undefined)?x.qty:v;
+    r.q=nv;
+    (INV||[]).forEach(function(it){ if(it.k===r.k) it.q=nv; });
+    var cd=document.querySelector('#cdw .kv');
+    if(cd) cd.innerHTML=cd.innerHTML.replace(/Quantity: <b>[^<]*<\/b>/, 'Quantity: <b>'+esc(nv)+' '+esc(r.u||'')+'</b>');
+    syChip(x&&x.unchanged?('No change - still '+nv+' '+r.u):('Recorded '+nv+' '+r.u+(was?' (was '+was+')':'')),'ok');
+    try{ pgRefresh(window.__ci) }catch(e){}
+  },function(e){
+    syChip('Not saved - '+String((e&&e.message)||e).slice(0,44),'err');
+  });
+}
+
 /* ---- place card: print a card with the code, the name and a QR that opens this place ---- */
 function placeCardPrint(code){
   var p=placeByCode(code); if(!p){ placesLoad(function(){ placeCardPrint(code); }); return; }
@@ -4611,7 +4641,7 @@ function openCard(i,el){
    '<div class="atw sqw" id="atw3"><button type="button" class="btn alt sq" id="atBtn3" aria-label="Share" aria-expanded="false" onclick="at3Tog()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M21 11l-6-6v4C8 10 5 14 4 19c2.6-3 6-4.4 11-4.4V18z"/></svg></button><div class="atm"><button type="button" class="atp" onclick="at3Tog(false);shareFull('+i+',\'wa\')"><span class="ibt">WhatsApp</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6.4A2.9 2.9 0 0 0 17.1 3.5H6.9A2.9 2.9 0 0 0 4 6.4v5.9a2.9 2.9 0 0 0 2.9 2.9h.7v3.6l4.3-3.6h5.2a2.9 2.9 0 0 0 2.9-2.9z"/><circle cx="9" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="12.4" cy="9.4" r="1.05" fill="currentColor" stroke="none"/><circle cx="15.8" cy="9.4" r="1.05" fill="currentColor" stroke="none"/></svg></button><button type="button" class="atp" onclick="at3Tog(false);shareOther('+i+')"><span class="ibt">Other</span><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button></div></div>'+(r.coa?'<button type="button" class="btn alt sq dlq" aria-label="Download COA" title="Download COA" onclick="coaDl(\''+r.k+'\',this)"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button>':'')+'</div>'+
    (r.coa?'':'<div id="coaMsg" class="muted" style="margin:2px 0 6px">Searching the COA files first...</div>')+
    (r.rc?'<button class="btn alt" onclick="openCoa(\''+r.k+'\',this,\'retest\')">Open retest COA</button>':'')+((!r.coa||(r.dt==='Retest'&&!r.rc))?'<button class="btn alt" onclick="coaForMat(\''+r.k+'\')">+ '+(r.coa?'Add retest COA':'Add COA')+'</button>':'')+
-   (typeof IS_OWNER!=='undefined'&&IS_OWNER&&ADMIN_KEY?'<button class="btn alt" onclick="qHist('+i+')">Quantity history</button>':'')+'<button class="btn alt" onclick="takeCard('+i+')">Take quantity</button>'+(typeof ADMIN_KEY!=='undefined'&&ADMIN_KEY?'<button class="btn alt" onclick="fixCard('+i+')">Edit remaining</button>':'')+'<button class="btn alt" onclick="closeCard()">Close</button>'+
+   (typeof IS_OWNER!=='undefined'&&IS_OWNER&&ADMIN_KEY?'<button class="btn alt" onclick="qHist('+i+')">Quantity history</button>':'')+'<button class="btn alt" onclick="takeCard('+i+')">Take quantity</button><button class="btn alt" onclick="countCard()">Count</button>'+(typeof ADMIN_KEY!=='undefined'&&ADMIN_KEY?'<button class="btn alt" onclick="fixCard('+i+')">Edit remaining</button>':'')+'<button class="btn alt" onclick="closeCard()">Close</button>'+
    '<div class="ph" id="cdph" style="margin:16px 0 0">'+(r.ph?'<span class="sp"></span>&nbsp;Loading label photo...':'No label photo on file')+'</div></div>';
   document.body.appendChild(w);
   try{pgRefresh(i)}catch(e){}
