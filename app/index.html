@@ -665,7 +665,7 @@ html.dk #results .card.yel::before{box-shadow:0 0 12px rgba(216,161,42,.62)}
 </style>
 <style id="pc">
 body.cdl{overflow:hidden;position:fixed;left:0;right:0;width:100%}
-#qd{position:fixed;top:11px;right:12px;z-index:8;min-height:21px;border-radius:999px;background:var(--ac);color:var(--on);font-family:inherit;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center;border:0;padding:4px 10px;max-width:64vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+#qd{position:fixed;top:9px;right:56px;z-index:30;min-width:21px;height:21px;border-radius:999px;background:var(--ac);color:var(--on);font-family:inherit;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;border:0;padding:0 6px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
 #qd.on{display:inline-flex}
 #qd::after{content:"";position:absolute;inset:-4px;border-radius:999px;border:1px solid var(--ac);opacity:.35}
 #moreB{display:block;width:100%;margin:12px 0 6px}
@@ -833,7 +833,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 05:15</span>
+  <span class="bld" id="bldH">build 2026-12-27 05:20</span>
 </section>
 
 <section id="check" class="hide">
@@ -851,7 +851,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 05:15</span>
+  <span class="bld" id="bld">build 2026-12-27 05:20</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1278,8 +1278,11 @@ var TAKEEXP=10*60*1000;
 function qAgo(ts){var m=Math.floor((Date.now()-(ts||Date.now()))/60000);return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' h ago'}
 function qLabel(o){return o.t==='take'?String(o.n||'material'):(o.t==='add'?'new material':'change')}
 function qExpire(){try{var a=qGet(),keep=[],drop=[];for(var i=0;i<a.length;i++){var o=a[i];if(o.t==='take'&&o.ts&&(Date.now()-o.ts)>TAKEEXP)drop.push(o);else keep.push(o)}if(!drop.length)return 0;qPut(keep);var d=drop[0];syChip('A take from earlier ('+qLabel(d)+', '+qAgo(d.ts)+') was not sent and has been dropped. Please take it again.','err');return drop.length}catch(e){return 0}}
-function qDot(){try{var q=qGet(),n=q.length,e=document.getElementById('qd');if(!n){if(e)e.remove();return}if(!e){e=document.createElement('button');e.id='qd';e.type='button';e.onclick=function(){qRun(1)};document.body.appendChild(e)}var o=q[0],t='Waiting to send: '+qLabel(o)+' \u00b7 '+qAgo(o.ts)+(n>1?' +'+(n-1)+' more':'');e.textContent=t;e.setAttribute('aria-label',t+'. Tap to send now.');e.title=t;e.className='on'}catch(e){}}
-setInterval(function(){try{qDot()}catch(e){}},30000);
+function qDot(){try{var q=qGet(),n=q.length,e=document.getElementById('qd');if(!n){if(e)e.remove();return}if(!e){e=document.createElement('button');e.id='qd';e.type='button';e.onclick=function(){qRun(1)};document.body.appendChild(e)}var o=q[0],t=qNoteText(q);e.textContent=String(n);e.setAttribute('aria-label',t+'. Tap to send now.');e.title=t;e.className='on'}catch(e){}}
+function qNoteText(q){var o=q[0],t='Waiting to send: '+qLabel(o)+' \u00b7 '+qAgo(o.ts);if(q.length>1)t+=' +'+(q.length-1)+' more';return t}
+var QNOTE=0;
+function qNotice(){try{var q=qGet();if(!q.length){if(QNOTE){QNOTE=0;syChip('','')}return}QNOTE=1;syChip(qNoteText(q)+' \u00b7 tap to send now','err')}catch(e){}}
+setInterval(function(){try{qDot();qNotice()}catch(e){}},30000);
 function qAdd(op){op.id=op.id||rid1();op.ts=Date.now();var a=qGet();if(op.t==='take'){a=a.filter(function(o){return !(o.t==='take'&&o.k===op.k&&String(o.l||'')===String(op.l||''))})}a.push(op);qPut(a);setTimeout(function(){qRun()},0);return op.id}
 var QRUN=0;
 function qRun(force){
@@ -1290,7 +1293,7 @@ function qRun(force){
  var op=a[0];QRUN=1;
  syChip('Saving\u2026','busy');
  apiCall('takeMaterial',[ADMIN_KEY||'',op.k,op.n,op.l,op.who,op.rem,op.id]).then(function(x){
-   QRUN=0;qPut(qGet().filter(function(o){return o.id!==op.id}));
+   QRUN=0;qPut(qGet().filter(function(o){return o.id!==op.id}));if(!qGet().length)QNOTE=0;
    if(x&&x.mode==='pending')syChip('Sent. Waiting for Ahmed to approve.','ok');
    else syChip(x&&x.fin?'Saved \u00b7 marked finished':'Saved','ok');
    setTimeout(function(){var e=document.getElementById('sy');if(!qGet().length&&e&&e.className.indexOf('sy-err')<0)syChip('','')},1700);
@@ -1301,7 +1304,7 @@ function qRun(force){
 }
 function markTaken(r,who,rem,fin){try{var cs=document.querySelectorAll('#results .card'),hit=null;for(var j=0;j<cs.length;j++){var c=cs[j];if(c.querySelector('.tkb'))continue;var t=c.textContent||'';if(t.indexOf(r.n)<0)continue;if(r.l&&t.indexOf(r.l)>=0){hit=c;break}if(!hit)hit=c}if(!hit)return;var b=document.createElement('span');b.className='tkb';b.textContent=fin?'Finished \u00b7 need to reorder \u00b7 '+who:'Remaining ~'+(rem||'?')+' \u00b7 '+who;hit.appendChild(b)}catch(e){}}
 window.addEventListener('online',function(){if(qGet().length)qRun(1)});
-window.addEventListener('load',function(){try{qExpire()}catch(e){}qDot()});
+window.addEventListener('load',function(){try{qExpire()}catch(e){}qDot();qNotice()});
 
 /* ---- add outbox: the entry is saved on this phone first, then sent in the background ---- */
 var AQBUSY=0,AQLIST=[],AQFL=0,AQMSG='',AQIV=null,AQVER=0;
