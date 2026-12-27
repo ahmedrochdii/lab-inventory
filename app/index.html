@@ -925,7 +925,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 19:20</span>
+  <span class="bld" id="bldH">build 2026-12-27 19:45</span>
 </section>
 
 <section id="labels" class="hide">
@@ -935,24 +935,22 @@ body.cb main{padding-bottom:110px!important}</style>
       <div><label>Copies</label><input type="number" id="lbQty" value="2" min="1" max="50"></div></div>
     <div class="lbrow"><div><label>Batch number</label><input type="text" id="lbBatch" placeholder="Optional" autocomplete="off"></div>
       <div><label>QC number</label><input type="text" id="lbQc" placeholder="RM260101" autocomplete="off"></div></div>
-    <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Excipient" autocomplete="off"></div>
-      <div><label>MFG date</label><input type="text" id="lbDate" placeholder="Date" autocomplete="off"></div>
+    <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Purchased, Dispensed, Placebo" autocomplete="off"></div>
+      <div><label>MFG date</label><input type="date" id="lbDate" autocomplete="off" onchange="lblPrev()"></div>
       <div style="flex:0 0 96px;justify-content:flex-end"><label>&nbsp;</label><button class="btn alt" type="button" onclick="lblToday()">Today</button></div></div>
-    <div class="lbrow"><div><label>EXP date</label><input type="text" id="lbExp" placeholder="Optional" autocomplete="off"></div>
+    <div class="lbrow"><div><label>EXP date</label><input type="date" id="lbExp" autocomplete="off" onchange="lblPrev()"></div>
       <div><label>Supplier</label><input type="text" id="lbSup" placeholder="Purchased materials only" autocomplete="off"></div></div>
     <div class="lbrow"><div><label>Extra row title</label><input type="text" id="lbOptT" placeholder="e.g. Retest" autocomplete="off"></div>
       <div><label>Extra row value</label><input type="text" id="lbOptV" placeholder="e.g. 11 May 2028" autocomplete="off"></div></div>
-    <div class="lbrow"><div><label>Columns</label><select id="lbCols" onchange="lblRender()"><option value="1">1 wide</option><option value="2" selected>2 standard</option><option value="3">3 small</option><option value="4">4 tiny</option></select></div>
-      <div><label>Height <span class="muted" id="lbHv">1.0</span></label><input type="range" id="lbH" min="0.2" max="2" step="0.05" value="1" oninput="$('lbHv').textContent=this.value;lblSize(this.value)"></div>
-      <div><label>Font <span class="muted" id="lbFv">1.0</span></label><input type="range" id="lbF" min="0.5" max="1.5" step="0.1" value="1" oninput="$('lbFv').textContent=this.value;lblFont(this.value)"></div></div>
+    <div class="lbrow lbone"><div><label>Columns</label><select id="lbCols" onchange="lblRender()"><option value="1">1 wide</option><option value="2" selected>2 standard</option><option value="3">3 small</option><option value="4">4 tiny</option></select></div></div>
+    <div class="lbrow lbone"><div><label>Height <span class="lbslv" id="lbHv">1.0</span></label><input type="range" id="lbH" min="0.2" max="2" step="0.05" value="1" oninput="$('lbHv').textContent=this.value;lblSlide(this);lblSize(this.value);lblPrev()"></div></div>
+    <div class="lbrow lbone"><div><label>Font <span class="lbslv" id="lbFv">1.0</span></label><input type="range" id="lbF" min="0.5" max="1.5" step="0.1" value="1" oninput="$('lbFv').textContent=this.value;lblSlide(this);lblFont(this.value);lblPrev()"></div></div>
     <input type="hidden" id="lbWh">
     <label class="lbchk"><input type="checkbox" id="lbHead" checked onchange="lblRender()"> Show the Utopia logo and R&amp;D Department</label>
     <label class="lbchk"><input type="checkbox" id="lbQr" onchange="lblRender()"> Add a small QR that opens this material in the app</label>
     <label class="lbchk"><input type="checkbox" id="lbPur" onchange="lblRender()"> Mark it PURCHASED (bought stock, not made here)</label>
-    <div class="lbrow"><div><button class="btn" type="button" onclick="lblAdd()">Add to page</button></div>
-      <div><button class="btn alt" type="button" onclick="lblFromMaterial()">From the tracker</button></div>
-      <div><button class="btn alt" type="button" onclick="lblUndo()">Undo</button></div>
-      <div><button class="btn alt" type="button" onclick="lblClear()">Clear</button></div></div>
+    <div id="lbPrevBox"><label class="lbpvlbl">Preview</label><div id="lbPrev"></div></div>
+    <div class="lbbtns"><button class="btn" type="button" onclick="lblAdd()">Add to page</button><button class="btn alt" type="button" onclick="lblFromMaterial()">From the tracker</button><button class="btn alt" type="button" onclick="lblUndo()">Undo</button><button class="btn alt" type="button" onclick="lblClear()">Clear</button></div>
     <div class="lbrow lbkeep"><div><label>Print sheet</label>
       <div class="lbsheet" id="lbSheet">
         <button type="button" data-m="small" onclick="lblSheet('small')">Small 100&times;45</button>
@@ -1000,7 +998,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 19:20</span>
+  <span class="bld" id="bld">build 2026-12-27 19:45</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3614,16 +3612,22 @@ var LBL_LOGO='data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0i
 /* ---- Utopia label maker: A4 sheets of bordered labels, print at true size ---- */
 var LB=[];   /* batches on the page, so undo can take the last one off */
 function lblOpen(){ go('labels'); lblRender(); }
+var LBL_M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function lblFmtD(v){
+  var t=String(v==null?'':v).trim(); var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(t);
+  if(!m) return t;
+  return (+m[3])+' '+LBL_M[(+m[2])-1]+' '+m[1];
+}
 function lblToday(){
-  var d=new Date();
-  var m=['January','February','March','April','May','June','July','August','September','October','November','December'];
-  var e=$('lbDate'); if(e) e.value=d.getDate()+' '+m[d.getMonth()]+' '+d.getFullYear();
+  var d=new Date(), mm=('0'+(d.getMonth()+1)).slice(-2), dd=('0'+d.getDate()).slice(-2);
+  var e=$('lbDate'); if(e){ e.value=d.getFullYear()+'-'+mm+'-'+dd; }
+  try{ lblPrev() }catch(e2){}
 }
 function lblVals(){
   var g=function(id){ var e=$(id); return e?String(e.value||'').trim():'' };
   return {
-    name:g('lbName'), batch:g('lbBatch'), type:g('lbType'), date:g('lbDate'),
-    qc:g('lbQc'), exp:g('lbExp'), sup:g('lbSup'),
+    name:g('lbName'), batch:g('lbBatch'), type:g('lbType'), date:lblFmtD(g('lbDate')),
+    qc:g('lbQc'), exp:lblFmtD(g('lbExp')), sup:g('lbSup'),
     optT:g('lbOptT'), optV:g('lbOptV'),
     qty:Math.max(1,Math.min(50,parseInt(g('lbQty'),10)||1)),
     head:!!($('lbHead')&&$('lbHead').checked),
@@ -3846,7 +3850,7 @@ function lblFind(q){
 function lblBatchAdd(k){
   var it=null; (INV||[]).forEach(function(x){ if(x.k===k) it=x });
   if(!it){ syChip('Not found','err'); return; }
-  LB.push({name:String(it.n||''),batch:String(it.l||''),type:'',date:'',qc:String(it.rm||''),exp:'',sup:'',
+  LB.push({name:String(it.n||''),batch:String(it.l||''),type:String(it.c||''),date:'',qc:String(it.rm||''),exp:'',sup:String(it.sp||it.spn||''),
            optT:'',optV:'',qty:1,head:!!($('lbHead')&&$('lbHead').checked),wh:String(whOf(it)||''),
            qr:!!($('lbQr')&&$('lbQr').checked),pur:false});
   lblRender();
@@ -8436,15 +8440,18 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
 .lbsug .didh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--sub,#6b7280);padding:7px 12px 3px;font-weight:800}
 </style>
 <script>
-/* Label maker: forgiving suggestions while typing. Product name and batch come from the
-   tracker (INV), type comes from the types he has actually used on this phone. */
+/* Label maker: forgiving suggestions while typing. Product name, supplier and batch come from
+   the tracker (INV); Type opens the standard kinds plus the categories the tracker itself uses. */
 (function(){
-  var nm=document.getElementById('lbName'), bt=document.getElementById('lbBatch'), ty=document.getElementById('lbType');
+  var nm=document.getElementById('lbName'), bt=document.getElementById('lbBatch'), ty=document.getElementById('lbType'),
+      sp=document.getElementById('lbSup');
   if(!nm||!bt||!ty) return;
+  var TYPE_OPTS=['Purchased','Dispensed','Placebo','API','Excipient','Flavor','Color','Reagent / Solvent','Reference standard','Other'];
   function N(s){return String(s==null?'':s).toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\s+/g,' ').trim()}
   function lev(a,b){var m=a.length,n=b.length,i,j,prev=[],cur;if(!m)return n;if(!n)return m;for(j=0;j<=n;j++)prev[j]=j;for(i=1;i<=m;i++){cur=[i];for(j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1))}prev=cur}return prev[n]}
   function inv(){return (window.INV||[])}
   function whOf(it){return (it&&it.wh)?String(it.wh):''}
+  function supOf(it){return String((it&&(it.sp||it.spn))||'').trim()}
   function usedTypes(){try{return JSON.parse(localStorage.getItem('lbTypes')||'[]')}catch(e){return []}}
   function remType(v){v=String(v||'').trim();if(!v)return;var t=usedTypes().filter(function(x){return N(x)!==N(v)});t.unshift(v);try{localStorage.setItem('lbTypes',JSON.stringify(t.slice(0,15)))}catch(e){}}
   function score(c,q){
@@ -8472,14 +8479,19 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
   var POOL={};
   function pool(kind){
     if(kind==='lbName'){
-      if(!POOL.n)POOL.n=uniq(inv().filter(function(x){return x&&x.n}).map(function(x){return {v:String(x.n),sub:[String(x.l||''),whOf(x)].filter(Boolean).join(' \u00b7 ')}}));
+      if(!POOL.n)POOL.n=uniq(inv().filter(function(x){return x&&x.n}).map(function(x){return {v:String(x.n),sub:[String(x.c||''),supOf(x)].filter(Boolean).join(' \u00b7 ')}}));
       return POOL.n;
     }
     if(kind==='lbBatch'){
       if(!POOL.b)POOL.b=uniq(inv().filter(function(x){return x&&x.l}).map(function(x){return {v:String(x.l),sub:[String(x.n||''),whOf(x)].filter(Boolean).join(' \u00b7 ')}}));
       return POOL.b;
     }
-    return usedTypes().map(function(t){return {v:String(t),sub:''}});
+    if(kind==='lbSup'){
+      if(!POOL.s)POOL.s=uniq(inv().filter(function(x){return supOf(x)}).map(function(x){return {v:supOf(x),sub:''}}));
+      return POOL.s;
+    }
+    if(!POOL.t){var o=TYPE_OPTS.slice();usedTypes().forEach(function(t){if(o.indexOf(t)<0)o.push(t)});POOL.t=o.map(function(t){return {v:String(t),sub:''}})}
+    return POOL.t;
   }
   function boxFor(input){
     var p=input.parentNode; p.style.position='relative';
@@ -8490,14 +8502,24 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
   function fill(kind,v){
     if(kind==='lbName'){
       nm.value=v;
-      var hits=inv().filter(function(x){return N(x.n)===N(v)});
-      if(hits.length===1){ if(hits[0].l) bt.value=String(hits[0].l); document.getElementById('lbWh').value=whOf(hits[0]); }
-      else if(hits.length>1){ document.getElementById('lbWh').value=whOf(hits[0]); }
+      var hits=inv().filter(function(x){return N(x.n)===N(v)}), h=hits[0];
+      if(h){
+        if(hits.length===1&&h.l) bt.value=String(h.l);
+        document.getElementById('lbWh').value=whOf(h);
+        if(sp&&!sp.value.trim()&&supOf(h)) sp.value=supOf(h);
+        if(ty&&!ty.value.trim()&&h.c) ty.value=String(h.c);
+      }
     } else if(kind==='lbBatch'){
       bt.value=v;
       var hit=null; inv().forEach(function(x){ if(!hit&&N(x.l)===N(v)) hit=x });
       if(hit){ if(!nm.value.trim()) nm.value=String(hit.n||''); document.getElementById('lbWh').value=whOf(hit); }
-    } else { ty.value=v; }
+    } else if(kind==='lbSup'){
+      if(sp) sp.value=v;
+    } else {
+      ty.value=v;
+      if(/^purchased$/i.test(String(v).trim())){ var c=document.getElementById('lbPur'); if(c&&!c.checked){ c.checked=true; try{lblRender()}catch(e){} } }
+    }
+    try{ lblPrev() }catch(e){}
   }
   function esc2(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
   function setup(input,kind){
@@ -8508,18 +8530,18 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
       fill(kind,items[k].it.v);
       close();
       try{input.blur()}catch(e){}
-      try{ if(window.syChip) syChip('Filled from the tracker','ok') }catch(e){}
+      try{ if(window.syChip&&kind!=='lbType') syChip('Filled from the tracker','ok') }catch(e){}
     }
     function draw(){
-      var q=N(input.value);
-      if(q.length<2){close();return}
-      var res=[],list=pool(kind),i;
-      for(i=0;i<list.length;i++){var s=score(N(list[i].v),q);if(s>=0)res.push({it:list[i],s:s})}
+      var q=N(input.value), list=pool(kind), res=[], i, s;
+      var all=(kind==='lbType'&&q.length===0);
+      if(!all&&q.length<2){close();return}
+      for(i=0;i<list.length;i++){ s=all?100:score(N(list[i].v),q); if(s>=0)res.push({it:list[i],s:s}) }
       res.sort(function(a,b){return b.s-a.s});
-      var exact=res.length&&res[0].s===100;
-      var top=res.slice(0,6);
+      var exact=!all&&res.length&&res[0].s===100;
+      var top=res.slice(0, all?8:6);
       if(!top.length){close();return}
-      var hint=(!exact&&top[0].s<78)?'<div class="didh">Did you mean</div>':'';
+      var hint=(!all&&!exact&&top[0].s<78)?'<div class="didh">Did you mean</div>':'';
       box.innerHTML=hint+top.map(function(r,k){
         return '<button type="button" data-k="'+k+'"><b>'+esc2(r.it.v)+'</b>'+(r.it.sub?'<small>'+esc2(r.it.sub)+'</small>':'')+'</button>';
       }).join('');
@@ -8529,10 +8551,25 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
         b.addEventListener('click',function(){ pick(+b.getAttribute('data-k')) });
       });
     }
+    /* a wrong spelling of a known value gets put right when he leaves the field */
+    function autoFix(){
+      var raw=String(input.value||'').trim();
+      if(raw.length<4) return;
+      var q=N(raw), list=pool(kind), hits=[], i, allow=Math.max(1,Math.floor(q.length/5));
+      for(i=0;i<list.length;i++){
+        var c=N(list[i].v);
+        if(!c||c===q) continue;
+        if(lev(q,c)<=allow) hits.push(list[i].v);
+      }
+      if(hits.length!==1) return;
+      input.value=hits[0];
+      fill(kind,hits[0]);
+      try{ if(window.syChip) syChip('Corrected to '+hits[0],'ok') }catch(e){}
+    }
     input.setAttribute('autocomplete','off');
     input.addEventListener('input',draw);
-    input.addEventListener('focus',function(){ if(input.value.trim().length>=2) draw() });
-    input.addEventListener('blur',function(){ setTimeout(close,180) });
+    input.addEventListener('focus',function(){ if(input.value.trim().length>=2||kind==='lbType') draw() });
+    input.addEventListener('blur',function(){ setTimeout(function(){ close(); try{autoFix()}catch(e){} },180) });
     input.addEventListener('keydown',function(e){
       if(!box.classList.contains('on'))return;
       var bs=box.querySelectorAll('button');
@@ -8544,11 +8581,93 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
       else if(e.key==='Escape'){ close() }
     });
   }
-  setup(nm,'lbName'); setup(bt,'lbBatch'); setup(ty,'lbType');
+  setup(nm,'lbName'); setup(bt,'lbBatch'); setup(ty,'lbType'); if(sp) setup(sp,'lbSup');
   document.addEventListener('click',function(e){
     var b=(e.target&&e.target.closest)?e.target.closest('button'):null;
     if(b&&/lblAdd\(\)/.test(b.getAttribute('onclick')||'')) remType(ty.value);
   });
+})();
+</script>
+<style id="lbForm2">
+.lbrow.lbone>div{flex:1 1 100%}
+.lbrow input[type=date]{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:var(--card,#fff);color:inherit;min-height:40px;box-sizing:border-box;width:100%}
+html.dk .lbrow input[type=date]{color-scheme:dark}
+.lbrow .lbslv{font-weight:700;color:var(--ac,#ED1B2C);font-variant-numeric:tabular-nums}
+.lbrow input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:99px;margin:13px 0 7px;background:linear-gradient(90deg,var(--ac,#ED1B2C) 0 var(--p,50%),var(--bd,#d7dde3) var(--p,50%) 100%);outline:none}
+.lbrow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:2.5px solid var(--ac,#ED1B2C);box-shadow:0 1px 5px rgba(0,0,0,.28);cursor:pointer}
+.lbrow input[type=range]::-moz-range-thumb{width:21px;height:21px;border-radius:50%;background:#fff;border:2.5px solid var(--ac,#ED1B2C);box-shadow:0 1px 5px rgba(0,0,0,.28);cursor:pointer}
+.lbrow input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:var(--bd,#d7dde3)}
+.lbbtns{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
+.lbbtns .btn{margin:0;width:100%}
+#lbPrevBox{display:flex;flex-direction:column;gap:6px}
+.lbpvlbl{font-size:12.5px;font-weight:600;color:#4a5560}
+#lbPrev{background:#eef1f4;border:1px dashed var(--bd,#d7dde3);border-radius:14px;padding:10px;overflow:hidden;min-height:74px;display:flex;align-items:center;justify-content:center}
+html.dk #lbPrev{background:#14181c}
+#lbPrev .ulabel{box-shadow:0 2px 10px rgba(0,0,0,.14);flex:0 0 auto;margin:0 auto}
+#lbPrev .lbpv-empty{font-size:12.5px;color:var(--sub,#6b7280)}
+</style>
+<script>
+/* Label form: a live preview of the label, real sliders, and the label CSS mirrored onto the
+   preview so the miniature is the same stylesheet the sheet prints from. */
+function lblSlide(inp){
+  if(!inp) return;
+  var mn=parseFloat(inp.min), mx=parseFloat(inp.max), v=parseFloat(inp.value);
+  var pct=(mx>mn)?Math.round((v-mn)/(mx-mn)*100):50;
+  inp.style.setProperty('--p', pct+'%');
+}
+function lblPrev(){
+  var box=document.getElementById('lbPrev'); if(!box) return;
+  if(typeof lblVals!=='function'||typeof lblHTML!=='function') return;
+  var v=lblVals();
+  var has=false, ks=['name','batch','qc','type','date','exp','sup','optT'], i;
+  for(i=0;i<ks.length;i++){ if(v[ks[i]]) has=true }
+  if(!has){ box.innerHTML='<div class="lbpv-empty">The label appears here as you type.</div>'; return; }
+  var M=(typeof LBL_SHEETS!=='undefined'&&LBL_SHEETS[LBL_MODE])?LBL_SHEETS[LBL_MODE]:{lw:180,lH:120};
+  var rn=0; for(i=0;i<ks.length;i++){ if(v[ks[i]]) rn++ } if(v.wh&&!v.batch) rn++;
+  box.style.setProperty('--urpad', rn>=7?'0.15mm':(rn===6?'0.35mm':(rn===5?'0.9mm':'1.4mm')));
+  box.style.setProperty('--uvsz', rn>=7?'8.0pt':(rn===6?'8.2pt':(rn===5?'8.6pt':'8.8pt')));
+  box.style.setProperty('--unsz', rn>=7?'10.4pt':(rn===6?'10.8pt':(rn===5?'11.4pt':'11.6pt')));
+  box.style.setProperty('--logow', rn>=6?'18mm':'22mm');
+  box.innerHTML=lblHTML(v);
+  var lab=box.firstChild;
+  if(lab&&lab.style){
+    var wmm=(M.lw||180), avail=(box.clientWidth||300)-20;
+    var z=avail/(wmm*96/25.4);
+    lab.style.zoom=(z<1?z:1).toFixed(3);
+  }
+}
+(function(){
+  function mirror(){
+    var out=[], s, i, rules, r;
+    for(s=0;s<document.styleSheets.length;s++){
+      rules=null; try{ rules=document.styleSheets[s].cssRules }catch(e){ continue }
+      if(!rules) continue;
+      for(i=0;i<rules.length;i++){
+        r=rules[i];
+        if(r.type===1&&r.selectorText&&r.selectorText.indexOf('#lblPage')>=0){
+          out.push(r.selectorText.split(',').map(function(sel){return sel.replace(/#lblPage/g,'#lbPrev')}).join(',')+'{'+r.style.cssText+'}');
+        }
+      }
+    }
+    if(!out.length) return;
+    var st=document.getElementById('lbPrevCSS')||document.createElement('style');
+    st.id='lbPrevCSS'; st.textContent=out.join('\n');
+    if(!st.parentNode) document.head.appendChild(st);
+  }
+  var ids=['lbName','lbBatch','lbQc','lbType','lbDate','lbExp','lbSup','lbOptT','lbOptV','lbQty','lbHead','lbQr','lbPur','lbCols'];
+  ids.forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener('input',function(){ try{lblPrev()}catch(x){} });
+    e.addEventListener('change',function(){ try{lblPrev()}catch(x){} });
+  });
+  ['lbH','lbF'].forEach(function(id){ var e=document.getElementById(id); if(e) lblSlide(e) });
+  try{
+    var _r=window.lblRender;
+    if(typeof _r==='function'){ window.lblRender=function(){ var x=_r.apply(this,arguments); try{lblPrev()}catch(e){} return x } }
+  }catch(e){}
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',function(){ mirror(); try{lblPrev()}catch(e){} }) }
+  else { mirror(); try{lblPrev()}catch(e){} }
+  setTimeout(function(){ mirror(); try{lblPrev()}catch(e){} },1200);
 })();
 </script>
 <div id="signWrap"></div>
