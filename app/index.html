@@ -3594,6 +3594,7 @@ function lblVals(){
 function lblAdd(){
   var v=lblVals();
   if(!v.name){ syChip('Type the product name first','err'); return; }
+  if(v.qc&&!v.batch){ syChip('A QC number goes on with its batch, not alone','err'); return; }
   LB.push(v);
   lblRender();
   syChip(v.qty+(v.qty===1?' label':' labels')+' added','ok');
