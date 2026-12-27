@@ -925,7 +925,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 21:35</span>
+  <span class="bld" id="bldH">build 2026-12-27 21:45</span>
 </section>
 
 <section id="labels" class="hide">
@@ -936,9 +936,9 @@ body.cb main{padding-bottom:110px!important}</style>
     <div class="lbrow"><div><label>Batch number</label><input type="text" id="lbBatch" placeholder="Optional" autocomplete="off"></div>
       <div><label>QC number</label><input type="text" id="lbQc" placeholder="RM260101" autocomplete="off"></div></div>
     <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Excipient" autocomplete="off"></div>
-      <div><label>MFG date</label><div class="lbdt"><input type="text" id="lbDateT" inputmode="numeric" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbDate')"><button type="button" class="lbdcal" onclick="lblDPick('lbDate')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbDate" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbDate');lblPrev()"></div></div>
+      <div><label>MFG date</label><div class="lbdt"><input type="text" id="lbDateT" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbDate')"><button type="button" class="lbdcal" onclick="lblDPick('lbDate')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbDate" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbDate');lblPrev()"></div></div>
       <div style="flex:0 0 96px;justify-content:flex-end"><label>&nbsp;</label><button class="btn alt" type="button" onclick="lblToday()">Today</button></div></div>
-    <div class="lbrow"><div><label>EXP date</label><div class="lbdt"><input type="text" id="lbExpT" inputmode="numeric" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbExp')"><button type="button" class="lbdcal" onclick="lblDPick('lbExp')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbExp" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbExp');lblPrev()"></div></div>
+    <div class="lbrow"><div><label>EXP date</label><div class="lbdt"><input type="text" id="lbExpT" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbExp')"><button type="button" class="lbdcal" onclick="lblDPick('lbExp')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbExp" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbExp');lblPrev()"></div></div>
       <div><label>Supplier</label><input type="text" id="lbSup" placeholder="Purchased materials only" autocomplete="off"></div></div>
     <div class="lbrow"><div><label>Extra row title</label><input type="text" id="lbOptT" placeholder="e.g. Retest" autocomplete="off"></div>
       <div><label>Extra row value</label><input type="text" id="lbOptV" placeholder="e.g. 11 May 2028" autocomplete="off"></div></div>
@@ -998,7 +998,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 21:35</span>
+  <span class="bld" id="bld">build 2026-12-27 21:45</span>
 </section>
 
 <section id="certs" class="hide">
