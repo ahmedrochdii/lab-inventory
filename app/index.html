@@ -820,6 +820,7 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #lblPage .uk,#lblPage .uv,#lblPage .ulogo,#lblPage .uhdr{border:1.5px solid #000;padding:calc(5px * var(--lh,1));font-weight:700;font-size:calc(var(--lf,1rem) * (0.8 + 0.2 * var(--lh,1)));display:flex;align-items:center;word-break:break-word;box-sizing:border-box}
 #lblPage .ulogo{justify-content:center;padding:3px}
 #lblPage .ulogo img{max-width:100%;max-height:calc(30px * var(--lh,1) + 8px);object-fit:contain}
+#lblPage .uv{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
 #lblPage .utrack{font-size:.72em;font-weight:600;color:#333;margin-top:2px;letter-spacing:.02em}
 #lblPage .uqr{justify-content:center;padding:4px}
 #lblPage .uqr svg{width:calc(16mm * var(--lh,1));height:calc(16mm * var(--lh,1));max-width:100%;display:block}
@@ -829,7 +830,9 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 .lbrow>div{flex:1;display:flex;flex-direction:column;gap:4px}
 .lbrow label{font-size:12.5px;font-weight:600;color:#4a5560}
 .lbrow input[type=text],.lbrow input[type=number],.lbrow select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:var(--card,#fff);color:inherit}
-.lbchk{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.lbchk{display:flex;align-items:center;gap:8px;font-size:13.5px;align-self:flex-start}
+.lbchk input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:0}
+.lbform input[type=range]{width:100%}
 @media print{header,#qd,#sy,.lbform,#lbBar{display:none!important}#lblPage{margin:0;box-shadow:none;width:210mm;min-height:0}body{background:#fff}@page{size:A4;margin:0}}
 #pv{position:fixed;inset:0;background:#fff;color:#000;z-index:70;overflow:auto;padding:16px;display:none}
 body.pvo #pv{display:block}
@@ -892,7 +895,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 14:30</span>
+  <span class="bld" id="bldH">build 2026-12-27 14:40</span>
 </section>
 
 <section id="labels" class="hide">
@@ -945,7 +948,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 14:30</span>
+  <span class="bld" id="bld">build 2026-12-27 14:40</span>
 </section>
 
 <section id="certs" class="hide">
