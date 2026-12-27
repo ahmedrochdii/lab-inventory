@@ -818,6 +818,10 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #lblPage{display:flex;flex-direction:column;align-items:center;gap:14px;margin:12px auto;color:#000}
 .upage{width:210mm;min-height:297mm;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.14);box-sizing:border-box;display:grid;grid-template-columns:repeat(var(--lcols,1),var(--lw,180mm));grid-auto-rows:var(--lH,120mm);gap:var(--lgap,19mm);justify-content:center;align-content:start;padding:var(--lpad,19mm 15mm);page-break-after:always;break-after:page;color:#000}
 .upage.land{width:297mm;min-height:210mm}
+.upage{position:relative}
+.ucut{position:absolute;pointer-events:none}
+.ucut.h{left:var(--cutx,15mm);right:var(--cutx,15mm);border-top:.25mm dashed #b9bfc7}
+.ucut.v{top:var(--cuty,10mm);bottom:var(--cuty,10mm);border-left:.25mm dashed #b9bfc7}
 .upage.small{grid-template-columns:repeat(var(--lcols,2),1fr);grid-auto-rows:auto;gap:5mm 3mm;padding:10mm 5mm;min-height:297mm}
 #lblPage .ulabel{width:var(--lw,180mm);height:var(--lH,120mm);border:calc(.3mm * var(--lS,1)) solid #d9dde2;display:flex;flex-direction:column;padding:calc(3.4mm * var(--lS,1)) calc(3.8mm * var(--lS,1)) calc(2.6mm * var(--lS,1));box-sizing:border-box;page-break-inside:avoid;break-inside:avoid;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .upage.small #lblPage .ulabel,.upage.small .ulabel{width:auto;height:auto;min-height:calc(45mm * var(--lh,1));--lS:1}
@@ -3630,8 +3634,8 @@ function lblClear(){ if(!LB.length) return; LB=[]; lblRender(); }
 var LBL_SHEETS={
   small:{land:false,lw:100,lh:0,pad:'10mm 5mm',gap:'5mm 3mm',cols:0,cap:0},
   '1':{land:true,lw:277,lh:190,pad:'10mm',gap:'0mm',cols:1,cap:1},
-  '2':{land:false,lw:180,lh:120,pad:'19mm 15mm',gap:'19mm',cols:1,cap:2},
-  '4':{land:true,lw:133.5,lh:90,pad:'10mm 15mm',gap:'10mm',cols:2,cap:4}
+  '2':{land:false,lw:180,lh:120,pad:'19mm 15mm',gap:'19mm',cols:1,cap:2,cuts:{h:148.5,x:15}},
+  '4':{land:true,lw:133.5,lh:90,pad:'10mm 15mm',gap:'10mm',cols:2,cap:4,cuts:{h:105,v:153.5,x:15,y:10}}
 };
 var LBL_MODE='2';
 try{ var _lm=localStorage.getItem('lbSheet'); if(_lm&&LBL_SHEETS[_lm]) LBL_MODE=_lm; }catch(e){}
@@ -3705,7 +3709,11 @@ function lblRender(){
   var pages=[]; for(var i=0;i<all.length;i+=cap) pages.push(all.slice(i,i+cap));
   var cls='upage'+(M.land?' land':'')+(mode==='small'?' small':'');
   host.innerHTML = pages.length
-    ? pages.map(function(pg){ return '<div class="'+cls+'">'+pg.map(lblHTML).join('')+'</div>' }).join('')
+    ? pages.map(function(pg){
+        var cuts='';
+        if(M.cuts){ if(M.cuts.h) cuts+='<div class="ucut h" style="top:'+M.cuts.h+'mm;--cutx:'+(M.cuts.x||15)+'mm"></div>';
+                    if(M.cuts.v) cuts+='<div class="ucut v" style="left:'+M.cuts.v+'mm;--cuty:'+(M.cuts.y||10)+'mm"></div>' }
+        return '<div class="'+cls+'">'+pg.map(lblHTML).join('')+cuts+'</div>' }).join('')
     : '<div class="'+cls+'"><div class="lblempty">No labels yet. Fill the fields above and press Add to page.</div></div>';
   var c=$('lbCount');
   if(c) c.textContent = all.length
