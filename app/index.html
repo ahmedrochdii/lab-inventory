@@ -819,7 +819,7 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #lblPage .ulabel{border:.3mm solid #d9dde2;min-height:calc(45mm * var(--lh,1));display:flex;flex-direction:column;padding:calc(3.4mm * var(--lh,1)) calc(3.8mm * var(--lh,1)) calc(2.6mm * var(--lh,1));box-sizing:border-box;page-break-inside:avoid;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 #lblPage .uh2{display:flex;align-items:center;justify-content:space-between;gap:3mm;padding-bottom:calc(1.7mm * var(--lh,1));border-bottom:.45mm solid #ED1B2C}
 #lblPage .ulogo{display:block;line-height:0}
-#lblPage .ulogo img{width:calc(22mm * var(--lh,1));max-width:100%;height:auto;object-fit:contain;display:block}
+#lblPage .ulogo img{width:calc(var(--logow,22mm) * var(--lh,1));max-width:100%;height:auto;object-fit:contain;display:block}
 #lblPage .uhr{display:flex;align-items:center;gap:3mm}
 #lblPage .uhdr{font-size:calc(6pt * var(--lfm,1));letter-spacing:.15em;text-transform:uppercase;color:#6b7280;font-weight:700;white-space:nowrap}
 #lblPage .upur{font-size:calc(5.5pt * var(--lfm,1));letter-spacing:.1em;text-transform:uppercase;color:#ED1B2C;border:.28mm solid #ED1B2C;padding:.6mm 1.3mm;font-weight:700;white-space:nowrap;line-height:1.1}
@@ -827,8 +827,8 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #lblPage .ur{display:grid;grid-template-columns:calc(19mm * var(--lh,1)) 1fr;gap:2.4mm;padding:calc(var(--urpad,1.4mm) * var(--lh,1)) 0;border-bottom:.2mm solid #ededed;align-items:baseline}
 #lblPage .ur:last-child{border-bottom:0}
 #lblPage .uk{font-size:calc(6pt * var(--lfm,1));letter-spacing:.1em;text-transform:uppercase;color:#6f757e;font-weight:700;line-height:1.2}
-#lblPage .uv{font-size:calc(8.8pt * var(--lfm,1));font-weight:700;line-height:1.06;word-break:break-word;color:#111}
-#lblPage .unr .uv{font-size:calc(11.6pt * var(--lfm,1));line-height:1.04}
+#lblPage .uv{font-size:calc(var(--uvsz,8.8pt) * var(--lfm,1));font-weight:700;line-height:1.02;word-break:break-word;color:#111}
+#lblPage .unr .uv{font-size:calc(var(--unsz,11.6pt) * var(--lfm,1));line-height:1.0}
 #lblPage .utrack{display:block;font-size:calc(6pt * var(--lfm,1));font-weight:600;color:#9aa0a6;letter-spacing:.07em;margin-top:.5mm}
 #lblPage .uqr{display:flex;align-items:center;justify-content:center;padding:2px}
 #lblPage .uqr svg{width:calc(16mm * var(--lh,1));height:calc(16mm * var(--lh,1));max-width:100%;display:block}
@@ -903,7 +903,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 15:05</span>
+  <span class="bld" id="bldH">build 2026-12-27 15:10</span>
 </section>
 
 <section id="labels" class="hide">
@@ -960,7 +960,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 15:05</span>
+  <span class="bld" id="bld">build 2026-12-27 15:10</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3608,7 +3608,11 @@ function lblRender(){
   var h=[];
   var maxRows=0;
   LB.forEach(function(v){ if(v){var n=0;['name','batch','qc','type','date','exp','sup','optT'].forEach(function(k){if(v[k])n++});if(v.wh&&!v.batch)n++;if(n>maxRows)maxRows=n} });
-  document.documentElement.style.setProperty('--urpad', maxRows>=6?'0.5mm':(maxRows===5?'0.9mm':'1.4mm'));
+  var R=document.documentElement.style;
+  R.setProperty('--urpad', maxRows>=7?'0.15mm':(maxRows===6?'0.35mm':(maxRows===5?'0.9mm':'1.4mm')));
+  R.setProperty('--uvsz', maxRows>=7?'8.0pt':(maxRows===6?'8.2pt':(maxRows===5?'8.6pt':'8.8pt')));
+  R.setProperty('--unsz', maxRows>=7?'10.4pt':(maxRows===6?'10.8pt':(maxRows===5?'11.4pt':'11.6pt')));
+  R.setProperty('--logow', maxRows>=6?'18mm':'22mm');
   LB.forEach(function(v){
     for(var i=0;i<v.qty;i++){
       var s='<div class="ulabel">';
