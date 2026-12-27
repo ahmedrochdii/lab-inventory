@@ -798,6 +798,23 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #cbar button{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:10px 4px;font-size:14px;font-weight:650;font-family:inherit;color:var(--ink);white-space:nowrap}
 #cbar .r2 button{padding:6px 4px;font-size:12px;font-weight:600}
 #cbar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#pv .lsheet{background:#fff;width:190mm;min-height:277mm;margin:0 auto 10mm;padding:8mm;box-sizing:border-box;display:grid;gap:2mm;color:#000}
+#pv .lsheet.per1{grid-template-columns:1fr;grid-auto-rows:170mm}
+#pv .lsheet.per2{grid-template-columns:1fr;grid-auto-rows:120mm}
+#pv .lsheet.per4{grid-template-columns:1fr 1fr;grid-auto-rows:120mm}
+#pv .lsheet.m65{grid-template-columns:repeat(5,36mm);grid-auto-rows:19mm;gap:1mm;padding:6mm}
+#pv .lsheet.m24{grid-template-columns:repeat(3,68mm);grid-auto-rows:35mm;gap:1mm;padding:6mm}
+#pv .plab,#pv .mlab{border:1px dashed #999;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2mm;overflow:hidden}
+#pv .plcode{font-weight:800;font-size:26px;letter-spacing:.02em}
+#pv .per2 .plcode{font-size:36px}
+#pv .per1 .plcode{font-size:56px}
+#pv .plname{font-size:15px;margin-top:2mm}
+#pv .per1 .plname{font-size:24px}
+#pv .mcode{font-weight:800;font-size:12px;letter-spacing:.02em}
+#pv .m24 .mcode{font-size:17px}
+#pv .mname{font-size:8px;color:#333;line-height:1.15;margin-top:1mm}
+#pv .m24 .mname{font-size:11px}
+@media print{#pv .lsheet{margin:0;width:auto;min-height:0}#pv .plab,#pv .mlab{border-color:#bbb}}
 #pv{position:fixed;inset:0;background:#fff;color:#000;z-index:70;overflow:auto;padding:16px;display:none}
 body.pvo #pv{display:block}
 body.pvo{overflow:hidden}
@@ -814,7 +831,7 @@ body.pvo{overflow:hidden}
 .pclist li{break-inside:avoid;margin-bottom:3px}
 .pcempty{font-size:13px;color:#444;margin:16px 0 0}
 .pcfoot{margin-top:16px;font-size:11px;color:#444;border-top:1px solid #bbb;padding-top:8px}
-@media print{body.pvo>*:not(#pv){display:none!important}body.pvo #pv{position:static;padding:0;overflow:visible}#pv .pvbar{display:none}@page{size:A5;margin:8mm}.pcard{border-width:1.5px;max-width:none}}
+@media print{body.pvo>*:not(#pv){display:none!important}body.pvo #pv{position:static;padding:0;overflow:visible}#pv .pvbar{display:none}@page{size:A4;margin:6mm}.pcard{border-width:1.5px;max-width:none}}
 #plBar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 0}
 #plBarIn{height:100%;width:0;background:var(--ac);border-radius:999px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
 .plh{margin:18px 0 8px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#7b8794}
@@ -858,13 +875,14 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 13:30</span>
+  <span class="bld" id="bldH">build 2026-12-27 13:45</span>
 </section>
 
 <section id="places" class="hide">
   <div class="hero"><h2>Store places</h2><p>Every box, shelf, bench and floor area, and what is in it.</p></div>
   <div id="plBar"><div id="plBarIn"></div></div>
-  <p class="muted" id="plProg" style="margin:8px 0 4px;font-size:13px"></p>
+  <p class="muted" id="plProg" style="margin:8px 0 10px;font-size:13px"></p>
+  <button class="btn alt" type="button" onclick="labelsOpen()" style="margin:0 0 6px">Print labels</button>
   <div id="plList"></div>
 </section>
 
@@ -883,7 +901,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 13:30</span>
+  <span class="bld" id="bld">build 2026-12-27 13:45</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3394,6 +3412,72 @@ var qrcode = function() {
 
 </script>
 <script>
+/* ---- label printing: place labels and material number labels ---- */
+function labelsOpen(){
+  placesLoad(function(){
+    pickSheet('Print labels','What do you want to print?',
+      '<button class="setrow" onclick="labelPlacePick()"><span class="stx"><b>Box and shelf labels</b><small>The code and the name, 1, 2 or 4 per page</small></span><span class="chv">&#8250;</span></button>'+
+      '<button class="setrow" onclick="labelMatPick()"><span class="stx"><b>Material numbers</b><small>The sheet number, 65 or 24 per page</small></span><span class="chv">&#8250;</span></button>');
+  });
+}
+function labelPlacePick(){
+  var body='';
+  [['Box','Boxes'],['Shelf','Shelves'],['Bench','Bench'],['Floor','Floor']].forEach(function(k){
+    var n=(PL||[]).filter(function(p){return p.kind===k[0]}).length;
+    if(!n) return;
+    body+='<h3 class="plh">'+k[1]+' <span class="muted">'+n+'</span></h3><div class="crow">'+
+      [1,2,4].map(function(c){ return '<button class="btn alt" onclick="printPlaceLabels(\''+k[0]+'\','+c+')">'+c+' per page</button>' }).join('')+'</div>';
+  });
+  pickSheet('Box and shelf labels','Pick a kind and how many fit on a page.',body);
+}
+function printPlaceLabels(kind,per){
+  pickClose();
+  var list=(PL||[]).filter(function(p){return p.kind===kind});
+  if(!list.length){ syChip('No places of that kind','err'); return; }
+  var pages=[]; for(var i=0;i<list.length;i+=per) pages.push(list.slice(i,i+per));
+  var html=pages.map(function(pg){
+    return '<div class="lsheet per'+per+'">'+pg.map(function(p){
+      return '<div class="plab"><div class="plcode">'+esc(p.c)+'</div><div class="plname">'+esc(p.n)+'</div></div>';
+    }).join('')+'</div>';
+  }).join('');
+  showPrint(html);
+}
+function labelMatPick(){
+  pickSheet('Material numbers','A small label with the sheet number, like RD-WH186.',
+    '<button class="setrow" onclick="printMatLabels(65)"><span class="stx"><b>65 per page</b><small>38 x 21 mm, ordered by place and material</small></span><span class="chv">&#8250;</span></button>'+
+    '<button class="setrow" onclick="printMatLabels(24)"><span class="stx"><b>24 per page</b><small>70 x 37 mm, ordered by number</small></span><span class="chv">&#8250;</span></button>');
+}
+function printMatLabels(per){
+  pickClose();
+  var items=(INV||[]).slice();
+  if(!items.length){ syChip('No materials loaded yet','err'); return; }
+  if(per===65){
+    items.sort(function(a,b){
+      var pa=standOf(a)||'~', pb=standOf(b)||'~';
+      if(pa!==pb) return pa<pb?-1:1;
+      var na=String(a.n||'').toLowerCase(), nb=String(b.n||'').toLowerCase();
+      if(na!==nb) return na<nb?-1:1;
+      return String(whOf(a))<String(whOf(b))?-1:1;
+    });
+  } else {
+    items.sort(function(a,b){ return String(whOf(a))<String(whOf(b))?-1:1; });
+  }
+  var pages=[]; for(var i=0;i<items.length;i+=per) pages.push(items.slice(i,i+per));
+  var html=pages.map(function(pg){
+    return '<div class="lsheet m'+per+'">'+pg.map(function(it){
+      return '<div class="mlab"><div class="mcode">'+esc(whOf(it)||'-')+'</div><div class="mname">'+esc(String(it.n||'').slice(0,40))+'</div></div>';
+    }).join('')+'</div>';
+  }).join('');
+  showPrint(html);
+}
+function showPrint(html){
+  var pv=document.getElementById('pv');
+  if(!pv){ pv=document.createElement('div'); pv.id='pv'; document.body.appendChild(pv); }
+  pv.innerHTML='<div class="pvbar"><button class="btn" onclick="window.print()">Print</button><button class="btn alt" onclick="placeCardClose()">Close</button></div>'+html;
+  document.body.classList.add('pvo');
+  try{ window.scrollTo(0,0) }catch(e){}
+}
+
 /* ---- place card: print a card with the code, the name and a QR that opens this place ---- */
 function placeCardPrint(code){
   var p=placeByCode(code); if(!p){ placesLoad(function(){ placeCardPrint(code); }); return; }
