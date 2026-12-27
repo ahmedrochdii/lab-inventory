@@ -900,7 +900,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-27 14:56</span>
+  <span class="bld" id="bldH">build 2026-12-27 15:02</span>
 </section>
 
 <section id="labels" class="hide">
@@ -914,7 +914,8 @@ body.cb main{padding-bottom:110px!important}</style>
       <div><label>MFG date</label><input type="text" id="lbDate" placeholder="Date" autocomplete="off"></div>
       <div style="flex:0 0 96px;justify-content:flex-end"><label>&nbsp;</label><button class="btn alt" type="button" onclick="lblToday()">Today</button></div></div>
     <div class="lbrow"><div><label>EXP date</label><input type="text" id="lbExp" placeholder="Optional" autocomplete="off"></div>
-      <div><label>Extra row title</label><input type="text" id="lbOptT" placeholder="e.g. Retest" autocomplete="off"></div>
+      <div><label>Supplier</label><input type="text" id="lbSup" placeholder="Purchased materials only" autocomplete="off"></div></div>
+    <div class="lbrow"><div><label>Extra row title</label><input type="text" id="lbOptT" placeholder="e.g. Retest" autocomplete="off"></div>
       <div><label>Extra row value</label><input type="text" id="lbOptV" placeholder="e.g. 11 May 2028" autocomplete="off"></div></div>
     <div class="lbrow"><div><label>Columns</label><select id="lbCols" onchange="lblRender()"><option value="1">1 wide</option><option value="2" selected>2 standard</option><option value="3">3 small</option><option value="4">4 tiny</option></select></div>
       <div><label>Height <span class="muted" id="lbHv">1.0</span></label><input type="range" id="lbH" min="0.2" max="2" step="0.05" value="1" oninput="$('lbHv').textContent=this.value;lblSize(this.value)"></div>
@@ -955,7 +956,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-27 14:56</span>
+  <span class="bld" id="bld">build 2026-12-27 15:02</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3577,7 +3578,7 @@ function lblVals(){
   var g=function(id){ var e=$(id); return e?String(e.value||'').trim():'' };
   return {
     name:g('lbName'), batch:g('lbBatch'), type:g('lbType'), date:g('lbDate'),
-    qc:g('lbQc'), exp:g('lbExp'),
+    qc:g('lbQc'), exp:g('lbExp'), sup:g('lbSup'),
     optT:g('lbOptT'), optV:g('lbOptV'),
     qty:Math.max(1,Math.min(50,parseInt(g('lbQty'),10)||1)),
     head:!!($('lbHead')&&$('lbHead').checked),
@@ -3600,7 +3601,7 @@ function lblRender(){
   document.documentElement.style.setProperty('--lcols',cols);
   var h=[];
   var maxRows=0;
-  LB.forEach(function(v){ if(v){var n=0;['name','batch','qc','type','date','exp','optT'].forEach(function(k){if(v[k])n++});if(v.wh&&!v.batch)n++;if(n>maxRows)maxRows=n} });
+  LB.forEach(function(v){ if(v){var n=0;['name','batch','qc','type','date','exp','sup','optT'].forEach(function(k){if(v[k])n++});if(v.wh&&!v.batch)n++;if(n>maxRows)maxRows=n} });
   document.documentElement.style.setProperty('--urpad', maxRows>=6?'0.5mm':(maxRows===5?'0.9mm':'1.4mm'));
   LB.forEach(function(v){
     for(var i=0;i<v.qty;i++){
@@ -3617,6 +3618,7 @@ function lblRender(){
       if(v.type) s+='<div class="ur"><span class="uk">Type</span><span class="uv">'+esc(v.type)+'</span></div>';
       if(v.date) s+='<div class="ur"><span class="uk">MFG date</span><span class="uv">'+esc(v.date)+'</span></div>';
       if(v.exp) s+='<div class="ur"><span class="uk">EXP</span><span class="uv">'+esc(v.exp)+'</span></div>';
+      if(v.sup) s+='<div class="ur"><span class="uk">Supplier</span><span class="uv">'+esc(v.sup)+'</span></div>';
       if(v.optT) s+='<div class="ur"><span class="uk">'+esc(v.optT)+'</span><span class="uv">'+esc(v.optV)+'</span></div>';
       if(v.qr&&v.wh){
         var qsvg='';
