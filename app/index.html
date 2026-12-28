@@ -863,9 +863,9 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #lblPage .uv{font-size:calc(var(--uvsz,8.8pt) * var(--lfm,1) * var(--lS,1));font-weight:700;line-height:1.02;word-break:break-word;color:#111}
 #lblPage .unr .uv{font-size:calc(var(--unsz,11.6pt) * var(--lfm,1) * var(--lS,1));line-height:1.0}
 #lblPage .utrack{display:block;font-size:calc(6pt * var(--lfm,1) * var(--lS,1));font-weight:600;color:#9aa0a6;letter-spacing:.07em;margin-top:calc(.5mm * var(--lS,1))}
-#lblPage .uqr{display:flex;align-items:center;justify-content:center;padding:2px}
-#lblPage .ur.uqrr{align-items:center}
-#lblPage .uqr svg{width:calc(10mm * var(--lS,1));height:calc(10mm * var(--lS,1));max-width:100%;max-height:calc(var(--lH,120mm) * .22);display:block}
+#lblPage .ur.hasqr{grid-template-columns:calc(19mm * var(--lS,1)) 1fr auto;align-items:center}
+#lblPage .uq{display:block;flex:0 0 auto;width:var(--lqr,10mm);height:var(--lqr,10mm);margin-left:calc(2mm * var(--lS,1));padding:calc(.5mm * var(--lS,1));box-sizing:content-box;background:#fff}
+#lblPage .uq svg{width:100%;height:100%;display:block}
 #lblPage .lblempty{grid-column:1/-1;color:#666;font-size:13px;text-align:center;padding:40px 10px}
 .lbsheet{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .lbsheet button{flex:0 0 auto;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
@@ -949,7 +949,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 08:45</span>
+  <span class="bld" id="bldH">build 2026-12-28 09:00</span>
 </section>
 
 <section id="labels" class="hide">
@@ -1022,7 +1022,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 08:45</span>
+  <span class="bld" id="bld">build 2026-12-28 09:00</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3795,6 +3795,7 @@ function lblSheetMarks(){
   }
   var pf=$('lbPf'); if(pf){ var M2=LBL_SHEETS[LBL_MODE]||{}; pf.classList.toggle('hide',!M2.places); if(M2.places){ [].forEach.call(pf.querySelectorAll('button'),function(x){ x.className=(x.getAttribute('data-f')===PLACE_FILTER?'on':'') }) } }
 }
+function lblQrMm(M){ var w=(M&&M.lw)||180; var q=w*0.067; if(q>18) q=18; if(q<10) q=10; return Math.round(q*10)/10; }
 function lblQrUrl(v){
   var base=location.origin+location.pathname;
   var wh=String((v&&v.wh)||'').trim();
@@ -3807,26 +3808,33 @@ function lblHTML(v){
   var s='<div class="ulabel">';
   if(v.head) s+='<div class="uh2"><span class="ulogo"><img src="'+LBL_LOGO+'" alt="Utopia"></span><span class="uhr"><span class="uhdr">R&amp;D Department</span>'+(v.pur?'<span class="upur">Purchased</span>':'')+'</span></div>';
   else if(v.pur) s+='<div class="uh2 nol"><span class="ulogo"></span><span class="uhr"><span class="upur">Purchased</span></span></div>';
-  var rn=0; ['name','batch','qc','type','date','exp','sup','optT'].forEach(function(k){ if(v[k]) rn++ }); if(v.wh&&!v.batch) rn++; if(v.qr) rn++;
-  s+='<div class="urows'+(rn<=2?' few':'')+'">';
-  if(v.name) s+='<div class="ur unr"><span class="uk">Name</span><span class="uv">'+esc(v.name)+'</span></div>';
+  var rows=[];
+  var push=function(h){ rows.push(h) };
+  if(v.name) push('<div class="ur unr"><span class="uk">Name</span><span class="uv">'+esc(v.name)+'</span></div>');
   if(v.batch||v.wh){
-    s+='<div class="ur"><span class="uk">'+(v.batch?'Batch':'Tracker')+'</span><span class="uv">'+
+    push('<div class="ur"><span class="uk">'+(v.batch?'Batch':'Tracker')+'</span><span class="uv">'+
        (v.batch?esc(v.batch):'')+
-       (v.wh?'<span class="utrack">'+esc(v.wh)+'</span>':'')+'</span></div>';
+       (v.wh?'<span class="utrack">'+esc(v.wh)+'</span>':'')+'</span></div>');
   }
-  if(v.qc) s+='<div class="ur"><span class="uk">QC</span><span class="uv">'+esc(v.qc)+'</span></div>';
-  if(v.type) s+='<div class="ur"><span class="uk">Type</span><span class="uv">'+esc(v.type)+'</span></div>';
-  if(v.date) s+='<div class="ur"><span class="uk">MFG date</span><span class="uv">'+esc(v.date)+'</span></div>';
-  if(v.exp) s+='<div class="ur"><span class="uk">EXP</span><span class="uv">'+esc(v.exp)+'</span></div>';
-  if(v.sup) s+='<div class="ur"><span class="uk">Supplier</span><span class="uv">'+esc(v.sup)+'</span></div>';
-  if(v.optT) s+='<div class="ur"><span class="uk">'+esc(v.optT)+'</span><span class="uv">'+esc(v.optV)+'</span></div>';
-  if(v.qr){
-    var qsvg='', qurl=lblQrUrl(v);
-    if(qurl){ try{ var qq=qrcode(0,'M'); qq.addData(qurl); qq.make(); qsvg=qq.createSvgTag({scalable:true,margin:1}); }catch(e){} }
-    if(qsvg) s+='<div class="ur uqrr"><span class="uk">Scan</span><span class="uv uqr">'+qsvg+'</span></div>';
+  if(v.qc) push('<div class="ur"><span class="uk">QC</span><span class="uv">'+esc(v.qc)+'</span></div>');
+  if(v.type) push('<div class="ur"><span class="uk">Type</span><span class="uv">'+esc(v.type)+'</span></div>');
+  if(v.date) push('<div class="ur"><span class="uk">MFG date</span><span class="uv">'+esc(v.date)+'</span></div>');
+  if(v.exp) push('<div class="ur"><span class="uk">EXP</span><span class="uv">'+esc(v.exp)+'</span></div>');
+  if(v.sup) push('<div class="ur"><span class="uk">Supplier</span><span class="uv">'+esc(v.sup)+'</span></div>');
+  if(v.optT) push('<div class="ur"><span class="uk">'+esc(v.optT)+'</span><span class="uv">'+esc(v.optV)+'</span></div>');
+  var qsvg='';
+  if(v.qr){ var qurl=lblQrUrl(v);
+    if(qurl){ try{ var qq=qrcode(0,'L'); qq.addData(qurl); qq.make(); qsvg=qq.createSvgTag({scalable:true,margin:0}); }catch(e){} } }
+  if(qsvg){
+    var qh='<span class="uq">'+qsvg+'</span>';
+    if(rows.length){
+      var last=rows.pop(), cut=last.lastIndexOf('</div>');
+      rows.push(last.slice(0,cut).replace('<div class="ur','<div class="ur hasqr')+qh+last.slice(cut));
+    }else{
+      rows.push('<div class="ur hasqr"><span class="uk"></span><span class="uv"></span>'+qh+'</div>');
+    }
   }
-  s+='</div></div>';
+  s+='<div class="urows'+(rows.length<=2?' few':'')+'">'+rows.join('')+'</div></div>';
   return s;
 }
 function lblRender(){
@@ -3854,6 +3862,7 @@ function lblRender(){
   R.setProperty('--uvsz', maxRows>=7?'8.0pt':(maxRows===6?'8.2pt':(maxRows===5?'8.6pt':'8.8pt')));
   R.setProperty('--unsz', maxRows>=7?'10.4pt':(maxRows===6?'10.8pt':(maxRows===5?'11.4pt':'11.6pt')));
   R.setProperty('--logow', maxRows>=6?'18mm':'22mm');
+  R.setProperty('--lqr', lblQrMm(M)+'mm');
   var all=[]; LB.forEach(function(v){ for(var i=0;i<v.qty;i++) all.push(v) });
   var cap=M.cap;
   if(mode==='small') cap=Math.max(1,cols*Math.max(1,Math.floor((277+5)/(45*lh+5))));
@@ -8872,6 +8881,7 @@ function lblPrev(){
   box.style.setProperty('--uvsz', rn>=7?'8.0pt':(rn===6?'8.2pt':(rn===5?'8.6pt':'8.8pt')));
   box.style.setProperty('--unsz', rn>=7?'10.4pt':(rn===6?'10.8pt':(rn===5?'11.4pt':'11.6pt')));
   box.style.setProperty('--logow', rn>=6?'18mm':'22mm');
+  box.style.setProperty('--lqr', lblQrMm(M)+'mm');
   var cap;
   if(LBL_MODE==='small') cap=Math.max(1,cols*Math.max(1,Math.floor((277+5)/(45*lh+5))));
   else{
