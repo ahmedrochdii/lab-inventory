@@ -1,20 +1,16 @@
 /**
- * PublicCertFile.gs - serve the certificate PDF for one lot, without making any
- * Drive file public and without minting a shareable link.
+ * PublicCertFile.gs - serve the certificate PDF for one lot through the app.
+ * No Drive sharing, no shareable link, the folder stays private.
  *
- * Called from doPost as fn=publicCertFile with one argument, the same query the
- * QR carries (lot, QC, batch, tracker code or material name).
+ * Called from doPost as fn=publicCertFile with the QR query as the only argument.
+ * Reuses the backend's own certificate matcher (coaMatch_) so the naming rules
+ * are the same ones the app already uses, and so a certificate for a different
+ * code can never attach.
  *
- * Rules:
- *  - resolves the material through publicCert() so only a lot that exists can
- *    ever produce a file;
- *  - looks inside the COA folder from Settings (coa_folder_id) and its
- *    subfolders, and accepts a file only when its name carries the lot (or QC)
- *    exactly AND the material name, code or QC also appears in that name;
- *  - if more than one file matches, serves nothing: a near-match is worse than
- *    no match;
- *  - returns base64 bytes for the app to open, so the folder stays private;
- *  - caps file size and call rate, and never throws.
+ * Rules: only a lot that exists can produce a file; the match must be unique -
+ * if the Purchased and Dispensed folders each yield a different file, nothing is
+ * served; the file is capped at 20 MB; calls are capped per hour; every failure
+ * returns {found:false} with no detail.
  */
 function publicCertFile(q) {
   try {
@@ -31,42 +27,30 @@ function publicCertFile(q) {
     if (used >= 200) return { found: false };
     cache.put(ck, String(used + 1), 3600);
 
-    var folderId = String(settingsMap_().coa_folder_id || '').trim();
-    if (!folderId) return { found: false };
-    var root;
-    try { root = DriveApp.getFolderById(folderId); } catch (e) { return { found: false }; }
+    var file = null;
 
-    var wantLot = normToken_(item.lot || item.qc || '');
-    var wantQc = normToken_(item.qc || '');
-    var wantName = normToken_(item.name || '');
-    var wantCode = normToken_(item.code || '');
-    if (!wantLot && !wantQc) return { found: false };
+    // 1. If the row carries the file itself, that is the exact one.
+    var direct = '';
+    try { direct = String(item.certLink || '') || String(item.certName || ''); } catch (e) {}
+    var fid = '';
+    try { fid = fileIdFrom_(direct); } catch (e) { fid = ''; }
+    if (fid) { try { file = DriveApp.getFileById(fid); } catch (e) { file = null; } }
 
-    var matches = [];
-    var scanned = 0;
-    function consider(files) {
-      while (files.hasNext() && scanned < 3000) {
-        scanned++;
-        var f = files.next();
-        var fn = normToken_(f.getName());
-        if (!fn) continue;
-        var carriesLot = (wantLot && fn.indexOf(wantLot) >= 0) || (wantQc && fn.indexOf(wantQc) >= 0);
-        if (!carriesLot) continue;
-        var carriesWho = (wantName && wantName.length > 4 && fn.indexOf(wantName) >= 0) ||
-                         (wantCode && wantCode.length > 3 && fn.indexOf(wantCode) >= 0);
-        if (!carriesWho) continue;
-        matches.push(f);
-      }
-    }
-    consider(root.getFiles());
-    var subs = root.getFolders();
-    while (subs.hasNext() && scanned < 3000) {
-      var sub = subs.next();
-      try { consider(sub.getFiles()); } catch (e) {}
+    // 2. Otherwise use the backend's own matcher, and only accept a single answer.
+    if (!file) {
+      var found = [];
+      [0, 1].forEach(function (whFlag) {
+        var f = null;
+        try { f = coaMatch_(whFlag, item.lot || item.qc || '', item.qc || '', item.name || ''); } catch (e) { f = null; }
+        if (f) found.push(f);
+      });
+      var ids = {};
+      var distinct = [];
+      found.forEach(function (f) { var id = f.getId(); if (!ids[id]) { ids[id] = 1; distinct.push(f); } });
+      if (distinct.length !== 1) return { found: false };
+      file = distinct[0];
     }
 
-    if (matches.length !== 1) return { found: false };
-    var file = matches[0];
     var size = file.getSize();
     if (!size || size > 20 * 1024 * 1024) return { found: false };
     var blob = file.getBlob();
@@ -80,9 +64,4 @@ function publicCertFile(q) {
   } catch (e) {
     return { found: false };
   }
-}
-
-// lowercase, keep letters and digits only: "COA RM250531 (Sacubitril).pdf" -> "coarm250531sacubitrilpdf"
-function normToken_(s) {
-  return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9]/g, '');
 }

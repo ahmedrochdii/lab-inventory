@@ -943,7 +943,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 15:00</span>
+  <span class="bld" id="bldH">build 2026-12-28 15:15</span>
 </section>
 
 <section id="labels" class="hide">
@@ -1011,7 +1011,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 15:00</span>
+  <span class="bld" id="bld">build 2026-12-28 15:15</span>
 </section>
 
 <section id="certs" class="hide">
@@ -4374,29 +4374,31 @@ function pubCertMaybe(){
 
 function pubCertOpen(btn){
   var q=(btn&&btn.getAttribute('data-q'))||'';
-  var tab=null;
-  try{ tab=window.open('about:blank','_blank') }catch(e){}
   var note=document.getElementById('pcCertNote');
+  var box=document.getElementById('pcCertView');
+  if(!box){ box=document.createElement('div'); box.id='pcCertView'; if(btn&&btn.parentNode) btn.parentNode.appendChild(box); }
+  box.innerHTML='';
+  if(btn){ btn.disabled=true; btn.style.opacity='.6'; }
   if(note) note.textContent='Loading the certificate...';
   apiCall('publicCertFile',[q]).then(function(r){
     if(!r||!r.found){
-      if(tab){ try{ tab.close() }catch(e){} }
+      if(btn){ btn.disabled=false; btn.style.opacity=''; }
       if(note) note.textContent='The certificate file could not be opened here. Ask the lab for a copy.';
       return;
     }
     var bin=atob(r.b64), n=bin.length, arr=new Uint8Array(n);
     for(var i=0;i<n;i++) arr[i]=bin.charCodeAt(i);
     var url=URL.createObjectURL(new Blob([arr],{type:r.mime||'application/pdf'}));
-    if(tab){ try{ tab.location.href=url }catch(e){ try{ tab.close() }catch(_){} tab=null } }
-    if(!tab){ var a=document.createElement('a'); a.href=url; a.download=r.name||'certificate.pdf'; document.body.appendChild(a); a.click(); setTimeout(function(){ a.remove() },3000); }
+    box.innerHTML='<iframe title="Certificate" src="'+url+'" style="width:100%;height:72vh;border:0;border-radius:12px;background:#fff;margin-top:14px"></iframe>'
+      + '<a class="pcbtn" href="'+url+'" download="'+esc(r.name||'certificate.pdf')+'">Download the certificate</a>';
+    if(btn){ btn.disabled=false; btn.style.opacity=''; btn.textContent='Open the certificate again'; }
     if(note) note.textContent='';
-    setTimeout(function(){ try{ URL.revokeObjectURL(url) }catch(e){} }, 120000);
+    setTimeout(function(){ try{ URL.revokeObjectURL(url) }catch(e){} }, 600000);
   }, function(){
-    if(tab){ try{ tab.close() }catch(e){} }
+    if(btn){ btn.disabled=false; btn.style.opacity=''; }
     if(note) note.textContent='The certificate file could not be opened here. Ask the lab for a copy.';
   });
 }
-
 function pubCertShow(q){
   document.body.classList.add('pubcert');
   var host=document.getElementById('pubCert');
