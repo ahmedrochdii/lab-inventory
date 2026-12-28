@@ -943,7 +943,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 13:00</span>
+  <span class="bld" id="bldH">build 2026-12-28 13:15</span>
 </section>
 
 <section id="labels" class="hide">
@@ -953,7 +953,7 @@ body.cb main{padding-bottom:110px!important}</style>
       <div><label>Copies</label><input type="number" id="lbQty" value="2" min="1" max="50"></div></div>
     <div class="lbrow"><div><label>Batch number</label><input type="text" id="lbBatch" placeholder="Optional" autocomplete="off"></div>
       <div><label>QC number</label><input type="text" id="lbQc" placeholder="RM260101" autocomplete="off"></div></div>
-    <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Excipient" autocomplete="off" list="lbTypeList" onblur="lblCap(this)"><datalist id="lbTypeList"><option>Stress</option><option>Stability</option><option>Zero</option><option>Trial</option></datalist></div>
+    <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Excipient" autocomplete="off" list="lbTypeList" onblur="lblCap(this);lblTypeSave(this)"><datalist id="lbTypeList"><option>Stress</option><option>Stability</option><option>Zero</option><option>Trial</option></datalist></div>
       <div><label>Supplier</label><input type="text" id="lbSup" onblur="lblCap(this)" placeholder="Purchased only" autocomplete="off"></div></div>
     <div class="lbrow lbdates"><div><label>MFG date</label><div class="lbdt lbd3"><button type="button" class="lbdc" id="lbDateD" onclick="lblDPickList('lbDate','d')">dd</button><span class="lbds">/</span><button type="button" class="lbdc" id="lbDateM" onclick="lblDPickList('lbDate','m')">mm</button><span class="lbds">/</span><button type="button" class="lbdc lbdy" id="lbDateY" onclick="lblDPickList('lbDate','y')">yyyy</button><input type="date" id="lbDate" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDAdopt('lbDate')"><button type="button" class="lbdx" id="lbDateX" onclick="lblDClear('lbDate')" aria-label="Clear MFG date" title="Clear date">&times;</button></div></div>
       <div><label>EXP date</label><div class="lbdt lbd3"><button type="button" class="lbdc" id="lbExpD" onclick="lblDPickList('lbExp','d')">dd</button><span class="lbds">/</span><button type="button" class="lbdc" id="lbExpM" onclick="lblDPickList('lbExp','m')">mm</button><span class="lbds">/</span><button type="button" class="lbdc lbdy" id="lbExpY" onclick="lblDPickList('lbExp','y')">yyyy</button><input type="date" id="lbExp" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDAdopt('lbExp')"><button type="button" class="lbdx" id="lbExpX" onclick="lblDClear('lbExp')" aria-label="Clear EXP date" title="Clear date">&times;</button></div></div>
@@ -1011,7 +1011,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 13:00</span>
+  <span class="bld" id="bld">build 2026-12-28 13:15</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3682,6 +3682,24 @@ function lblDWrite(id){
   lblDShow(id);
   try{ lblPrev() }catch(e){}
 }
+var LBL_TYPES_ONCE=0;
+function lblTypeOpts(){var dl=document.getElementById('lbTypeList');return dl?[].slice.call(dl.options).map(function(o){return String(o.value||o.textContent||'')}):[]}
+function lblTypeAddOpt(v){v=String(v||'').replace(/\s+/g,' ').trim();if(!v)return;var dl=document.getElementById('lbTypeList');if(!dl)return;var low=v.toLowerCase();var has=[].slice.call(dl.options).some(function(o){return String(o.value||o.textContent||'').toLowerCase()===low});if(has)return;var o=document.createElement('option');o.value=v;dl.appendChild(o)}
+function lblTypesLocal(){try{var a=JSON.parse(localStorage.getItem('lbTypesX')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+function lblTypesLoad(){
+  if(LBL_TYPES_ONCE)return;LBL_TYPES_ONCE=1;
+  lblTypesLocal().forEach(lblTypeAddOpt);
+  try{google.script.run.withSuccessHandler(function(a){(a||[]).forEach(lblTypeAddOpt)}).withFailureHandler(function(){}).labelTypesGet()}catch(e){}
+}
+function lblTypeSave(el){
+  if(!el)return;
+  var v=String(el.value||'').replace(/\s+/g,' ').trim();if(!v)return;
+  var known=lblTypeOpts().some(function(x){return x.toLowerCase()===v.toLowerCase()});
+  if(known)return;
+  lblTypeAddOpt(v);
+  try{var a=lblTypesLocal();if(!a.some(function(x){return String(x).toLowerCase()===v.toLowerCase()})){a.push(v);localStorage.setItem('lbTypesX',JSON.stringify(a.slice(-40)))}}catch(e){}
+  try{google.script.run.withSuccessHandler(function(a){(a||[]).forEach(lblTypeAddOpt)}).withFailureHandler(function(){}).labelTypesAdd(v)}catch(e){}
+}
 function lblCap(el){
   if(!el) return;
   var v=String(el.value||'');
@@ -3905,6 +3923,7 @@ function lblLayout(){
   return {cols:cols, lw:lw, lh:lh, rows:rows, cap:cols*rows, pad:padY+'mm '+padX+'mm', gap:gap+'mm'};
 }
 function lblRender(){
+  try{ lblTypesLoad() }catch(e){}
   var host=$('lblPage'); if(!host) return;
   var M=LBL_SHEETS[LBL_MODE]||null;
   var form=$('lbForm'); if(form) form.classList.toggle('pz',!!(M&&M.places));
