@@ -846,12 +846,13 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 .ucut.h{left:var(--cutx,15mm);right:var(--cutx,15mm);border-top:.25mm dashed #b9bfc7}
 .ucut.v{top:var(--cuty,10mm);bottom:var(--cuty,10mm);border-left:.25mm dashed #b9bfc7}
 .upage.small{grid-template-columns:repeat(var(--lcols,2),1fr);grid-auto-rows:auto;gap:5mm 3mm;padding:10mm 5mm;min-height:297mm}
-#lblPage .ulabel{width:var(--lw,180mm);height:var(--lH,120mm);border:calc(.3mm * var(--lS,1)) solid #d9dde2;display:flex;flex-direction:column;padding:calc(3.4mm * var(--lS,1)) calc(3.8mm * var(--lS,1)) calc(2.6mm * var(--lS,1));box-sizing:border-box;page-break-inside:avoid;break-inside:avoid;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+#lblPage .ulabel{width:var(--lw,180mm);height:var(--lH,120mm);overflow:hidden;border:calc(.3mm * var(--lS,1)) solid #d9dde2;display:flex;flex-direction:column;padding:calc(3.4mm * var(--lS,1)) calc(3.8mm * var(--lS,1)) calc(2.6mm * var(--lS,1));box-sizing:border-box;page-break-inside:avoid;break-inside:avoid;background:#fff;color:#111;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .upage.small #lblPage .ulabel,.upage.small .ulabel{width:auto;height:auto;min-height:calc(45mm * var(--lh,1));--lS:1}
 #lblPage .uh2{display:flex;align-items:center;justify-content:space-between;gap:calc(3mm * var(--lS,1));padding-bottom:calc(1.7mm * var(--lS,1));border-bottom:calc(.45mm * var(--lS,1)) solid #ED1B2C}
 #lblPage .ulogo{display:block;line-height:0}
 #lblPage .ulogo img{width:calc(var(--logow,22mm) * var(--lS,1));max-width:100%;height:auto;object-fit:contain;display:block}
 #lblPage .uhr{display:flex;align-items:center;gap:calc(3mm * var(--lS,1))}
+#lblPage .uh2.nol{border-bottom:0;padding-bottom:calc(.6mm * var(--lS,1))}
 #lblPage .uhdr{font-size:calc(6pt * var(--lfm,1) * var(--lS,1));letter-spacing:.15em;text-transform:uppercase;color:#6b7280;font-weight:700;white-space:nowrap}
 #lblPage .upur{font-size:calc(5.5pt * var(--lfm,1) * var(--lS,1));letter-spacing:.1em;text-transform:uppercase;color:#ED1B2C;border:calc(.28mm * var(--lS,1)) solid #ED1B2C;padding:calc(.6mm * var(--lS,1)) calc(1.3mm * var(--lS,1));font-weight:700;white-space:nowrap;line-height:1.1}
 #lblPage .urows{margin-top:calc(1mm * var(--lS,1));display:flex;flex-direction:column;flex:1;justify-content:space-between}
@@ -863,7 +864,8 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 #lblPage .unr .uv{font-size:calc(var(--unsz,11.6pt) * var(--lfm,1) * var(--lS,1));line-height:1.0}
 #lblPage .utrack{display:block;font-size:calc(6pt * var(--lfm,1) * var(--lS,1));font-weight:600;color:#9aa0a6;letter-spacing:.07em;margin-top:calc(.5mm * var(--lS,1))}
 #lblPage .uqr{display:flex;align-items:center;justify-content:center;padding:2px}
-#lblPage .uqr svg{width:calc(16mm * var(--lS,1));height:calc(16mm * var(--lS,1));max-width:100%;display:block}
+#lblPage .ur.uqrr{align-items:center}
+#lblPage .uqr svg{width:calc(10mm * var(--lS,1));height:calc(10mm * var(--lS,1));max-width:100%;max-height:calc(var(--lH,120mm) * .22);display:block}
 #lblPage .lblempty{grid-column:1/-1;color:#666;font-size:13px;text-align:center;padding:40px 10px}
 .lbsheet{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .lbsheet button{flex:0 0 auto;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
@@ -947,7 +949,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 00:35</span>
+  <span class="bld" id="bldH">build 2026-12-28 08:45</span>
 </section>
 
 <section id="labels" class="hide">
@@ -959,8 +961,8 @@ body.cb main{padding-bottom:110px!important}</style>
       <div><label>QC number</label><input type="text" id="lbQc" placeholder="RM260101" autocomplete="off"></div></div>
     <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Excipient" autocomplete="off"></div>
       <div><label>Supplier</label><input type="text" id="lbSup" placeholder="Purchased only" autocomplete="off"></div></div>
-    <div class="lbrow lbdates"><div><label>MFG date</label><div class="lbdt"><input type="text" id="lbDateT" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbDate')"><button type="button" class="lbdcal" onclick="lblDPick('lbDate')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbDate" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbDate');lblPrev()"></div></div>
-      <div><label>EXP date</label><div class="lbdt"><input type="text" id="lbExpT" placeholder="dd/mm/yyyy" autocomplete="off" oninput="lblDParse('lbExp')"><button type="button" class="lbdcal" onclick="lblDPick('lbExp')" aria-label="Open the calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.2" y="4.8" width="17.6" height="15.4" rx="2.6"/><path d="M3.2 9.4h17.6M8 3.2v3.4M16 3.2v3.4"/></svg></button><input type="date" id="lbExp" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDSync('lbExp');lblPrev()"></div></div>
+    <div class="lbrow lbdates"><div><label>MFG date</label><div class="lbdt lbd3"><button type="button" class="lbdc" id="lbDateD" onclick="lblDPickList('lbDate','d')">dd</button><span class="lbds">/</span><button type="button" class="lbdc" id="lbDateM" onclick="lblDPickList('lbDate','m')">mm</button><span class="lbds">/</span><button type="button" class="lbdc lbdy" id="lbDateY" onclick="lblDPickList('lbDate','y')">yyyy</button><input type="date" id="lbDate" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDAdopt('lbDate')"></div></div>
+      <div><label>EXP date</label><div class="lbdt lbd3"><button type="button" class="lbdc" id="lbExpD" onclick="lblDPickList('lbExp','d')">dd</button><span class="lbds">/</span><button type="button" class="lbdc" id="lbExpM" onclick="lblDPickList('lbExp','m')">mm</button><span class="lbds">/</span><button type="button" class="lbdc lbdy" id="lbExpY" onclick="lblDPickList('lbExp','y')">yyyy</button><input type="date" id="lbExp" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDAdopt('lbExp')"></div></div>
       <div class="lbtoday"><label>&nbsp;</label><button class="btn alt" type="button" onclick="lblToday()">Today</button></div></div>
     <div class="lbrow"><div><label>Extra row title</label><input type="text" id="lbOptT" placeholder="e.g. Retest" autocomplete="off"></div>
       <div><label>Extra row value</label><input type="text" id="lbOptV" placeholder="e.g. 11 May 2028" autocomplete="off"></div></div>
@@ -1020,7 +1022,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 00:35</span>
+  <span class="bld" id="bld">build 2026-12-28 08:45</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3666,11 +3668,65 @@ function lblDPick(id){
   try{ if(n.showPicker){ n.showPicker(); return; } }catch(e){}
   try{ n.focus(); n.click(); }catch(e2){}
 }
+/* dates are picked from three lists — day, month, year — and the label still reads dd/mm/yyyy order.
+   The hidden native input keeps the value as yyyy-mm-dd so the rest of the page reads it unchanged. */
+var LBD={lbDate:{y:0,m:0,d:0},lbExp:{y:0,m:0,d:0}};
+var LBD_IDS={lbDate:{d:'lbDateD',m:'lbDateM',y:'lbDateY'},lbExp:{d:'lbExpD',m:'lbExpM',y:'lbExpY'}};
+function lblDParts(id){
+  return LBD[id]||(LBD[id]={y:0,m:0,d:0});
+}
+function lblDFromInput(id){
+  var st=lblDParts(id), e=$(id), v=e?String(e.value||''):'';
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+  if(m){ st.y=+m[1]; st.m=+m[2]; st.d=+m[3]; }
+  return st;
+}
+function lblDShow(id){
+  var st=lblDParts(id), ids=LBD_IDS[id]||{}, p=function(n){ return n?('0'+n).slice(-2):'' };
+  var put=function(el,val,ph){ if(!el) return; el.textContent=val||ph; el.classList.toggle('empty',!val) };
+  put($(ids.d), p(st.d), 'dd'); put($(ids.m), p(st.m), 'mm'); put($(ids.y), st.y?String(st.y):'', 'yyyy');
+}
+function lblDWrite(id){
+  var st=lblDParts(id), n=$(id);
+  if(n){ n.value=(st.y&&st.m&&st.d)?(st.y+'-'+('0'+st.m).slice(-2)+'-'+('0'+st.d).slice(-2)):''; }
+  lblDShow(id);
+  try{ lblPrev() }catch(e){}
+}
+function lblDAdopt(id){
+  var st=LBD[id]||(LBD[id]={y:0,m:0,d:0}); st.y=0; st.m=0; st.d=0;
+  lblDFromInput(id);
+  lblDWrite(id);
+}
+function lblDDays(y,m){ if(!y||!m) return 31; return new Date(y,m,0).getDate(); }
+function lblDPickList(id,part){
+  var st=lblDParts(id), cy=new Date().getFullYear(), y=st.y||cy;
+  var title=part==='d'?'Day':(part==='m'?'Month':'Year');
+  var items=[], i;
+  if(part==='d'){ var n=lblDDays(y,st.m); for(i=1;i<=n;i++) items.push([i,('0'+i).slice(-2)]); }
+  else if(part==='m'){ for(i=1;i<=12;i++) items.push([i,LBL_M[i-1]]); }
+  else { for(i=cy-10;i<=cy+20;i++) items.push([i,String(i)]); }
+  var cur=part==='d'?st.d:(part==='m'?st.m:st.y);
+  var body='<div class="lbdlist">'+items.map(function(it){
+    var on=(it[0]===cur);
+    return '<button type="button" class="setrow'+(on?' on':'')+'" onclick="lblDSet(\''+id+'\',\''+part+'\','+it[0]+')"><span class="stx"><b>'+it[1]+'</b></span>'+(on?'<span class="chv">&#10003;</span>':'')+'</button>';
+  }).join('')+'</div>';
+  pickSheet(title,'Pick the '+title.toLowerCase(),body);
+  setTimeout(function(){
+    var cd=document.querySelector('#pkw .cd'), on=document.querySelector('#pkw .setrow.on');
+    if(cd&&on&&on.offsetTop>cd.clientHeight-60){ cd.scrollTop=Math.max(0,on.offsetTop-cd.clientHeight/2); }
+  },60);
+}
+function lblDSet(id,part,v){
+  var st=lblDParts(id);
+  if(part==='d') st.d=v; else if(part==='m') st.m=v; else st.y=v;
+  if(st.m&&st.d){ var max=lblDDays(st.y||new Date().getFullYear(),st.m); if(st.d>max) st.d=max; }
+  try{ pickClose() }catch(e){}
+  lblDWrite(id);
+}
 function lblToday(){
-  var d=new Date(), mm=('0'+(d.getMonth()+1)).slice(-2), dd=('0'+d.getDate()).slice(-2);
-  var e=$('lbDate'); if(e){ e.value=d.getFullYear()+'-'+mm+'-'+dd; }
-  try{ lblDSync('lbDate') }catch(e3){}
-  try{ lblPrev() }catch(e2){}
+  var d=new Date(), st=LBD.lbDate||(LBD.lbDate={y:0,m:0,d:0});
+  st.y=d.getFullYear(); st.m=d.getMonth()+1; st.d=d.getDate();
+  lblDWrite('lbDate');
 }
 function lblVals(){
   var g=function(id){ var e=$(id); return e?String(e.value||'').trim():'' };
@@ -3739,10 +3795,19 @@ function lblSheetMarks(){
   }
   var pf=$('lbPf'); if(pf){ var M2=LBL_SHEETS[LBL_MODE]||{}; pf.classList.toggle('hide',!M2.places); if(M2.places){ [].forEach.call(pf.querySelectorAll('button'),function(x){ x.className=(x.getAttribute('data-f')===PLACE_FILTER?'on':'') }) } }
 }
+function lblQrUrl(v){
+  var base=location.origin+location.pathname;
+  var wh=String((v&&v.wh)||'').trim();
+  if(wh) return base+'?wh='+encodeURIComponent(wh);
+  var q=String((v&&v.qc)||'').trim()||String((v&&v.batch)||'').trim()||String((v&&v.name)||'').trim();
+  if(q) return base+'?q='+encodeURIComponent(q);
+  return '';
+}
 function lblHTML(v){
   var s='<div class="ulabel">';
   if(v.head) s+='<div class="uh2"><span class="ulogo"><img src="'+LBL_LOGO+'" alt="Utopia"></span><span class="uhr"><span class="uhdr">R&amp;D Department</span>'+(v.pur?'<span class="upur">Purchased</span>':'')+'</span></div>';
-  var rn=0; ['name','batch','qc','type','date','exp','sup','optT'].forEach(function(k){ if(v[k]) rn++ }); if(v.wh&&!v.batch) rn++;
+  else if(v.pur) s+='<div class="uh2 nol"><span class="ulogo"></span><span class="uhr"><span class="upur">Purchased</span></span></div>';
+  var rn=0; ['name','batch','qc','type','date','exp','sup','optT'].forEach(function(k){ if(v[k]) rn++ }); if(v.wh&&!v.batch) rn++; if(v.qr) rn++;
   s+='<div class="urows'+(rn<=2?' few':'')+'">';
   if(v.name) s+='<div class="ur unr"><span class="uk">Name</span><span class="uv">'+esc(v.name)+'</span></div>';
   if(v.batch||v.wh){
@@ -3756,10 +3821,10 @@ function lblHTML(v){
   if(v.exp) s+='<div class="ur"><span class="uk">EXP</span><span class="uv">'+esc(v.exp)+'</span></div>';
   if(v.sup) s+='<div class="ur"><span class="uk">Supplier</span><span class="uv">'+esc(v.sup)+'</span></div>';
   if(v.optT) s+='<div class="ur"><span class="uk">'+esc(v.optT)+'</span><span class="uv">'+esc(v.optV)+'</span></div>';
-  if(v.qr&&v.wh){
-    var qsvg='';
-    try{ var qq=qrcode(0,'M'); qq.addData(location.origin+location.pathname+'?wh='+encodeURIComponent(v.wh)); qq.make(); qsvg=qq.createSvgTag({scalable:true,margin:1}); }catch(e){}
-    if(qsvg) s+='<div class="ur"><span class="uk">Scan</span><span class="uv uqr">'+qsvg+'</span></div>';
+  if(v.qr){
+    var qsvg='', qurl=lblQrUrl(v);
+    if(qurl){ try{ var qq=qrcode(0,'M'); qq.addData(qurl); qq.make(); qsvg=qq.createSvgTag({scalable:true,margin:1}); }catch(e){} }
+    if(qsvg) s+='<div class="ur uqrr"><span class="uk">Scan</span><span class="uv uqr">'+qsvg+'</span></div>';
   }
   s+='</div></div>';
   return s;
@@ -3784,7 +3849,7 @@ function lblRender(){
     R.setProperty('--lS',S.toFixed(3));
   }
   var maxRows=0;
-  LB.forEach(function(v){ if(v){var n=0;['name','batch','qc','type','date','exp','sup','optT'].forEach(function(k){if(v[k])n++});if(v.wh&&!v.batch)n++;if(n>maxRows)maxRows=n} });
+  LB.forEach(function(v){ if(v){var n=0;['name','batch','qc','type','date','exp','sup','optT'].forEach(function(k){if(v[k])n++});if(v.wh&&!v.batch)n++;if(v.qr)n++;if(n>maxRows)maxRows=n} });
   R.setProperty('--urpad', maxRows>=7?'0.15mm':(maxRows===6?'0.35mm':(maxRows===5?'0.9mm':'1.4mm')));
   R.setProperty('--uvsz', maxRows>=7?'8.0pt':(maxRows===6?'8.2pt':(maxRows===5?'8.6pt':'8.8pt')));
   R.setProperty('--unsz', maxRows>=7?'10.4pt':(maxRows===6?'10.8pt':(maxRows===5?'11.4pt':'11.6pt')));
@@ -3911,7 +3976,7 @@ function lblBatchAdd(k){
   if(!it){ syChip('Not found','err'); return; }
   LB.push({name:String(it.n||''),batch:String(it.l||''),type:String(it.c||''),date:'',qc:String(it.rm||''),exp:'',sup:String(it.sp||it.spn||''),
            optT:'',optV:'',qty:1,head:!!($('lbHead')&&$('lbHead').checked),wh:String(whOf(it)||''),
-           qr:!!($('lbQr')&&$('lbQr').checked),pur:false});
+           qr:!!($('lbQr')&&$('lbQr').checked),pur:!!($('lbPur')&&$('lbPur').checked)});
   lblRender();
   syChip('Added - '+LB.length+' on the sheet','ok');
   var b=$('lbres'); if(b){ var d=b.querySelector('.lbsheet button'); if(d) d.innerHTML='Done &middot; '+LB.length+' on the sheet'; }
@@ -4219,7 +4284,7 @@ function go(v,noHist){mFin();
 })();
 (function(){var h=document.getElementById('hbs');if(!h)return;var a=h.querySelector('.c2');if(window.IntersectionObserver&&a){}})();
 var T0;function queue(){clearTimeout(T0);T0=setTimeout(doSearch,28)}
-document.addEventListener('DOMContentLoaded',function(){loadInv(function(){try{var m=/[?&]wh=([^&]+)/.exec(location.search);if(m){var w=decodeURIComponent(m[1]);var ix=-1;(INV||[]).forEach(function(it,i){if(String(it.wh||'')===w&&ix<0)ix=i});if(ix>=0){ALL=1;FILTER='';go('check');LAST=INV;openCard(ix)}}var l=/[?&]loc=([^&]+)/.exec(location.search);if(l){var lc=decodeURIComponent(l[1]);go('places');placesLoad(function(){if(placeByCode(lc))placeOpen(lc)})}}catch(e){}});offUi();whoUi();offHome();offMig()});window.addEventListener('online',offUi);window.addEventListener('offline',offUi);
+document.addEventListener('DOMContentLoaded',function(){loadInv(function(){try{var m=/[?&]wh=([^&]+)/.exec(location.search);if(m){var w=decodeURIComponent(m[1]);var ix=-1;(INV||[]).forEach(function(it,i){if(String(it.wh||'')===w&&ix<0)ix=i});if(ix>=0){ALL=1;FILTER='';go('check');LAST=INV;openCard(ix)}}var qp=/[?&]q=([^&]*)/.exec(location.search);if(qp){var qv=decodeURIComponent(qp[1].replace(/\+/g,' '));ALL=1;FILTER='';go('check');var qi=document.getElementById('q');if(qi)qi.value=qv;try{doSearch()}catch(e){}}var l=/[?&]loc=([^&]+)/.exec(location.search);if(l){var lc=decodeURIComponent(l[1]);go('places');placesLoad(function(){if(placeByCode(lc))placeOpen(lc)})}}catch(e){}});offUi();whoUi();offHome();offMig()});window.addEventListener('online',offUi);window.addEventListener('offline',offUi);
 
 var DEFPROMPT=null;
 window.addEventListener('beforeinstallprompt',function(e){try{e.preventDefault()}catch(_){}DEFPROMPT=e;var b=document.getElementById('instBtn');if(b)b.classList.remove('hide')});
@@ -8748,12 +8813,27 @@ html.dk #lbPrev{background:#14181c}
 .lbdt input[type=text]{padding:7px 34px 7px 9px;min-height:36px}
 .lbdt .lbdcal{width:28px;height:28px;right:3px}
 .lbdt .lbdcal svg{width:16px;height:16px}
+.lbd3{display:flex;align-items:center;gap:2px;width:100%}
+.lbd3 .lbdc{flex:1 1 0;min-width:0;height:36px;border:1px solid #d6dbe1!important;border-radius:9px;background:#fff!important;color:inherit;font-family:inherit;font-size:14px;font-weight:650;padding:0;margin:0;cursor:pointer;line-height:1;text-align:center;box-shadow:none}
+.lbd3 .lbdc.lbdy{flex:1.3 1 0}
+.lbd3 .lbdc.empty{color:#9aa1a9;font-weight:500}
+.lbd3 .lbdc:active{background:var(--acs,#0a7a5c26)!important}
+html.dk .lbd3 .lbdc{background:#171c20!important;border-color:#39414a!important}
+.lbd3 .lbds{flex:0 0 auto;color:#9aa1a9;font-size:13px;padding:0 1px}
+.lbdlist .setrow{margin:0 0 6px}
+.lbdlist .setrow.on{border-color:var(--ac,#ED1B2C);box-shadow:0 0 0 2px var(--acs,#0a7a5c26)}
+.lbdlist .setrow .chv{color:var(--ac,#ED1B2C)}
 .lbrow input[type=range]{height:22px;margin:4px 0 0}
 .lbrow input[type=range]::-webkit-slider-runnable-track{height:6px}
 .lbrow input[type=range]::-webkit-slider-thumb{width:20px;height:20px;margin-top:-7px;border-width:2px}
 .lbrow .lbslv{font-size:11.5px}
-.lbchk{font-size:12.5px;gap:7px;line-height:1.25;margin:-1px 0}
-.lbchk input[type=checkbox]{width:17px;height:17px;flex:0 0 17px}
+.lbchk{font-size:13px;gap:10px;line-height:1.25;margin:0;padding:3px 0;align-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lbchk input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;min-width:22px;flex:0 0 22px;margin:0;padding:0;border-radius:7px;border:2px solid #cfd4db!important;background:#fff!important;background-image:none!important;box-shadow:none;transition:background-color .14s ease,border-color .14s ease,transform .1s ease}
+.lbchk input[type=checkbox]:checked{background-color:var(--ac,#ED1B2C)!important;border-color:var(--ac,#ED1B2C)!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.6l4.6 4.6L19 7.4'/%3E%3C/svg%3E")!important;background-size:15px 15px!important;background-position:center!important;background-repeat:no-repeat!important}
+.lbchk input[type=checkbox]:active{transform:scale(.9)}
+.lbchk input[type=checkbox]:focus-visible{box-shadow:0 0 0 3px var(--acs)}
+html.dk .lbchk input[type=checkbox]{background:#171c20!important;border-color:#3d454d!important}
+html.dk .lbchk input[type=checkbox]:checked{background-color:var(--ac,#ED1B2C)!important;border-color:var(--ac,#ED1B2C)!important}
 .lbbtns{gap:8px}
 .lbbtns .btn{padding:9px 6px;font-size:14px;min-height:38px}
 #lbPrevBox{gap:4px}
@@ -8787,7 +8867,7 @@ function lblPrev(){
   var lhEl=document.getElementById('lbH'), lh=(parseFloat((lhEl&&lhEl.value)||'1')||1); if(!(lh>0)) lh=1;
   var colsEl=document.getElementById('lbCols');
   var cols=(LBL_MODE==='small')?(parseInt((colsEl&&colsEl.value)||'2',10)||2):(M.cols||1);
-  var rn=0; for(i=0;i<ks.length;i++){ if(v[ks[i]]) rn++ } if(v.wh&&!v.batch) rn++;
+  var rn=0; for(i=0;i<ks.length;i++){ if(v[ks[i]]) rn++ } if(v.wh&&!v.batch) rn++; if(v.qr) rn++;
   box.style.setProperty('--urpad', rn>=7?'0.15mm':(rn===6?'0.35mm':(rn===5?'0.9mm':'1.4mm')));
   box.style.setProperty('--uvsz', rn>=7?'8.0pt':(rn===6?'8.2pt':(rn===5?'8.6pt':'8.8pt')));
   box.style.setProperty('--unsz', rn>=7?'10.4pt':(rn===6?'10.8pt':(rn===5?'11.4pt':'11.6pt')));
@@ -8847,9 +8927,10 @@ function lblPrev(){
     var _r=window.lblRender;
     if(typeof _r==='function'){ window.lblRender=function(){ var x=_r.apply(this,arguments); try{lblPrev()}catch(e){} return x } }
   }catch(e){}
-  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',function(){ mirror(); try{lblPrev()}catch(e){} }) }
-  else { mirror(); try{lblPrev()}catch(e){} }
-  setTimeout(function(){ mirror(); try{lblPrev()}catch(e){} },1200);
+  function boot(){ mirror(); try{ lblDFromInput('lbDate'); lblDShow('lbDate'); lblDFromInput('lbExp'); lblDShow('lbExp'); }catch(e){} try{lblPrev()}catch(e){} }
+  if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',boot) }
+  else { boot() }
+  setTimeout(boot,1200);
 })();
 </script>
 <div id="signWrap"></div>
