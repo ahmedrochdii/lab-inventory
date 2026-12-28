@@ -3708,19 +3708,57 @@ function lblDPickList(id,part){
   var cur=part==='d'?st.d:(part==='m'?st.m:st.y);
   var body='<div class="lbdlist">'+items.map(function(it){
     var on=(it[0]===cur);
-    return '<button type="button" class="setrow'+(on?' on':'')+'" onclick="lblDSet(\''+id+'\',\''+part+'\','+it[0]+')"><span class="stx"><b>'+it[1]+'</b></span>'+(on?'<span class="chv">&#10003;</span>':'')+'</button>';
+    return '<button type="button" class="lbdrow'+(on?' on':'')+'" onclick="lblDSet(\''+id+'\',\''+part+'\','+it[0]+')"><span class="stx"><b>'+it[1]+'</b></span>'+(on?'<span class="chv">&#10003;</span>':'')+'</button>';
   }).join('')+'</div>';
-  pickSheet(title,'Pick the '+title.toLowerCase(),body);
+  var anchor=$( (LBD_IDS[id]||{})[part] );
+  lbdPop(anchor, body, part==='m'?168:124);
+}
+/* anchored dropdown for the day / month / year pills */
+var LBDPOP=null;
+function lbdEsc(e){ if(e.key==='Escape'){ lbdPopClose() } }
+function lbdOutside(e){ if(LBDPOP && !LBDPOP.contains(e.target)) lbdPopClose(); }
+function lbdScroll(e){ if(LBDPOP && e.target && LBDPOP.contains(e.target)) return; lbdPopClose(); }
+function lbdPopClose(){
+  if(!LBDPOP) return;
+  try{ LBDPOP.parentNode.removeChild(LBDPOP) }catch(e){}
+  LBDPOP=null;
+  document.removeEventListener('pointerdown',lbdOutside,true);
+  document.removeEventListener('keydown',lbdEsc,true);
+  window.removeEventListener('scroll',lbdScroll,{passive:true});
+  window.removeEventListener('resize',lbdPopClose);
+}
+function lbdPop(anchor,html,wmin){
+  lbdPopClose();
+  if(!anchor) return null;
+  var d=document.createElement('div'); d.id='lbdPop'; d.innerHTML=html;
+  document.body.appendChild(d);
+  var r=anchor.getBoundingClientRect(), vw=window.innerWidth, vh=window.innerHeight;
+  var w=Math.max(wmin||124, Math.min(240, r.width+24));
+  d.style.width=w+'px';
+  var h=d.offsetHeight;
+  var left=r.left; if(left+w>vw-8) left=vw-w-8; if(left<8) left=8;
+  var below=r.bottom+6, above=r.top-6-h, top;
+  if(below+h<=vh-8 || above<8){ top=below; d.style.maxHeight=Math.max(120,Math.min(340, vh-below-12))+'px'; }
+  else { top=above; d.style.maxHeight=Math.max(120,Math.min(340, r.top-14))+'px'; }
+  d.style.left=(left+window.scrollX)+'px';
+  d.style.top=(top+window.scrollY)+'px';
+  LBDPOP=d;
   setTimeout(function(){
-    var cd=document.querySelector('#pkw .cd'), on=document.querySelector('#pkw .setrow.on');
-    if(cd&&on&&on.offsetTop>cd.clientHeight-60){ cd.scrollTop=Math.max(0,on.offsetTop-cd.clientHeight/2); }
-  },60);
+    document.addEventListener('pointerdown',lbdOutside,true);
+    document.addEventListener('keydown',lbdEsc,true);
+    window.addEventListener('scroll',lbdScroll,{passive:true});
+    window.addEventListener('resize',lbdPopClose);
+    var on=d.querySelector('.lbdrow.on');
+    if(on) d.scrollTop=Math.max(0,on.offsetTop-d.clientHeight/2+on.offsetHeight/2);
+  },0);
+  return d;
 }
 function lblDSet(id,part,v){
   var st=lblDParts(id);
   if(part==='d') st.d=v; else if(part==='m') st.m=v; else st.y=v;
   if(st.m&&st.d){ var max=lblDDays(st.y||new Date().getFullYear(),st.m); if(st.d>max) st.d=max; }
   try{ pickClose() }catch(e){}
+  try{ lbdPopClose() }catch(e){}
   lblDWrite(id);
 }
 function lblToday(){
@@ -8979,4 +9017,12 @@ function lblPrev(){
 }
 </style>
 <script id="desk2js">(function(){var t=null;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){try{if(typeof lblPrev==='function')lblPrev()}catch(e){}},180)});})();</script>
+
+<style id="lbdpopcss">#lbdPop{position:absolute;z-index:100002;background:var(--sf,#fff);color:var(--ink,#111);border:1px solid var(--bd,#e3e7ec);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.22);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px}
+#lbdPop .lbdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:8px 10px;border:0;background:none;color:inherit;font:inherit;font-size:15px;border-radius:9px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lbdPop .lbdrow:hover,#lbdPop .lbdrow.on{background:rgba(222,6,6,.10)}
+html.dk #lbdPop .lbdrow:hover,html.dk #lbdPop .lbdrow.on{background:rgba(255,95,95,.16)}
+#lbdPop .lbdrow b{font-weight:650}
+#lbdPop .lbdrow .chv{color:var(--ac,#de0606);font-size:15px;line-height:1}
+</style>
 </body></html>
