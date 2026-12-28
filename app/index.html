@@ -871,14 +871,6 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 .lbsheet button{flex:0 0 auto;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit;font-family:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
 .lbsheet button.on{background:#ED1B2C;border-color:#ED1B2C;color:#fff}
 .lbsheet button:not(.on){background:var(--sf,#fff);border-color:var(--bd,#e5e5ea);color:var(--ink,#1d1d1f)}
-#signWrap{position:fixed;inset:0;background:#e9edf2;z-index:80;overflow:auto;padding:16px;display:none}
-body.signo #signWrap{display:block}
-body.signo{overflow:hidden}
-#signWrap .sbar{display:flex;gap:10px;justify-content:flex-end;margin-bottom:12px}
-.usign{width:210mm;height:297mm;margin:0 auto 14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:#fff;font-weight:700;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.18)}
-.usign .sline{white-space:nowrap;line-height:1;letter-spacing:0;display:block}
-.usign.valid{background:#0F7A3D}
-.usign.exp{background:#ED1B2C}
 .lbform{display:flex;flex-direction:column;gap:10px}
 .lbrow{display:flex;gap:10px}
 .lbrow>div{flex:1;display:flex;flex-direction:column;gap:4px}
@@ -887,7 +879,7 @@ body.signo{overflow:hidden}
 .lbchk{display:flex;align-items:center;gap:8px;font-size:13.5px;align-self:flex-start}
 .lbchk input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:0}
 .lbform input[type=range]{width:100%}
-@media print{header,#qd,#sy,.lbform,#lbBar,#lblBar{display:none!important}#labels>*:not(#lblPage){display:none!important}#lblPage{margin:0;display:block;gap:0}.upage{box-shadow:none;margin:0;page-break-after:always;break-after:page}.upage:last-child{page-break-after:auto;break-after:auto}body{background:#fff}}@media print{body.signo>*:not(#signWrap){display:none!important}body.signo #signWrap{position:static;padding:0;background:#fff;overflow:visible}#signWrap .sbar{display:none}.usign{margin:0;box-shadow:none;page-break-after:always;break-after:page}.usign:last-child{page-break-after:auto;break-after:auto}}
+@media print{header,#qd,#sy,.lbform,#lbBar,#lblBar{display:none!important}#labels>*:not(#lblPage){display:none!important}#lblPage{margin:0;display:block;gap:0}.upage{box-shadow:none;margin:0;page-break-after:always;break-after:page}.upage:last-child{page-break-after:auto;break-after:auto}body{background:#fff}}
 #pv{position:fixed;inset:0;background:#fff;color:#000;z-index:70;overflow:auto;padding:16px;display:none}
 body.pvo #pv{display:block}
 body.pvo{overflow:hidden}
@@ -949,7 +941,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 09:45</span>
+  <span class="bld" id="bldH">build 2026-12-28 09:50</span>
 </section>
 
 <section id="labels" class="hide">
@@ -975,12 +967,8 @@ body.cb main{padding-bottom:110px!important}</style>
     <label class="lbchk"><input type="checkbox" id="lbPur" onchange="lblRender()"> Mark it PURCHASED (bought stock, not made here)</label>
     <div id="lbPrevBox"><label class="lbpvlbl">Preview</label><div id="lbPrev"></div></div>
     <div class="lbbtns"><button class="btn" type="button" onclick="lblAdd()">Add to page</button><button class="btn alt" type="button" onclick="lblFromMaterial()">From the tracker</button><button class="btn alt" type="button" onclick="lblUndo()">Undo</button><button class="btn alt" type="button" onclick="lblClear()">Clear</button></div>
-    <div class="lbrow lbkeep"><div><label>Print sheet</label>
+    <div class="lbrow lbkeep"><div><label>Bin and shelf labels</label>
       <div class="lbsheet" id="lbSheet">
-        <button type="button" data-m="small" onclick="lblSheet('small')">Small 100&times;45</button>
-        <button type="button" data-m="1" onclick="lblSheet('1')">1 per page</button>
-        <button type="button" data-m="2" onclick="lblSheet('2')">2 stacked</button>
-        <button type="button" data-m="4" onclick="lblSheet('4')">4 on a page</button>
         <button type="button" data-m="g65" onclick="lblSheet('g65')">65 per page</button>
         <button type="button" data-m="g24" onclick="lblSheet('g24')">24 per page</button>
       </div>
@@ -992,8 +980,7 @@ body.cb main{padding-bottom:110px!important}</style>
         <button type="button" data-f="Bench" onclick="placeFilter('Bench')">Bench</button>
         <button type="button" data-f="Floor" onclick="placeFilter('Floor')">Floor</button>
       </div></div></div>
-    <div class="lbrow lbkeep"><div><button class="btn" type="button" onclick="lblPrint()">Print the sheet</button></div>
-      <div><button class="btn alt" type="button" onclick="signsOpen()">Area signs</button></div></div>
+    <div class="lbrow lbkeep"><div><button class="btn" type="button" onclick="lblPrint()">Print the sheet</button></div></div>
     <p class="muted" id="lbCount" style="margin:2px 0 0;font-size:12.5px"></p>
   </div>
   <div id="lblPage"></div>
@@ -1022,7 +1009,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 09:45</span>
+  <span class="bld" id="bld">build 2026-12-28 09:50</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3834,55 +3821,48 @@ function lblHTML(v){
   s+='<div class="urows'+(rows.length<=2?' few':'')+'">'+rows.join('')+'</div></div>';
   return s;
 }
+function lblLayout(){
+  var colsEl=$('lbCols'), hEl=$('lbH');
+  var cols=Math.max(1,Math.min(4,parseInt((colsEl&&colsEl.value)||'2',10)||2));
+  var hf=parseFloat((hEl&&hEl.value)||'1'); if(!(hf>0)) hf=1;
+  var pageW=210, pageH=297, padX=8, padY=8, gap=5;
+  var lw=(pageW-2*padX-gap*(cols-1))/cols;
+  var lh=Math.max(18, lw*0.667*hf);
+  var rows=Math.max(1, Math.floor((pageH-2*padY+gap)/(lh+gap)));
+  return {cols:cols, lw:lw, lh:lh, rows:rows, cap:cols*rows, pad:padY+'mm '+padX+'mm', gap:gap+'mm'};
+}
 function lblRender(){
   var host=$('lblPage'); if(!host) return;
-  var mode=(LBL_SHEETS[LBL_MODE]?LBL_MODE:'2'), M=LBL_SHEETS[mode];
-  var form=$('lbForm'); if(form) form.classList.toggle('pz',!!M.places);
-  if(M.places){ lblPlaceRender(M); return; }
-  var lh=(parseFloat(($('lbH')&&$('lbH').value)||'1')||1);
-  if(!(lh>0)) lh=1;
-  var cols=(mode==='small')?(parseInt(($('lbCols')&&$('lbCols').value)||'2',10)||2):(M.cols||1);
+  var M=LBL_SHEETS[LBL_MODE]||null;
+  var form=$('lbForm'); if(form) form.classList.toggle('pz',!!(M&&M.places));
+  if(M&&M.places){ lblPlaceRender(M); return; }
+  var L=lblLayout();
   var R=document.documentElement.style;
-  R.setProperty('--lcols',cols);
-  if(mode==='small'){
-    R.setProperty('--lw','100mm'); R.setProperty('--lS','1');
-    R.setProperty('--lH','auto'); R.setProperty('--lgap','5mm 3mm'); R.setProperty('--lpad','10mm 5mm');
-  }else{
-    var S=(M.lw/100)*Math.min(1.35,Math.max(1,M.lh/(45*(M.lw/100))));
-    R.setProperty('--lw',M.lw+'mm'); R.setProperty('--lH',(M.lh*lh).toFixed(2)+'mm');
-    R.setProperty('--lgap',M.gap); R.setProperty('--lpad',M.pad);
-    R.setProperty('--lS',S.toFixed(3));
-  }
+  R.setProperty('--lcols',L.cols);
+  R.setProperty('--lw',L.lw.toFixed(2)+'mm');
+  R.setProperty('--lH',L.lh.toFixed(2)+'mm');
+  R.setProperty('--lgap',L.gap);
+  R.setProperty('--lpad',L.pad);
+  var S=(L.lw/100)*Math.min(1.35,Math.max(1,L.lh/(45*(L.lw/100))));
+  R.setProperty('--lS',S.toFixed(3));
   var maxRows=0;
   LB.forEach(function(v){ if(v){var n=0;['name','batch','qc','type','date','exp','sup','optT'].forEach(function(k){if(v[k])n++});if(v.wh&&!v.batch)n++;if(v.qr)n++;if(n>maxRows)maxRows=n} });
   R.setProperty('--urpad', maxRows>=7?'0.15mm':(maxRows===6?'0.35mm':(maxRows===5?'0.9mm':'1.4mm')));
   R.setProperty('--uvsz', maxRows>=7?'8.0pt':(maxRows===6?'8.2pt':(maxRows===5?'8.6pt':'8.8pt')));
   R.setProperty('--unsz', maxRows>=7?'10.4pt':(maxRows===6?'10.8pt':(maxRows===5?'11.4pt':'11.6pt')));
   R.setProperty('--logow', maxRows>=6?'18mm':'22mm');
-  R.setProperty('--lqr', lblQrMm(M)+'mm');
+  R.setProperty('--lqr', lblQrMm({lw:L.lw})+'mm');
   var all=[]; LB.forEach(function(v){ for(var i=0;i<v.qty;i++) all.push(v) });
-  var cap=M.cap;
-  if(mode==='small') cap=Math.max(1,cols*Math.max(1,Math.floor((277+5)/(45*lh+5))));
-  else{
-    /* as the label gets taller, fewer of them fit on one A4 page: the rest move to the next page */
-    var g=String(M.gap||'0mm').split(/\s+/), pv=String(M.pad||'0mm').split(/\s+/);
-    var gapV=parseFloat(g[0])||0, padV=parseFloat(pv[0])||0;
-    var pageH=(M.land?210:297), lhmm=(M.lh*lh);
-    var rows=Math.max(1,Math.floor((pageH-2*padV+gapV)/(lhmm+gapV)));
-    cap=Math.max(1,rows*(M.cols||1));
-  }
+  var cap=L.cap;
   var pages=[]; for(var i=0;i<all.length;i+=cap) pages.push(all.slice(i,i+cap));
-  var cls='upage'+(M.land?' land':'')+(mode==='small'?' small':'');
+  var cls='upage';
   host.innerHTML = pages.length
     ? pages.map(function(pg){
-        var cuts='';
-        if(M.cuts){ if(M.cuts.h) cuts+='<div class="ucut h" style="top:'+M.cuts.h+'mm;--cutx:'+(M.cuts.x||15)+'mm"></div>';
-                    if(M.cuts.v) cuts+='<div class="ucut v" style="left:'+M.cuts.v+'mm;--cuty:'+(M.cuts.y||10)+'mm"></div>' }
-        return '<div class="'+cls+'">'+pg.map(lblHTML).join('')+cuts+'</div>' }).join('')
+        return '<div class="'+cls+'">'+pg.map(lblHTML).join('')+'</div>' }).join('')
     : '<div class="'+cls+'"><div class="lblempty">No labels yet. Fill the fields above and press Add to page.</div></div>';
   var c=$('lbCount');
   if(c) c.textContent = all.length
-    ? all.length+(all.length===1?' label':' labels')+' on '+pages.length+(pages.length===1?' page':' pages')+(mode==='small'?'':' at '+M.lw+' x '+M.lh+' mm')
+    ? all.length+(all.length===1?' label':' labels')+' on '+pages.length+(pages.length===1?' page':' pages')+', '+L.cols+' across at '+Math.round(L.lw)+' x '+Math.round(L.lh)+' mm'
     : '';
   lblSheetMarks();
 }
@@ -3917,44 +3897,8 @@ function lblPlaceRender(M){
   lblSheetMarks();
 }
 function lblPrint(){
-  var M=LBL_SHEETS[LBL_MODE]||LBL_SHEETS['2'];
-  var st=$('pgStyle'); if(st) st.textContent='@page{size:A4 '+(M.land?'landscape':'portrait')+';margin:0}';
-  try{ window.print() }catch(e){}
-}
-/* ---- area signs: two A4 pages, green VALID then red EXPIRED, words sized to the page ---- */
-function signsOpen(){
-  var w=$('signWrap'); if(!w) return;
-  w.innerHTML='<div class="sbar"><button class="btn" type="button" onclick="signsPrint()">Print the two pages</button>'+
-    '<button class="btn alt" type="button" onclick="signsClose()">Close</button></div>'+
-    '<div class="usign valid"><span class="sline">EXCIPIENT</span><span class="sline">VALID</span></div>'+
-    '<div class="usign exp"><span class="sline">EXCIPIENT</span><span class="sline">EXPIRED</span></div>';
-  document.body.classList.add('signo');
-  signFit();
-  try{ window.scrollTo(0,0) }catch(e){}
-}
-function signsClose(){ document.body.classList.remove('signo'); var w=$('signWrap'); if(w) w.innerHTML=''; }
-function signsPrint(){
   var st=$('pgStyle'); if(st) st.textContent='@page{size:A4 portrait;margin:0}';
   try{ window.print() }catch(e){}
-}
-function signFit(){
-  var pages=document.querySelectorAll('.usign'); if(!pages.length) return;
-  var cv=document.createElement('canvas'), ctx=cv.getContext('2d');
-  var stack='-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif';
-  var targetPx=(210-12)*96/25.4;
-  [].forEach.call(pages,function(p){
-    var lines=p.querySelectorAll('.sline'), caps=0;
-    [].forEach.call(lines,function(el){
-      ctx.font='700 100px '+stack;
-      var wpx=ctx.measureText(el.textContent).width||1;
-      var fsMm=(100*targetPx/wpx)*25.4/96;
-      el.style.fontSize=fsMm.toFixed(2)+'mm';
-      caps+=0.717*fsMm;
-    });
-    var gap=(297-caps)/3; if(gap<4) gap=4;
-    p.style.paddingTop=gap.toFixed(2)+'mm';
-    p.style.paddingBottom=gap.toFixed(2)+'mm';
-  });
 }
 function lblSize(v){ document.documentElement.style.setProperty('--lh',v); lblRender(); }
 function lblFont(v){ document.documentElement.style.setProperty('--lf',v+'rem'); document.documentElement.style.setProperty('--lfm',v); lblRender(); }
@@ -8870,31 +8814,18 @@ function lblPrev(){
   var has=false, ks=['name','batch','qc','type','date','exp','sup','optT'], i;
   for(i=0;i<ks.length;i++){ if(v[ks[i]]) has=true }
   if(!has){ box.innerHTML='<div class="lbpv-empty">The A4 page appears here as you type.</div>'; return; }
-  if(!M) M={lw:180,lh:120,cols:1,gap:'19mm',pad:'19mm 15mm',cap:2};
-  var lhEl=document.getElementById('lbH'), lh=(parseFloat((lhEl&&lhEl.value)||'1')||1); if(!(lh>0)) lh=1;
-  var colsEl=document.getElementById('lbCols');
-  var cols=(LBL_MODE==='small')?(parseInt((colsEl&&colsEl.value)||'2',10)||2):(M.cols||1);
+  var L=(typeof lblLayout==='function')?lblLayout():{cols:2,lw:92.5,lh:61.7,cap:8};
   var rn=0; for(i=0;i<ks.length;i++){ if(v[ks[i]]) rn++ } if(v.wh&&!v.batch) rn++; if(v.qr) rn++;
   box.style.setProperty('--urpad', rn>=7?'0.15mm':(rn===6?'0.35mm':(rn===5?'0.9mm':'1.4mm')));
   box.style.setProperty('--uvsz', rn>=7?'8.0pt':(rn===6?'8.2pt':(rn===5?'8.6pt':'8.8pt')));
   box.style.setProperty('--unsz', rn>=7?'10.4pt':(rn===6?'10.8pt':(rn===5?'11.4pt':'11.6pt')));
   box.style.setProperty('--logow', rn>=6?'18mm':'22mm');
-  box.style.setProperty('--lqr', lblQrMm(M)+'mm');
-  var cap;
-  if(LBL_MODE==='small') cap=Math.max(1,cols*Math.max(1,Math.floor((277+5)/(45*lh+5))));
-  else{
-    var g=String(M.gap||'0mm').split(/\s+/), pv=String(M.pad||'0mm').split(/\s+/);
-    var gapV=parseFloat(g[0])||0, padV=parseFloat(pv[0])||0;
-    var pageH=(M.land?210:297), lhmm=(M.lh||120)*lh;
-    var rows=Math.max(1,Math.floor((pageH-2*padV+gapV)/(lhmm+gapV)));
-    cap=Math.max(1,rows*(M.cols||1));
-  }
+  box.style.setProperty('--lqr', lblQrMm({lw:L.lw})+'mm');
+  var cap=L.cap;
   var all=[]; for(i=0;i<Math.max(1,v.qty);i++) all.push(v);
   var pages=[]; for(i=0;i<all.length;i+=cap) pages.push(all.slice(i,i+cap));
-  var cls='upage'+(M.land?' land':'')+(LBL_MODE==='small'?' small':'');
+  var cls='upage';
   var cuts='';
-  if(M.cuts){ if(M.cuts.h) cuts+='<div class="ucut h" style="top:'+M.cuts.h+'mm;--cutx:'+(M.cuts.x||15)+'mm"></div>';
-              if(M.cuts.v) cuts+='<div class="ucut v" style="left:'+M.cuts.v+'mm;--cuty:'+(M.cuts.y||10)+'mm"></div>' }
   box.innerHTML=pages.map(function(pg,k){
     return '<div class="lbpvp"><div class="'+cls+'">'+pg.map(lblHTML).join('')+cuts+'</div>'+
            '<div class="lbpvc">Page '+(k+1)+' of '+pages.length+
@@ -8941,7 +8872,7 @@ function lblPrev(){
   setTimeout(boot,1200);
 })();
 </script>
-<div id="signWrap"></div>
+
 <style id="pgStyle"></style>
 <script>
 /* Row chevrons: replace the plain text "›" with the same outlined icon the rest of the app uses. */
@@ -8978,4 +8909,17 @@ function lblPrev(){
 <script id="desk2js">(function(){var t=null;window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){try{if(typeof lblPrev==='function')lblPrev()}catch(e){}},180)});})();</script>
 
 
+
+<style id="printfix">@media print{
+  html body header,html body main,html body #labels,html body #lblPage{max-width:none!important;width:auto!important;margin:0!important;padding:0!important;overflow:visible!important}
+  html body header{display:none!important}
+  html body #labels>*:not(#lblPage){display:none!important}
+  html body #lblPage{display:block!important;margin:0!important;padding:0!important}
+  html body main,html body #labels{min-height:0!important;height:auto!important;display:block!important;background:#fff!important}
+  html body main>*:not(#labels){display:none!important}
+  html,html body{height:auto!important;min-height:0!important;background:#fff!important}
+  .upage{box-shadow:none!important;margin:0!important;min-height:0!important;height:296.5mm!important;overflow:hidden}
+  html body #lblPage>.upage:last-child{page-break-after:auto!important;break-after:auto!important}
+}
+</style>
 </body></html>
