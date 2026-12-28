@@ -942,23 +942,23 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 12:00</span>
+  <span class="bld" id="bldH">build 2026-12-28 12:15</span>
 </section>
 
 <section id="labels" class="hide">
   <div class="hero"><h2>Utopia labels</h2><p>Fill a label, add as many as you need to the sheet, print at true size.</p></div>
   <div class="lbform" id="lbForm">
-    <div class="lbrow"><div style="flex:2.2"><label>Product name</label><input type="text" id="lbName" placeholder="Product name" autocomplete="off"></div>
+    <div class="lbrow"><div style="flex:2.2"><label>Product name</label><input type="text" id="lbName" onblur="lblCap(this)" placeholder="Product name" autocomplete="off"></div>
       <div><label>Copies</label><input type="number" id="lbQty" value="2" min="1" max="50"></div></div>
     <div class="lbrow"><div><label>Batch number</label><input type="text" id="lbBatch" placeholder="Optional" autocomplete="off"></div>
       <div><label>QC number</label><input type="text" id="lbQc" placeholder="RM260101" autocomplete="off"></div></div>
     <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Excipient" autocomplete="off"></div>
-      <div><label>Supplier</label><input type="text" id="lbSup" placeholder="Purchased only" autocomplete="off"></div></div>
+      <div><label>Supplier</label><input type="text" id="lbSup" onblur="lblCap(this)" placeholder="Purchased only" autocomplete="off"></div></div>
     <div class="lbrow lbdates"><div><label>MFG date</label><div class="lbdt lbd3"><button type="button" class="lbdc" id="lbDateD" onclick="lblDPickList('lbDate','d')">dd</button><span class="lbds">/</span><button type="button" class="lbdc" id="lbDateM" onclick="lblDPickList('lbDate','m')">mm</button><span class="lbds">/</span><button type="button" class="lbdc lbdy" id="lbDateY" onclick="lblDPickList('lbDate','y')">yyyy</button><input type="date" id="lbDate" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDAdopt('lbDate')"><button type="button" class="lbdx" id="lbDateX" onclick="lblDClear('lbDate')" aria-label="Clear MFG date" title="Clear date">&times;</button></div></div>
       <div><label>EXP date</label><div class="lbdt lbd3"><button type="button" class="lbdc" id="lbExpD" onclick="lblDPickList('lbExp','d')">dd</button><span class="lbds">/</span><button type="button" class="lbdc" id="lbExpM" onclick="lblDPickList('lbExp','m')">mm</button><span class="lbds">/</span><button type="button" class="lbdc lbdy" id="lbExpY" onclick="lblDPickList('lbExp','y')">yyyy</button><input type="date" id="lbExp" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDAdopt('lbExp')"><button type="button" class="lbdx" id="lbExpX" onclick="lblDClear('lbExp')" aria-label="Clear EXP date" title="Clear date">&times;</button></div></div>
       <div class="lbtoday"><label>&nbsp;</label><button class="btn alt" type="button" onclick="lblToday()">Today</button></div></div>
-    <div class="lbrow"><div><label>Extra row title</label><input type="text" id="lbOptT" placeholder="e.g. Retest" autocomplete="off"></div>
-      <div><label>Extra row value</label><input type="text" id="lbOptV" placeholder="e.g. 11 May 2028" autocomplete="off"></div></div>
+    <div class="lbrow"><div><label>Extra row title</label><input type="text" id="lbOptT" onblur="lblCap(this)" placeholder="e.g. Retest" autocomplete="off"></div>
+      <div><label>Extra row value</label><input type="text" id="lbOptV" onblur="lblCap(this)" placeholder="e.g. 11 May 2028" autocomplete="off"></div></div>
     <div class="lbrow lb3"><div><label>Columns</label><select id="lbCols" onchange="lblRender()"><option value="1">1 wide</option><option value="2" selected>2 standard</option><option value="3">3 small</option><option value="4">4 tiny</option></select></div>
       <div><label>Height <span class="lbslv" id="lbHv">1.0</span></label><input type="range" id="lbH" min="0.2" max="2" step="0.05" value="1" oninput="$('lbHv').textContent=this.value;lblSlide(this);lblSize(this.value);lblPrev()"></div>
       <div><label>Font <span class="lbslv" id="lbFv">1.0</span></label><input type="range" id="lbF" min="0.5" max="1.5" step="0.1" value="1" oninput="$('lbFv').textContent=this.value;lblSlide(this);lblFont(this.value);lblPrev()"></div></div>
@@ -1010,7 +1010,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 12:00</span>
+  <span class="bld" id="bld">build 2026-12-28 12:15</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3680,6 +3680,17 @@ function lblDWrite(id){
   if(n){ n.value=(st.y&&st.m&&st.d)?(st.y+'-'+('0'+st.m).slice(-2)+'-'+('0'+st.d).slice(-2)):''; }
   lblDShow(id);
   try{ lblPrev() }catch(e){}
+}
+function lblCap(el){
+  if(!el) return;
+  var v=String(el.value||'');
+  if(!v) return;
+  var out=v.split(' ').map(function(t){
+    if(!/^[A-Za-z][A-Za-z']*$/.test(t)) return t;
+    if(t.length>1 && t===t.toUpperCase()) return t;
+    return t.charAt(0).toUpperCase()+t.slice(1).toLowerCase();
+  }).join(' ');
+  if(out!==v){ var st=el.selectionStart, en=el.selectionEnd; el.value=out; try{ el.setSelectionRange(st,en) }catch(e){} try{ lblPrev() }catch(e){} }
 }
 function lblDClear(id){
   LBD[id]={y:0,m:0,d:0};
