@@ -943,7 +943,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 15:15</span>
+  <span class="bld" id="bldH">build 2026-12-28 15:30</span>
 </section>
 
 <section id="labels" class="hide">
@@ -1011,7 +1011,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 15:15</span>
+  <span class="bld" id="bld">build 2026-12-28 15:30</span>
 </section>
 
 <section id="certs" class="hide">
@@ -7197,7 +7197,15 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){if(erEl)erEl.textContent='Enter your email first';if(eEl)eEl.focus();return}
     function devId(){try{var d=localStorage.getItem('devId');if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('devId',d)}return d}catch(e){return ''}}
     var b=$('accCodeGo');if(b){b.disabled=true;b.textContent='Sending...'}
-    apiCall('accessCodeRequest',[em,devId()]).then(function(){accCodeStep(em)},function(e){
+    apiCall('accessCodeRequest',[em,devId()]).then(function(r){
+      if(r&&r.sent===false){
+        if(b){b.disabled=false;b.textContent='I already have access'}
+        if(erEl)erEl.textContent='That email does not have access yet. Enter your name and tap Request access, and Ahmed will get your request.';
+        var nm=$('accN'); if(nm){if(!String(nm.value||'').trim())nm.focus(); else $('accGo')&&$('accGo').focus()}
+        return;
+      }
+      accCodeStep(em);
+    },function(e){
       var m=String((e&&e.message)||e).replace(/^Error: /,'');
       if(b){b.disabled=false;b.textContent='I already have access'}
       if(erEl)erEl.textContent=/Unknown call|ACCESS:|is not a function/i.test(m)?'Signing in by email code is not available yet. Use Request access.':m;
