@@ -879,6 +879,7 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 .lbrow input[type=text],.lbrow input[type=number],.lbrow select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:var(--card,#fff);color:inherit}
 .lbchk{display:flex;align-items:center;gap:8px;font-size:13.5px;align-self:flex-start}
 .lbchk input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:0}
+.lbkrow{gap:10px;font-size:13.5px}.lbkrow select{margin:0;min-height:34px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:inherit;font-family:inherit;font-size:14px;font-weight:600}html.dk .lbkrow select{background:#171c20;border-color:#39414a}
 .lbform input[type=range]{width:100%}
 @media print{header,#qd,#sy,.lbform,#lbBar,#lblBar{display:none!important}#labels>*:not(#lblPage){display:none!important}#lblPage{margin:0;display:block;gap:0}.upage{box-shadow:none;margin:0;page-break-after:always;break-after:page}.upage:last-child{page-break-after:auto;break-after:auto}body{background:#fff}}
 #pv{position:fixed;inset:0;background:#fff;color:#000;z-index:70;overflow:auto;padding:16px;display:none}
@@ -942,7 +943,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 12:30</span>
+  <span class="bld" id="bldH">build 2026-12-28 12:45</span>
 </section>
 
 <section id="labels" class="hide">
@@ -952,7 +953,7 @@ body.cb main{padding-bottom:110px!important}</style>
       <div><label>Copies</label><input type="number" id="lbQty" value="2" min="1" max="50"></div></div>
     <div class="lbrow"><div><label>Batch number</label><input type="text" id="lbBatch" placeholder="Optional" autocomplete="off"></div>
       <div><label>QC number</label><input type="text" id="lbQc" placeholder="RM260101" autocomplete="off"></div></div>
-    <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Excipient" autocomplete="off"></div>
+    <div class="lbrow"><div><label>Type</label><input type="text" id="lbType" placeholder="Excipient" autocomplete="off" list="lbTypeList" onblur="lblCap(this)"><datalist id="lbTypeList"><option>Stress</option><option>Stability</option><option>Zero</option><option>Trial</option></datalist></div>
       <div><label>Supplier</label><input type="text" id="lbSup" onblur="lblCap(this)" placeholder="Purchased only" autocomplete="off"></div></div>
     <div class="lbrow lbdates"><div><label>MFG date</label><div class="lbdt lbd3"><button type="button" class="lbdc" id="lbDateD" onclick="lblDPickList('lbDate','d')">dd</button><span class="lbds">/</span><button type="button" class="lbdc" id="lbDateM" onclick="lblDPickList('lbDate','m')">mm</button><span class="lbds">/</span><button type="button" class="lbdc lbdy" id="lbDateY" onclick="lblDPickList('lbDate','y')">yyyy</button><input type="date" id="lbDate" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDAdopt('lbDate')"><button type="button" class="lbdx" id="lbDateX" onclick="lblDClear('lbDate')" aria-label="Clear MFG date" title="Clear date">&times;</button></div></div>
       <div><label>EXP date</label><div class="lbdt lbd3"><button type="button" class="lbdc" id="lbExpD" onclick="lblDPickList('lbExp','d')">dd</button><span class="lbds">/</span><button type="button" class="lbdc" id="lbExpM" onclick="lblDPickList('lbExp','m')">mm</button><span class="lbds">/</span><button type="button" class="lbdc lbdy" id="lbExpY" onclick="lblDPickList('lbExp','y')">yyyy</button><input type="date" id="lbExp" tabindex="-1" aria-hidden="true" class="lbnat" onchange="lblDAdopt('lbExp')"><button type="button" class="lbdx" id="lbExpX" onclick="lblDClear('lbExp')" aria-label="Clear EXP date" title="Clear date">&times;</button></div></div>
@@ -965,7 +966,7 @@ body.cb main{padding-bottom:110px!important}</style>
     <input type="hidden" id="lbWh">
     <label class="lbchk"><input type="checkbox" id="lbHead" checked onchange="lblRender()"> Show the Utopia logo and R&amp;D Department</label>
     <label class="lbchk"><input type="checkbox" id="lbQr" onchange="lblRender()"> Add a small QR that opens this material in the app</label>
-    <label class="lbchk"><input type="checkbox" id="lbPur" onchange="lblRender()"> Mark it PURCHASED (bought stock, not made here)</label>
+    <label class="lbchk lbkrow"><span>Stock type</span><select id="lbKind" onchange="lblRender()"><option>Purchased</option><option>Dispensed</option><option>Sample</option><option>Trial</option><option>API</option></select></label>
     <div id="lbPrevBox"><label class="lbpvlbl">Preview</label><div id="lbPrev"></div></div>
     <div class="lbbtns"><button class="btn" type="button" onclick="lblAdd()">Add to page</button><button class="btn alt" type="button" onclick="lblFromMaterial()">From the tracker</button><button class="btn alt" type="button" onclick="lblUndo()">Undo</button><button class="btn alt" type="button" onclick="lblClear()">Clear</button></div>
     <div class="lbrow lbkeep"><div><label>Bin and shelf labels</label>
@@ -1010,7 +1011,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 12:30</span>
+  <span class="bld" id="bld">build 2026-12-28 12:45</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3792,7 +3793,7 @@ function lblVals(){
     head:!!($('lbHead')&&$('lbHead').checked),
     wh:g('lbWh'),
     qr:!!($('lbQr')&&$('lbQr').checked),
-    pur:!!($('lbPur')&&$('lbPur').checked)
+    kind:(($('lbKind')||{}).value||'Purchased')
   };
 }
 function lblAdd(){
@@ -3855,10 +3856,15 @@ function lblQrUrl(v){
   if(q) return base+'?q='+encodeURIComponent(q);
   return '';
 }
+function kindOf(v){
+  var k=String((v&&v.kind)||'').trim();
+  if(!k && v&&v.pur) k='Purchased';
+  return k?k.toUpperCase():'';
+}
 function lblHTML(v){
   var s='<div class="ulabel">';
-  if(v.head) s+='<div class="uh2"><span class="ulogo"><img src="'+LBL_LOGO+'" alt="Utopia"></span><span class="uhr"><span class="uhdr">R&amp;D Department</span>'+(v.pur?'<span class="upur">Purchased</span>':'')+'</span></div>';
-  else if(v.pur) s+='<div class="uh2 nol"><span class="ulogo"></span><span class="uhr"><span class="upur">Purchased</span></span></div>';
+  if(v.head) s+='<div class="uh2"><span class="ulogo"><img src="'+LBL_LOGO+'" alt="Utopia"></span><span class="uhr"><span class="uhdr">R&amp;D Department</span>'+(kindOf(v)?'<span class="upur">'+esc(kindOf(v))+'</span>':'')+'</span></div>';
+  else if(kindOf(v)) s+='<div class="uh2 nol"><span class="ulogo"></span><span class="uhr"><span class="upur">'+esc(kindOf(v))+'</span></span></div>';
   var rows=[];
   var push=function(h){ rows.push(h) };
   if(v.name) push('<div class="ur unr"><span class="uk">Name</span><span class="uv">'+esc(v.name)+'</span></div>');
@@ -3993,7 +3999,7 @@ function lblBatchAdd(k){
   if(!it){ syChip('Not found','err'); return; }
   LB.push({name:String(it.n||''),batch:String(it.l||''),type:String(it.c||''),date:'',qc:String(it.rm||''),exp:'',sup:String(it.sp||it.spn||''),
            optT:'',optV:'',qty:1,head:!!($('lbHead')&&$('lbHead').checked),wh:String(whOf(it)||''),
-           qr:!!($('lbQr')&&$('lbQr').checked),pur:!!($('lbPur')&&$('lbPur').checked)});
+           qr:!!($('lbQr')&&$('lbQr').checked),kind:(($('lbKind')||{}).value||'Purchased')});
   lblRender();
   syChip('Added - '+LB.length+' on the sheet','ok');
   var b=$('lbres'); if(b){ var d=b.querySelector('.lbsheet button'); if(d) d.innerHTML='Done &middot; '+LB.length+' on the sheet'; }
@@ -8703,7 +8709,7 @@ html body #certs .sbox input::placeholder{color:var(--sub);opacity:1}
       if(sp) sp.value=v;
     } else {
       ty.value=v;
-      if(/^purchased$/i.test(String(v).trim())){ var c=document.getElementById('lbPur'); if(c&&!c.checked){ c.checked=true; try{lblRender()}catch(e){} } }
+      if(/^purchased$/i.test(String(v).trim())){ var c=document.getElementById('lbKind'); if(c&&c.value!=='Purchased'){ c.value='Purchased'; try{lblRender()}catch(e){} } }
     }
     try{ lblPrev() }catch(e){}
   }
