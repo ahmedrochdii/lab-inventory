@@ -943,7 +943,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 13:15</span>
+  <span class="bld" id="bldH">build 2026-12-28 13:30</span>
 </section>
 
 <section id="labels" class="hide">
@@ -963,7 +963,7 @@ body.cb main{padding-bottom:110px!important}</style>
     <div class="lbrow lb3"><div><label>Columns</label><select id="lbCols" onchange="lblRender()"><option value="1">1 wide</option><option value="2" selected>2 standard</option><option value="3">3 small</option><option value="4">4 tiny</option></select></div>
       <div><label>Height <span class="lbslv" id="lbHv">1.0</span></label><input type="range" id="lbH" min="0.2" max="2" step="0.05" value="1" oninput="$('lbHv').textContent=this.value;lblSlide(this);lblSize(this.value);lblPrev()"></div>
       <div><label>Font <span class="lbslv" id="lbFv">1.0</span></label><input type="range" id="lbF" min="0.5" max="1.5" step="0.1" value="1" oninput="$('lbFv').textContent=this.value;lblSlide(this);lblFont(this.value);lblPrev()"></div></div>
-    <input type="hidden" id="lbWh">
+    <input type="hidden" id="lbWh"><input type="hidden" id="lbCode">
     <label class="lbchk"><input type="checkbox" id="lbHead" checked onchange="lblRender()"> Show the Utopia logo and R&amp;D Department</label>
     <label class="lbchk"><input type="checkbox" id="lbQr" onchange="lblRender()"> Add a small QR that opens this material in the app</label>
     <label class="lbchk lbkrow"><span>Stock type</span><select id="lbKind" onchange="lblRender()"><option>Purchased</option><option>Dispensed</option><option>Sample</option><option>Trial</option><option>API</option></select></label>
@@ -1011,7 +1011,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 13:15</span>
+  <span class="bld" id="bld">build 2026-12-28 13:30</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3805,7 +3805,7 @@ function lblVals(){
   var g=function(id){ var e=$(id); return e?String(e.value||'').trim():'' };
   return {
     name:g('lbName'), batch:g('lbBatch'), type:g('lbType'), date:lblFmtD(g('lbDate')),
-    qc:g('lbQc'), exp:lblFmtD(g('lbExp')), sup:g('lbSup'),
+    qc:g('lbQc'), exp:lblFmtD(g('lbExp')), sup:g('lbSup'), code:lblCleanCode(g('lbCode')),
     optT:g('lbOptT'), optV:g('lbOptV'),
     qty:Math.max(1,Math.min(50,parseInt(g('lbQty'),10)||1)),
     head:!!($('lbHead')&&$('lbHead').checked),
@@ -3874,6 +3874,11 @@ function lblQrUrl(v){
   if(q) return base+'?q='+encodeURIComponent(q);
   return '';
 }
+function lblCleanCode(v){
+  var t=String(v||'').trim();
+  if(!t || /^(na|n\/a|none|-|x)$/i.test(t)) return '';
+  return t;
+}
 function kindOf(v){
   var k=String((v&&v.kind)||'').trim();
   if(!k && v&&v.pur) k='Purchased';
@@ -3892,6 +3897,7 @@ function lblHTML(v){
        (v.wh?'<span class="utrack">'+esc(v.wh)+'</span>':'')+'</span></div>');
   }
   if(v.qc) push('<div class="ur"><span class="uk">QC</span><span class="uv">'+esc(v.qc)+'</span></div>');
+  if(v.code) push('<div class="ur"><span class="uk">Code</span><span class="uv">'+esc(v.code)+'</span></div>');
   if(v.type) push('<div class="ur"><span class="uk">Type</span><span class="uv">'+esc(v.type)+'</span></div>');
   if(v.date) push('<div class="ur"><span class="uk">MFG date</span><span class="uv">'+esc(v.date)+'</span></div>');
   if(v.exp) push('<div class="ur"><span class="uk">EXP</span><span class="uv">'+esc(v.exp)+'</span></div>');
@@ -4017,7 +4023,7 @@ function lblBatchAdd(k){
   var it=null; (INV||[]).forEach(function(x){ if(x.k===k) it=x });
   if(!it){ syChip('Not found','err'); return; }
   LB.push({name:String(it.n||''),batch:String(it.l||''),type:String(it.c||''),date:'',qc:String(it.rm||''),exp:'',sup:String(it.sp||it.spn||''),
-           optT:'',optV:'',qty:1,head:!!($('lbHead')&&$('lbHead').checked),wh:String(whOf(it)||''),
+           optT:'',optV:'',qty:1,head:!!($('lbHead')&&$('lbHead').checked),wh:String(whOf(it)||''),code:lblCleanCode(it.cd),
            qr:!!($('lbQr')&&$('lbQr').checked),kind:(($('lbKind')||{}).value||'Purchased')});
   lblRender();
   syChip('Added - '+LB.length+' on the sheet','ok');
@@ -4032,6 +4038,7 @@ function lblUse(k){
   if($('lbBatch')) $('lbBatch').value=String(it.l||'');
   if($('lbWh')) $('lbWh').value=String(whOf(it)||'');
   if($('lbQc') && !$('lbQc').value && it.rm) $('lbQc').value=String(it.rm);
+  if($('lbCode')) $('lbCode').value=lblCleanCode(it.cd);
   if(!$('lbDate').value) lblToday();
   if($('lbType') && !$('lbType').value) $('lbType').value='';
   syChip('Filled from the tracker','ok');
