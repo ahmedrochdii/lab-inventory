@@ -941,7 +941,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 09:50</span>
+  <span class="bld" id="bldH">build 2026-12-28 10:00</span>
 </section>
 
 <section id="labels" class="hide">
@@ -1009,7 +1009,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 09:50</span>
+  <span class="bld" id="bld">build 2026-12-28 10:00</span>
 </section>
 
 <section id="certs" class="hide">
@@ -3695,19 +3695,62 @@ function lblDPickList(id,part){
   var cur=part==='d'?st.d:(part==='m'?st.m:st.y);
   var body='<div class="lbdlist">'+items.map(function(it){
     var on=(it[0]===cur);
-    return '<button type="button" class="setrow'+(on?' on':'')+'" onclick="lblDSet(\''+id+'\',\''+part+'\','+it[0]+')"><span class="stx"><b>'+it[1]+'</b></span>'+(on?'<span class="chv">&#10003;</span>':'')+'</button>';
+    return '<button type="button" class="lbdrow'+(on?' on':'')+'" onclick="lblDSet(\''+id+'\',\''+part+'\','+it[0]+')"><span class="stx"><b>'+it[1]+'</b></span>'+(on?'<span class="chv">&#10003;</span>':'')+'</button>';
   }).join('')+'</div>';
-  pickSheet(title,'Pick the '+title.toLowerCase(),body);
+  var anchor=$( (LBD_IDS[id]||{})[part] );
+  lbdPop(anchor, body, part==='m'?168:124);
+}
+/* anchored dropdown for the day / month / year pills */
+var LBDPOP=null;
+function lbdEsc(e){ if(e.key==='Escape'){ lbdPopClose() } }
+function lbdOutside(e){ if(LBDPOP && !LBDPOP.contains(e.target)) lbdPopClose(); }
+function lbdScroll(e){ if(!LBDPOP) return; if(e.target && LBDPOP.contains(e.target)) return; lbdPlace(LBDPOP, LBDPOP.__a); }
+function lbdResize(){ if(!LBDPOP) return; lbdPlace(LBDPOP, LBDPOP.__a); }
+function lbdPlace(d,anchor){
+  if(!d||!anchor||!anchor.getBoundingClientRect) return;
+  var r=anchor.getBoundingClientRect(), vw=window.innerWidth, vh=window.innerHeight;
+  var w=parseFloat(d.style.width)||124, h=d.offsetHeight;
+  var left=r.left; if(left+w>vw-8) left=vw-w-8; if(left<8) left=8;
+  var below=r.bottom+6, above=r.top-6-h, top;
+  if(below+h<=vh-8 || above<8){ top=below; d.style.maxHeight=Math.max(120,Math.min(340, vh-below-12))+'px'; }
+  else { top=above; d.style.maxHeight=Math.max(120,Math.min(340, r.top-14))+'px'; }
+  d.style.left=(left+window.scrollX)+'px';
+  d.style.top=(top+window.scrollY)+'px';
+}
+function lbdPopClose(){
+  if(!LBDPOP) return;
+  try{ LBDPOP.parentNode.removeChild(LBDPOP) }catch(e){}
+  LBDPOP=null;
+  document.removeEventListener('pointerdown',lbdOutside,true);
+  document.removeEventListener('keydown',lbdEsc,true);
+  window.removeEventListener('scroll',lbdScroll,{passive:true});
+  window.removeEventListener('resize',lbdResize);
+}
+function lbdPop(anchor,html,wmin){
+  lbdPopClose();
+  if(!anchor) return null;
+  var d=document.createElement('div'); d.id='lbdPop'; d.innerHTML=html; d.__t=Date.now(); d.__a=anchor;
+  document.body.appendChild(d);
+  var w=Math.max(wmin||124, Math.min(240, anchor.getBoundingClientRect().width+24));
+  d.style.width=w+'px';
+  lbdPlace(d,anchor);
+  LBDPOP=d;
   setTimeout(function(){
-    var cd=document.querySelector('#pkw .cd'), on=document.querySelector('#pkw .setrow.on');
-    if(cd&&on&&on.offsetTop>cd.clientHeight-60){ cd.scrollTop=Math.max(0,on.offsetTop-cd.clientHeight/2); }
-  },60);
+    document.addEventListener('pointerdown',lbdOutside,true);
+    document.addEventListener('keydown',lbdEsc,true);
+    window.addEventListener('scroll',lbdScroll,{passive:true});
+    window.addEventListener('resize',lbdResize);
+    var on=d.querySelector('.lbdrow.on');
+    if(on) d.scrollTop=Math.max(0,on.offsetTop-d.clientHeight/2+on.offsetHeight/2);
+  },0);
+  return d;
 }
 function lblDSet(id,part,v){
   var st=lblDParts(id);
   if(part==='d') st.d=v; else if(part==='m') st.m=v; else st.y=v;
   if(st.m&&st.d){ var max=lblDDays(st.y||new Date().getFullYear(),st.m); if(st.d>max) st.d=max; }
   try{ pickClose() }catch(e){}
+  try{ lbdPopClose() }catch(e){}
   lblDWrite(id);
 }
 function lblToday(){
@@ -8921,5 +8964,13 @@ function lblPrev(){
   .upage{box-shadow:none!important;margin:0!important;min-height:0!important;height:296.5mm!important;overflow:hidden}
   html body #lblPage>.upage:last-child{page-break-after:auto!important;break-after:auto!important}
 }
+</style>
+
+<style id="lbdpopcss">#lbdPop{position:absolute;z-index:100002;background:var(--sf,#fff);color:var(--ink,#111);border:1px solid var(--bd,#e3e7ec);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.22);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px}
+#lbdPop .lbdrow{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:8px 10px;border:0;background:none;color:inherit;font:inherit;font-size:15px;border-radius:9px;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lbdPop .lbdrow:hover,#lbdPop .lbdrow.on{background:rgba(222,6,6,.10)}
+html.dk #lbdPop .lbdrow:hover,html.dk #lbdPop .lbdrow.on{background:rgba(255,95,95,.16)}
+#lbdPop .lbdrow b{font-weight:650}
+#lbdPop .lbdrow .chv{color:var(--ac,#de0606);font-size:15px;line-height:1}
 </style>
 </body></html>
