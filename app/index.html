@@ -943,7 +943,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-28 15:30</span>
+  <span class="bld" id="bldH">build 2026-12-29 20:30</span>
 </section>
 
 <section id="labels" class="hide">
@@ -1011,7 +1011,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-28 15:30</span>
+  <span class="bld" id="bld">build 2026-12-29 20:30</span>
 </section>
 
 <section id="certs" class="hide">
@@ -7179,7 +7179,7 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
       bindAdm();POLL=setInterval(function(){if(!document.hidden)check()},6000);return
     }
     var defE='',defN='';try{defE=localStorage.getItem('whoEmail')||'';defN=localStorage.getItem('who1')||''}catch(e){}
-    var o=view('<div class="lg">'+LOGO+'</div><h2>Request access</h2><p>Enter your email and your name. Ahmed will approve your access.</p><label for="accE">Email</label><input id="accE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@company.com" value="'+E(defE)+'" required><label for="accN">Your name</label><input id="accN" type="text" autocomplete="name" placeholder="Full name" value="'+E(defN)+'" required><div class="er" id="accEr" role="alert"></div><button class="pb" id="accGo">Request access</button><button type="button" class="sb" id="accCodeGo" onclick="accCodeStart()">I already have access</button>'+ADM_HTML);
+    var o=view('<div class="lg">'+LOGO+'</div><h2>Request access</h2><p>Enter your email and your name. Ahmed will approve your access.</p><label for="accE">Email</label><input id="accE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@company.com" value="'+E(defE)+'" required><label for="accN">Your name</label><input id="accN" type="text" autocomplete="name" placeholder="Full name" value="'+E(defN)+'" required><div class="er" id="accEr" role="alert"></div><button class="pb" id="accGo">Request access</button><button type="button" class="sb" id="accCodeGo" onclick="accCodeStart()">I already have access</button><button type="button" class="sb" id="accPwGo" onclick="accPwStart()">I have a password</button><button type="button" class="sb" id="accSetGo" onclick="accSetStart()">I have a code from Ahmed</button>'+ADM_HTML);
     var emIn=$('accE'),nmIn=$('accN'),erEl=$('accEr');
     function clrEr(){if(erEl)erEl.textContent=''}
     if(emIn){emIn.oninput=clrEr;emIn.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();nmIn&&nmIn.focus()}}}
@@ -7231,6 +7231,59 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
     };
     bindAdm();
   }
+  function devId2(){try{var d=localStorage.getItem('devId');if(!d){d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('devId',d)}return d}catch(e){return ''}}
+  function accDone(r,em){
+    try{ if(r&&r.token)localStorage.setItem('at',r.token); if(em)localStorage.setItem('atEmail',em); if(r&&r.name)localStorage.setItem('atName',r.name); }catch(e){}
+    stopPoll();var x=$('accx');if(x)x.classList.remove('on');document.body.classList.remove('acc-lock');
+    setTimeout(function(){location.reload()},120);
+  }
+  window.accPwStart=function(){
+    var o=$('accx'); if(!o)return;
+    var eEl=$('accE'), em=eEl?String(eEl.value||'').trim():'';
+    o.innerHTML='<div class="ac"><div class="lg">'+LOGO+'</div><h2>Sign in</h2><p>Use the email and the password you set for this app.</p>'
+      +'<label for="pwE">Email</label><input id="pwE" type="email" inputmode="email" autocomplete="email" autocapitalize="off" placeholder="you@company.com" value="'+E(em)+'">'
+      +'<label for="pwP">Password</label><input id="pwP" type="password" autocomplete="current-password" placeholder="Your password">'
+      +'<div class="er" id="pwEr" role="alert"></div>'
+      +'<button class="pb" id="pwGo">Sign in</button>'
+      +'<button type="button" class="sb" id="pwBack">Back</button>'+ADM_HTML+'</div>';
+    bindAdm();
+    $('pwBack').onclick=function(){ST='';lock('none')};
+    $('pwGo').onclick=function(){
+      var b=$('pwGo'), em2=String($('pwE').value||'').trim(), pw=String($('pwP').value||''), er=$('pwEr');
+      er.textContent='';
+      if(!em2){er.textContent='Enter your email';return}
+      if(!pw){er.textContent='Enter your password';return}
+      b.disabled=true;b.textContent='Signing in...';
+      apiCall('loginPass',[em2,pw,devId2()]).then(function(r){accDone(r,em2)},function(e){
+        b.disabled=false;b.textContent='Sign in';
+        er.textContent=String((e&&e.message)||e).replace(/^Error: /,'');
+      });
+    };
+  };
+  window.accSetStart=function(){
+    var o=$('accx'); if(!o)return;
+    o.innerHTML='<div class="ac"><div class="lg">'+LOGO+'</div><h2>Set your password</h2><p>Enter the code Ahmed gave you, then choose a password. You will use them to sign in from now on.</p>'
+      +'<label for="scC">Your code</label><input id="scC" type="text" autocomplete="one-time-code" autocapitalize="characters" placeholder="ABCDE-FGHIJ">'
+      +'<label for="scP">Choose a password</label><input id="scP" type="password" autocomplete="new-password" placeholder="At least 8 characters">'
+      +'<label for="scP2">Type it again</label><input id="scP2" type="password" autocomplete="new-password" placeholder="Same password">'
+      +'<div class="er" id="scEr" role="alert"></div>'
+      +'<button class="pb" id="scGo">Set password and sign in</button>'
+      +'<button type="button" class="sb" id="scBack">Back</button>'+ADM_HTML+'</div>';
+    bindAdm();
+    $('scBack').onclick=function(){ST='';lock('none')};
+    $('scGo').onclick=function(){
+      var b=$('scGo'), c=String($('scC').value||'').trim(), p1=String($('scP').value||''), p2=String($('scP2').value||''), er=$('scEr');
+      er.textContent='';
+      if(c.length<8){er.textContent='Enter the code Ahmed gave you';return}
+      if(p1.length<8){er.textContent='Use at least 8 characters';return}
+      if(p1!==p2){er.textContent='The two passwords do not match';return}
+      b.disabled=true;b.textContent='Saving...';
+      apiCall('loginSetPassword',[c,p1,devId2()]).then(function(r){accDone(r,'')},function(e){
+        b.disabled=false;b.textContent='Set password and sign in';
+        er.textContent=String((e&&e.message)||e).replace(/^Error: /,'');
+      });
+    };
+  };
   window.accessLock=lock;
   function start(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r&&r.ckey){try{if(localStorage.getItem('wk')!==r.ckey){localStorage.setItem('wk',r.ckey);location.reload();return}}catch(e){}}if(r&&(r.name||r.email))syncProf(r.name,r.email);if(r&&r.mode==='on'&&!r.admin&&!r.ckey&&r.status!=='approved')lock(r.status)},function(){})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
