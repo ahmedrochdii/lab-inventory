@@ -6,6 +6,11 @@ var ROOT = (function () {
 var KEY = self.location.origin + ROOT + 'index.html';
 
 self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('message', function (e) {
+  if (e && e.data && (e.data === 'SKIP_WAITING' || e.data.type === 'SKIP_WAITING')) {
+    self.skipWaiting();
+  }
+});
 self.addEventListener('activate', function (e) {
   e.waitUntil(self.clients.claim().then(function () {
     return caches.keys().then(function (ks) {
@@ -21,27 +26,20 @@ self.addEventListener('fetch', function (e) {
   if (u.pathname.indexOf(ROOT) !== 0) return;
   var isDoc = req.mode === 'navigate' || /\.html?$/.test(u.pathname) || /\/$/.test(u.pathname);
   if (!isDoc) return;
+  if (u.searchParams.has('vcheck')) return;
 
+  // Network-first for index.html and start URL; fall back to cache only when the network fails
   e.respondWith((async function () {
     var c = await caches.open(C);
+    try {
+      var fr = await fetch(req, { cache: 'no-store' });
+      if (fr && fr.ok) {
+        c.put(KEY, fr.clone());
+        return fr;
+      }
+    } catch (err) {}
     var hit = await c.match(KEY);
-    var net = fetch(req, { cache: 'no-store' }).then(function (r) {
-      if (r && r.ok) c.put(KEY, r.clone());
-      return r;
-    });
-    // Explicit reload from "New version available" banner: fetch fresh and update cache
-    if (u.searchParams.has('fresh')) {
-      try {
-        var fr = await net;
-        if (fr && fr.ok) return fr;
-      } catch (err) {}
-      if (hit) return hit;
-    }
-    // Stale-while-revalidate: open immediately from cache and refresh in the background
-    if (hit) {
-      e.waitUntil(net.catch(function () {}));
-      return hit;
-    }
-    return net;
+    if (hit) return hit;
+    return fetch(req);
   })());
 });
