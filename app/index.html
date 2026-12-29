@@ -982,6 +982,11 @@ body.cb main{padding-bottom:110px!important}</style>
         <button type="button" data-f="Bench" onclick="placeFilter('Bench')">Bench</button>
         <button type="button" data-f="Floor" onclick="placeFilter('Floor')">Floor</button>
       </div></div></div>
+    <div class="lbrow lb3 lbkeep hide" id="lbPlaceOpts">
+      <div><label for="lbPlCopies">Copies</label><input type="number" id="lbPlCopies" value="1" min="1" max="10" step="1" inputmode="numeric" oninput="lblPlaceOptsInput('copies')" onchange="lblPlaceOptsChange('copies')" onblur="lblPlaceOptsChange('copies')"></div>
+      <div><label for="lbPlFrom">From</label><input type="number" id="lbPlFrom" min="1" step="1" inputmode="numeric" oninput="lblPlaceOptsInput('from')" onchange="lblPlaceOptsChange('from')" onblur="lblPlaceOptsChange('from')"></div>
+      <div><label for="lbPlTo">To</label><input type="number" id="lbPlTo" min="1" step="1" inputmode="numeric" oninput="lblPlaceOptsInput('to')" onchange="lblPlaceOptsChange('to')" onblur="lblPlaceOptsChange('to')"></div>
+    </div>
     <div class="lbrow lbkeep"><div><button class="btn" type="button" onclick="lblPrint()">Print the sheet</button></div></div>
     <p class="muted" id="lbCount" style="margin:2px 0 0;font-size:12.5px"></p>
   </div>
@@ -3867,7 +3872,9 @@ function lblSheetMarks(){
     if(M&&M.places===65) note.textContent='Bin and shelf labels, 65 on an A4 page, '+M.lw+' x '+M.lh+' mm each. Code, name and a QR that opens the place.';
     else if(M&&M.places===24) note.textContent='Bin and shelf labels, 24 on an A4 page, '+M.lw+' x '+M.lh+' mm each. Code, name and a QR that opens the place.';
   }
-  var pf=$('lbPf'); if(pf){ var M2=LBL_SHEETS[LBL_MODE]||{}; pf.classList.toggle('hide',!M2.places); if(M2.places){ [].forEach.call(pf.querySelectorAll('button'),function(x){ x.className=(x.getAttribute('data-f')===PLACE_FILTER?'on':'') }) } }
+  var M2=LBL_SHEETS[LBL_MODE]||{};
+  var pf=$('lbPf'); if(pf){ pf.classList.toggle('hide',!M2.places); if(M2.places){ [].forEach.call(pf.querySelectorAll('button'),function(x){ x.className=(x.getAttribute('data-f')===PLACE_FILTER?'on':'') }) } }
+  var po=$('lbPlaceOpts'); if(po){ po.classList.toggle('hide',!M2.places); }
 }
 function lblQrMm(M){ var w=(M&&M.lw)||180; var q=w*0.067; if(q>18) q=18; if(q<10) q=10; return Math.round(q*10)/10; }
 function lblQrUrl(v){
@@ -3969,8 +3976,13 @@ function lblRender(){
   lblSheetMarks();
 }
 var PLACE_FILTER='all';
+var PLACE_RANGE_TOTAL=0;
 function placeFilter(f){
   PLACE_FILTER=f;
+  PLACE_RANGE_TOTAL=0;
+  var fr=$('lbPlFrom'), to=$('lbPlTo');
+  if(fr) fr.value='';
+  if(to) to.value='';
   var b=$('lbPf'); if(b){ [].forEach.call(b.querySelectorAll('button'),function(x){ x.className=(x.getAttribute('data-f')===f?'on':'') }) }
   lblRender();
 }
@@ -3986,16 +3998,103 @@ function lblPlaceList(){
   if(PLACE_FILTER&&PLACE_FILTER!=='all') list=list.filter(function(p){return p.kind===PLACE_FILTER});
   return list;
 }
+function lblPlaceCopies(){
+  var el=$('lbPlCopies');
+  var n=parseInt((el&&el.value)||'1',10);
+  if(!(n>=1)) n=1;
+  if(n>10) n=10;
+  return n;
+}
+function lblPlaceOptsInput(which){
+  if(which==='copies'){
+    var el=$('lbPlCopies');
+    if(el&&el.value.trim()==='') return;
+  }
+  lblRender();
+}
+function lblPlaceOptsChange(which){
+  if(which==='copies'){
+    var cEl=$('lbPlCopies');
+    if(cEl) cEl.value=String(lblPlaceCopies());
+    lblRender();
+    return;
+  }
+  var total=lblPlaceList().length*lblPlaceCopies();
+  var fr=$('lbPlFrom'), to=$('lbPlTo');
+  if(!total){
+    if(fr) fr.value='';
+    if(to) to.value='';
+    lblRender();
+    return;
+  }
+  var f=parseInt((fr&&fr.value)||'',10), t=parseInt((to&&to.value)||'',10);
+  if(!(f>=1)) f=1;
+  if(f>total) f=total;
+  if(!(t>=1)) t=total;
+  if(t>total) t=total;
+  if(f>t){
+    if(which==='from') t=f;
+    else f=t;
+  }
+  if(fr) fr.value=String(f);
+  if(to) to.value=String(t);
+  lblRender();
+}
 function lblPlaceRender(M){
   var host=$('lblPage'); if(!host) return;
-  var list=lblPlaceList(), per=M.places, pages=[];
-  for(var i=0;i<list.length;i+=per) pages.push(list.slice(i,i+per));
+  var list=lblPlaceList(), copies=lblPlaceCopies(), all=[];
+  list.forEach(function(p){ for(var j=0;j<copies;j++) all.push(p) });
+  var total=all.length, fr=$('lbPlFrom'), toEl=$('lbPlTo');
+  var from=1, to=total;
+  if(total){
+    if(fr){
+      fr.max=String(total);
+      if(document.activeElement!==fr){
+        var fv=parseInt(fr.value,10);
+        if(!(fv>=1)) fr.value='1';
+        else if(fv>total) fr.value=String(total);
+      }
+      from=parseInt(fr.value,10);
+      if(!(from>=1)) from=1;
+      if(from>total) from=total;
+    }
+    if(toEl){
+      toEl.max=String(total);
+      if(document.activeElement!==toEl){
+        var tv=parseInt(toEl.value,10);
+        if(!(tv>=1)||(PLACE_RANGE_TOTAL>0&&tv===PLACE_RANGE_TOTAL&&total!==PLACE_RANGE_TOTAL)||tv>total){
+          toEl.value=String(total);
+        }
+      }
+      to=parseInt(toEl.value,10);
+      if(!(to>=1)) to=total;
+      if(to>total) to=total;
+    }
+    if(from>to) to=from;
+  }else{
+    if(fr){ fr.removeAttribute('max'); if(document.activeElement!==fr) fr.value=''; }
+    if(toEl){ toEl.removeAttribute('max'); if(document.activeElement!==toEl) toEl.value=''; }
+  }
+  PLACE_RANGE_TOTAL=total;
+  var shown=total?all.slice(from-1,to):[];
+  var per=M.places, pages=[], cache={};
+  var labHTML=function(p){ var k=p.c+'\0'+p.n; return cache[k]||(cache[k]=placeLabHTML(p,M)); };
+  for(var i=0;i<shown.length;i+=per) pages.push(shown.slice(i,i+per));
   var st='--gc:'+M.cols+';--gr:'+M.rows+';--lw:'+M.lw+'mm;--lh2:'+M.lh+'mm;--pt:'+M.pt+'mm;--px:'+M.px+'mm;--cq:'+M.code+';--cn:'+M.name;
   host.innerHTML = pages.length
-    ? pages.map(function(pg){ return '<div class="upage uplace '+(M.places===65?'g65':'g24')+'" style="'+st+'">'+pg.map(function(p){return placeLabHTML(p,M)}).join('')+'</div>' }).join('')
+    ? pages.map(function(pg){ return '<div class="upage uplace '+(M.places===65?'g65':'g24')+'" style="'+st+'">'+pg.map(labHTML).join('')+'</div>' }).join('')
     : '<div class="upage uplace '+(M.places===65?'g65':'g24')+'" style="'+st+'"><div class="lblempty">'+((PL&&PL.length)?'No places to print yet. Add them to the App Places tab.':'Loading the places...')+'</div></div>';
   var c=$('lbCount');
-  if(c) c.textContent = list.length ? list.length+(list.length===1?' place':' places')+' on '+pages.length+(pages.length===1?' page':' pages')+' at '+M.lw+' x '+M.lh+' mm' : '';
+  if(c){
+    if(shown.length){
+      var detail=(from>1||to<total)
+        ? ' ('+from+' to '+to+' of '+total+')'
+        : (copies>1 ? ' ('+list.length+(list.length===1?' place':' places')+' x '+copies+')' : '');
+      c.textContent = shown.length+(shown.length===1?' label':' labels')+detail+' on '+pages.length+(pages.length===1?' page':' pages')+' at '+M.lw+' x '+M.lh+' mm';
+    }else{
+      c.textContent='';
+    }
+  }
   lblSheetMarks();
 }
 function lblFileName(){
