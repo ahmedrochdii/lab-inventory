@@ -943,7 +943,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-29 20:30</span>
+  <span class="bld" id="bldH">build 2026-12-29 20:45</span>
 </section>
 
 <section id="labels" class="hide">
@@ -1011,7 +1011,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-29 20:30</span>
+  <span class="bld" id="bld">build 2026-12-29 20:45</span>
 </section>
 
 <section id="certs" class="hide">
@@ -1110,7 +1110,7 @@ function apiCall(fn, args){
   .then(function(t){
     var o; try{ o = JSON.parse(t); }catch(e){ throw new Error('Bad reply'); }
     if(!o) throw new Error('Bad reply');
-    if(o.ok === false){ if(/^ACCESS:/.test(o.e||'')&&window.accessLock) window.accessLock(String(o.e).slice(7)); throw new Error(accText(o.e || 'Server error')); }
+    if(o.ok === false){ var em0=String(o.e||''); if(/^ACCESS:role/.test(em0)){ window.ROLE='methodology'; try{ if(window.methRoute) window.methRoute(); }catch(e){} throw new Error('This account can see certificates only.'); } if(/^ACCESS:/.test(em0)&&window.accessLock) window.accessLock(em0.slice(7)); throw new Error(accText(o.e || 'Server error')); }
     return o.r;
   })
   .then(function(r){ slowOff(); return r; }, function(e){ slowOff(); throw e; });
@@ -7169,6 +7169,7 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
   var ADM_HTML='<button type="button" class="adm-lk" id="accAdmLk">Admin sign-in</button><div id="accAdmBx" class="adm-bx hide"><label for="accAdmCd">Admin code</label><input id="accAdmCd" type="text" autocomplete="off" autocapitalize="characters" placeholder="Your admin code"><div class="er" id="accAdmOut" role="alert"></div><button type="button" class="sb" id="accAdmGo">Sign in as admin</button></div>';
   function lock(st){
     if(st===ST&&$('accx'))return;ST=st;stopPoll();
+    if(st==='role'){view('<div class="lg">'+LOGO+'</div><h2>Certificates only</h2><p>This account is set to Methodology, so it can open finished-product certificates and nothing else. If you need the full app, ask Ahmed to change your role.</p><button class="pb" id="accCoa">Open certificates</button>'+ADM_HTML);      $('accCoa').onclick=function(){var o=$('accx');if(o)o.classList.remove('on');document.body.classList.remove('acc-lock');try{go('coa')}catch(e){}};bindAdm();return}
     if(st==='removed'){wipe();view('<div class="lg">'+LOGO+'</div><h2>Access removed</h2><p>Your access to this app was removed. Please contact Ahmed if you think this is a mistake.</p>'+ADM_HTML);bindAdm();return}
     if(st==='pending'){
       var sn='',se='';try{sn=localStorage.getItem('atName')||localStorage.getItem('who1')||'';se=localStorage.getItem('atEmail')||localStorage.getItem('whoEmail')||''}catch(e){}
@@ -7284,8 +7285,9 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
       });
     };
   };
+  window.methRoute=function(){ try{ if(String(location.hash||'')!=='#coa') go('coa'); }catch(e){} };
   window.accessLock=lock;
-  function start(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r&&r.ckey){try{if(localStorage.getItem('wk')!==r.ckey){localStorage.setItem('wk',r.ckey);location.reload();return}}catch(e){}}if(r&&(r.name||r.email))syncProf(r.name,r.email);if(r&&r.mode==='on'&&!r.admin&&!r.ckey&&r.status!=='approved')lock(r.status)},function(){})}
+  function start(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r&&r.ckey){try{if(localStorage.getItem('wk')!==r.ckey){localStorage.setItem('wk',r.ckey);location.reload();return}}catch(e){}}if(r&&(r.name||r.email))syncProf(r.name,r.email);if(r){window.ROLE=String(r.role||'')}if(r&&r.role==='methodology'){try{window.methRoute()}catch(e){}}else if(r&&r.mode==='on'&&!r.admin&&!r.ckey&&r.status!=='approved')lock(r.status)},function(){})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
   // ---- owner: users page ----
   var MODE='off';
