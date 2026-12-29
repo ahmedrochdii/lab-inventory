@@ -886,6 +886,10 @@ html body .miclang.ar{background:var(--acs);color:var(--acx);border-color:var(--
 body.pvo #pv{display:block}
 body.pvo{overflow:hidden}
 #pv .pvbar{display:flex;gap:10px;justify-content:flex-end;margin-bottom:12px}
+#pv .pvbar.pvmat{flex-direction:column;align-items:stretch;gap:6px;max-width:190mm;margin:0 auto 12px}
+#pv .pvbar.pvmat .lbrow input[type=number]{margin:0;background:#fff!important;color:#111!important;border-color:#d7dde3}
+#pv .pvbar.pvmat .muted{color:#5a6570}
+#pkw .lbrow input[type=number]{margin:0}
 .pcard{border:2px solid #000;border-radius:10px;padding:18px 20px;max-width:720px;margin:0 auto}
 .pchead{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
 .pccode{font-size:34px;font-weight:800;letter-spacing:.02em}
@@ -3558,12 +3562,154 @@ function printPlaceLabels(kind,per){
   }).join('');
   showPrint(html);
 }
+var MAT_PICK_TOTAL=0, MAT_PV=null;
+function matClampCopies(v){
+  var n=parseInt(String(v==null?'1':v),10);
+  if(!(n>=1)) n=1;
+  if(n>10) n=10;
+  return n;
+}
+function matRangeSync(baseCount, cEl, fEl, tEl, lastTotal){
+  var copies=matClampCopies(cEl?cEl.value:'1');
+  var total=baseCount*copies;
+  var from=1, to=total;
+  if(total){
+    if(fEl){
+      fEl.max=String(total);
+      if(document.activeElement!==fEl){
+        var fv=parseInt(fEl.value,10);
+        if(!(fv>=1)) fEl.value='1';
+        else if(fv>total) fEl.value=String(total);
+      }
+      from=parseInt(fEl.value,10);
+      if(!(from>=1)) from=1;
+      if(from>total) from=total;
+    }
+    if(tEl){
+      tEl.max=String(total);
+      if(document.activeElement!==tEl){
+        var tv=parseInt(tEl.value,10);
+        if(!(tv>=1)||(lastTotal>0&&tv===lastTotal&&total!==lastTotal)||tv>total){
+          tEl.value=String(total);
+        }
+      }
+      to=parseInt(tEl.value,10);
+      if(!(to>=1)) to=total;
+      if(to>total) to=total;
+    }
+    if(from>to) to=from;
+  }else{
+    if(fEl){ fEl.removeAttribute('max'); if(document.activeElement!==fEl) fEl.value=''; }
+    if(tEl){ tEl.removeAttribute('max'); if(document.activeElement!==tEl) tEl.value=''; }
+  }
+  return {copies:copies, total:total, from:from, to:to, count:total?(to-from+1):0};
+}
+function matRangeFix(which, baseCount, cEl, fEl, tEl){
+  if(which==='copies'){
+    if(cEl) cEl.value=String(matClampCopies(cEl.value));
+    return;
+  }
+  var total=baseCount*matClampCopies(cEl?cEl.value:'1');
+  if(!total){
+    if(fEl) fEl.value='';
+    if(tEl) tEl.value='';
+    return;
+  }
+  var f=parseInt((fEl&&fEl.value)||'',10), t=parseInt((tEl&&tEl.value)||'',10);
+  if(!(f>=1)) f=1;
+  if(f>total) f=total;
+  if(!(t>=1)) t=total;
+  if(t>total) t=total;
+  if(f>t){
+    if(which==='from') t=f;
+    else f=t;
+  }
+  if(fEl) fEl.value=String(f);
+  if(tEl) tEl.value=String(t);
+}
+function matPickSync(){
+  var base=(INV||[]).length;
+  var r=matRangeSync(base, $('matCopies'), $('matFrom'), $('matTo'), MAT_PICK_TOTAL);
+  MAT_PICK_TOTAL=r.total;
+  var info=$('matPickInfo'), i65=$('matInfo65'), i24=$('matInfo24');
+  if(!r.count){
+    if(info) info.textContent='No materials loaded yet.';
+    if(i65) i65.textContent='38 x 21 mm, ordered by place and material';
+    if(i24) i24.textContent='70 x 37 mm, ordered by number';
+    return;
+  }
+  var p65=Math.ceil(r.count/65), p24=Math.ceil(r.count/24);
+  var detail=(r.from>1||r.to<r.total)
+    ? ' ('+r.from+' to '+r.to+' of '+r.total+')'
+    : (r.copies>1 ? ' ('+base+(base===1?' material':' materials')+' x '+r.copies+')' : '');
+  if(info) info.textContent=r.count+(r.count===1?' label':' labels')+detail+' \u00b7 '+p65+(p65===1?' page':' pages')+' (65/page) or '+p24+(p24===1?' page':' pages')+' (24/page)';
+  if(i65) i65.textContent='38 x 21 mm, ordered by place and material \u00b7 '+p65+(p65===1?' page':' pages');
+  if(i24) i24.textContent='70 x 37 mm, ordered by number \u00b7 '+p24+(p24===1?' page':' pages');
+}
+function matPickInput(which){
+  if(which==='copies'){ var el=$('matCopies'); if(el&&el.value.trim()==='') return; }
+  matPickSync();
+}
+function matPickChange(which){
+  matRangeFix(which, (INV||[]).length, $('matCopies'), $('matFrom'), $('matTo'));
+  matPickSync();
+}
 function labelMatPick(){
+  var n=(INV||[]).length;
+  MAT_PICK_TOTAL=n;
   pickSheet('Material numbers','A small label with the sheet number, like RD-WH186.',
-    '<button class="setrow" onclick="printMatLabels(65)"><span class="stx"><b>65 per page</b><small>38 x 21 mm, ordered by place and material</small></span><span class="chv">&#8250;</span></button>'+
-    '<button class="setrow" onclick="printMatLabels(24)"><span class="stx"><b>24 per page</b><small>70 x 37 mm, ordered by number</small></span><span class="chv">&#8250;</span></button>');
+    '<div class="lbrow lb3" style="margin-bottom:10px">'+
+      '<div><label for="matCopies">Copies</label><input type="number" id="matCopies" value="1" min="1" max="10" step="1" inputmode="numeric" oninput="matPickInput(\'copies\')" onchange="matPickChange(\'copies\')" onblur="matPickChange(\'copies\')"></div>'+
+      '<div><label for="matFrom">From</label><input type="number" id="matFrom" value="'+(n?'1':'')+'" min="1"'+(n?' max="'+n+'"':'')+' step="1" inputmode="numeric" oninput="matPickInput(\'from\')" onchange="matPickChange(\'from\')" onblur="matPickChange(\'from\')"></div>'+
+      '<div><label for="matTo">To</label><input type="number" id="matTo" value="'+(n?n:'')+'" min="1"'+(n?' max="'+n+'"':'')+' step="1" inputmode="numeric" oninput="matPickInput(\'to\')" onchange="matPickChange(\'to\')" onblur="matPickChange(\'to\')"></div>'+
+    '</div>'+
+    '<button class="setrow" onclick="printMatLabels(65)"><span class="stx"><b>65 per page</b><small id="matInfo65">38 x 21 mm, ordered by place and material</small></span><span class="chv">&#8250;</span></button>'+
+    '<button class="setrow" onclick="printMatLabels(24)"><span class="stx"><b>24 per page</b><small id="matInfo24">70 x 37 mm, ordered by number</small></span><span class="chv">&#8250;</span></button>'+
+    '<p class="muted" id="matPickInfo" style="margin:6px 0 0;font-size:12.5px"></p>');
+  matPickSync();
+}
+function matPvRender(){
+  if(!MAT_PV) return;
+  var items=MAT_PV.items, per=MAT_PV.per;
+  var r=matRangeSync(items.length, $('pvMatCopies'), $('pvMatFrom'), $('pvMatTo'), MAT_PV.lastTotal);
+  MAT_PV.lastTotal=r.total;
+  var all=[];
+  items.forEach(function(it){ for(var j=0;j<r.copies;j++) all.push(it) });
+  var shown=r.total?all.slice(r.from-1,r.to):[];
+  var pages=[]; for(var i=0;i<shown.length;i+=per) pages.push(shown.slice(i,i+per));
+  var host=$('pvMatSheets');
+  if(host){
+    host.innerHTML=pages.map(function(pg){
+      return '<div class="lsheet m'+per+'">'+pg.map(function(it){
+        return '<div class="mlab"><div class="mcode">'+esc(whOf(it)||'-')+'</div><div class="mname">'+esc(String(it.n||'').slice(0,40))+'</div></div>';
+      }).join('')+'</div>';
+    }).join('');
+  }
+  var c=$('pvMatCount');
+  if(c){
+    if(shown.length){
+      var detail=(r.from>1||r.to<r.total)
+        ? ' ('+r.from+' to '+r.to+' of '+r.total+')'
+        : (r.copies>1 ? ' ('+items.length+(items.length===1?' material':' materials')+' x '+r.copies+')' : '');
+      c.textContent=shown.length+(shown.length===1?' label':' labels')+detail+' on '+pages.length+(pages.length===1?' page':' pages')+' ('+per+' per page)';
+    }else{
+      c.textContent='';
+    }
+  }
+}
+function matPvInput(which){
+  if(which==='copies'){ var el=$('pvMatCopies'); if(el&&el.value.trim()==='') return; }
+  matPvRender();
+}
+function matPvChange(which){
+  if(!MAT_PV) return;
+  matRangeFix(which, MAT_PV.items.length, $('pvMatCopies'), $('pvMatFrom'), $('pvMatTo'));
+  matPvRender();
 }
 function printMatLabels(per){
+  var cEl=$('matCopies'), fEl=$('matFrom'), tEl=$('matTo');
+  var copies=matClampCopies(cEl?cEl.value:'1');
+  var rawF=fEl?fEl.value:'', rawT=tEl?tEl.value:'';
   pickClose();
   var items=(INV||[]).slice();
   if(!items.length){ syChip('No materials loaded yet','err'); return; }
@@ -3578,13 +3724,21 @@ function printMatLabels(per){
   } else {
     items.sort(function(a,b){ return String(whOf(a))<String(whOf(b))?-1:1; });
   }
-  var pages=[]; for(var i=0;i<items.length;i+=per) pages.push(items.slice(i,i+per));
-  var html=pages.map(function(pg){
-    return '<div class="lsheet m'+per+'">'+pg.map(function(it){
-      return '<div class="mlab"><div class="mcode">'+esc(whOf(it)||'-')+'</div><div class="mname">'+esc(String(it.n||'').slice(0,40))+'</div></div>';
-    }).join('')+'</div>';
-  }).join('');
-  showPrint(html);
+  var total=items.length*copies;
+  var from=parseInt(rawF,10); if(!(from>=1)) from=1; if(from>total) from=total;
+  var to=parseInt(rawT,10); if(!(to>=1)) to=total; if(to>total) to=total;
+  if(from>to) to=from;
+  MAT_PV={per:per, items:items, lastTotal:total};
+  var bar='<div class="pvbar pvmat">'+
+    '<div class="lbrow lb3">'+
+      '<div><label for="pvMatCopies">Copies</label><input type="number" id="pvMatCopies" value="'+copies+'" min="1" max="10" step="1" inputmode="numeric" oninput="matPvInput(\'copies\')" onchange="matPvChange(\'copies\')" onblur="matPvChange(\'copies\')"></div>'+
+      '<div><label for="pvMatFrom">From</label><input type="number" id="pvMatFrom" value="'+from+'" min="1" max="'+total+'" step="1" inputmode="numeric" oninput="matPvInput(\'from\')" onchange="matPvChange(\'from\')" onblur="matPvChange(\'from\')"></div>'+
+      '<div><label for="pvMatTo">To</label><input type="number" id="pvMatTo" value="'+to+'" min="1" max="'+total+'" step="1" inputmode="numeric" oninput="matPvInput(\'to\')" onchange="matPvChange(\'to\')" onblur="matPvChange(\'to\')"></div>'+
+    '</div>'+
+    '<p class="muted" id="pvMatCount" style="margin:0;font-size:12.5px"></p>'+
+  '</div><div id="pvMatSheets"></div>';
+  showPrint(bar);
+  matPvRender();
 }
 function showPrint(html){
   var pv=document.getElementById('pv');
