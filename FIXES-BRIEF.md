@@ -22,3 +22,11 @@ The dark/light switch in the header currently squashes like the on/off switches.
 - Respect reduced motion: with it on, the theme swaps instantly and the thumb does not animate.
 
 Check it at phone width: toggle light to dark and back five times in a row, confirm no flash, no lag, and no colour left half-applied on the header, cards or the fixed bottom bar.
+
+## 3. The Reload button does not actually land the new build
+
+He tapped Reload and the banner came back on the next open, so the reload is not landing the new HTML. Most likely the service worker serves the old index.html cache-first, so the served marker stays older than the running comparison and the banner reappears forever.
+
+- Navigation requests for `index.html` and the app's start URL must be network-first, with the cache used only when the network fails. The document that is actually running is the source of the running build id.
+- The Reload action must, in this order: tell the waiting service worker `skipWaiting()`, wait for `controllerchange`, then reload with the cache bypassed (a `?v=<build>` query is fine), then persist the new build id so the banner never returns for it.
+- If the build id is still different after that reload, do not show the banner again: log it and stop asking. Never loop.
