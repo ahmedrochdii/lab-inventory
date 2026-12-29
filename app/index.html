@@ -943,7 +943,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" placeholder="Your admin code" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()">Sign in</button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center">Signed in as co-admin: <b id="adN"></b>. You can approve what people add.</div>
 
-  <span class="bld" id="bldH">build 2026-12-29 20:45</span>
+  <span class="bld" id="bldH">build 2026-12-29 21:00</span>
 </section>
 
 <section id="labels" class="hide">
@@ -1011,7 +1011,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b>Start typing</b><span>Results appear as you type. Or tap the camera to read a label.</span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px">History<span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-29 20:45</span>
+  <span class="bld" id="bld">build 2026-12-29 21:00</span>
 </section>
 
 <section id="certs" class="hide">
@@ -7285,7 +7285,56 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
       });
     };
   };
-  window.methRoute=function(){ try{ if(String(location.hash||'')!=='#coa') go('coa'); }catch(e){} };
+  window.methRoute=function(){ try{ window.methScreen(); }catch(e){} };
+  function mcB64(r){
+    var bin=atob(r.b64), n=bin.length, arr=new Uint8Array(n);
+    for(var i=0;i<n;i++) arr[i]=bin.charCodeAt(i);
+    return new Blob([arr],{type:r.mime||'application/pdf'});
+  }
+  window.methOpen=function(id,btn){
+    if(btn){btn.disabled=true;btn.textContent='Opening...'}
+    apiCall('getCoaFile',[id]).then(function(r){
+      if(!r||!r.b64) throw new Error('none');
+      var url=URL.createObjectURL(mcB64(r));
+      var box=document.getElementById('mcView');
+      if(box) box.innerHTML='<iframe title="Certificate" src="'+url+'" style="width:100%;height:70vh;border:0;border-radius:12px;background:#fff;margin-top:12px"></iframe><a class="sb" style="display:block;text-align:center;margin-top:10px" href="'+url+'" download="'+esc(r.name||'certificate.pdf')+'">Download the certificate</a>';
+      setTimeout(function(){ try{ URL.revokeObjectURL(url) }catch(e){} }, 600000);
+      if(btn){btn.disabled=false;btn.textContent='Open'}
+    },function(){ if(btn){btn.disabled=false;btn.textContent='Open'} var box=document.getElementById('mcView'); if(box) box.innerHTML='<div class="msg err" style="margin-top:12px">That file could not be opened here. Ask the lab for a copy.</div>' });
+  };
+  window.methScreen=function(){
+    var o=$('accx'); if(!o) return;
+    o.innerHTML='<div class="ac"><div class="lg">'+LOGO+'</div><h2>Certificates</h2>'
+      +'<p>This account is set to Methodology, so it can search finished-product certificates and nothing else.</p>'
+      +'<label for="mcQ">Search</label><input id="mcQ" type="search" placeholder="Material, lot or RM code" autocapitalize="off" autocomplete="off">'
+      +'<div id="mcOut" style="margin-top:14px"></div><div id="mcView"></div></div>';
+    o.classList.add('on'); document.body.classList.add('acc-lock');
+    var tm=null;
+    $('mcQ').oninput=function(){
+      clearTimeout(tm);
+      var v=String($('mcQ').value||'').trim();
+      var out=$('mcOut'), view=$('mcView'); if(view) view.innerHTML='';
+      if(v.length<2){ if(out) out.innerHTML=''; return }
+      tm=setTimeout(function(){
+        apiCall('coaSearch',[v,'']).then(function(list){
+          list=list||[];
+          var out2=$('mcOut'); if(!out2) return;
+          if(!list.length){ out2.innerHTML='<div class="msg info">Nothing found for that.</div>'; return }
+          out2.innerHTML=list.slice(0,25).map(function(r,i){
+            return '<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)">'
+              +'<div style="min-width:0"><div style="font-weight:600;font-size:14px">'+E(r.material||r.name||'')+'</div>'
+              +'<div class="muted" style="font-size:12px">'+E(r.rm||r.lot||'')+(r.folder?' &middot; '+E(r.folder):'')+'</div></div>'
+              +'<button type="button" class="sb" style="width:auto;padding:6px 14px;flex:0 0 auto" data-id="'+E(r.id)+'">Open</button></div>';
+          }).join('');
+          [].slice.call(out2.querySelectorAll('button[data-id]')).forEach(function(b){
+            b.onclick=function(){ window.methOpen(b.getAttribute('data-id'), b) };
+          });
+        },function(){
+          var out3=$('mcOut'); if(out3) out3.innerHTML='<div class="msg err">Could not search right now.</div>';
+        });
+      },350);
+    };
+  };
   window.accessLock=lock;
   function start(){if(location.protocol!=='https:'&&location.hostname!=='localhost')return;apiCall('accessStatus',[accTok(),accKey()]).then(function(r){if(r&&r.ckey){try{if(localStorage.getItem('wk')!==r.ckey){localStorage.setItem('wk',r.ckey);location.reload();return}}catch(e){}}if(r&&(r.name||r.email))syncProf(r.name,r.email);if(r){window.ROLE=String(r.role||'')}if(r&&r.role==='methodology'){try{window.methRoute()}catch(e){}}else if(r&&r.mode==='on'&&!r.admin&&!r.ckey&&r.status!=='approved')lock(r.status)},function(){})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
