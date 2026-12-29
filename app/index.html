@@ -742,7 +742,7 @@ html.dk .offopt.on{background:rgba(255,255,255,.07);border-color:var(--ac)}
 
 
 <style id="ctileCss">
-#certBlock{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,1fr);gap:14px;margin:0 0 14px}
+#certBlock{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,1fr);grid-auto-rows:1fr;gap:14px;margin:0 0 14px}
 html body #home #hbs{margin-bottom:14px!important}html body #home div[data-role="adminnav"]{margin:14px 0 0!important}html body #home div[data-role="adminnav"]>.setrow{margin:0!important}html body #home div[data-role="notadmin"]{margin:14px 0 0!important}html body #home #instBtn{margin-top:14px!important}
 #certBlock .ctile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:150px;padding:18px 16px;border-radius:24px;background:#fff;border:1px solid var(--line);color:var(--ink);font-family:inherit;text-align:left;box-shadow:0 1px 2px #0000000a;transition:transform .15s}
 #certBlock .ctile:active{transform:scale(.98)}
@@ -926,6 +926,7 @@ body.cb main{padding-bottom:110px!important}</style>
    <button class="ctile" type="button" onclick="certGo('COA')"><span class="cico"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3H7.5A1.5 1.5 0 0 0 6 4.5v15A1.5 1.5 0 0 0 7.5 21h4"/><path d="M13.5 3 19 8.5V11"/><path d="M13.5 3v5.5H19"/><path d="M9 11.5h4.5M9 15h3"/><circle cx="17" cy="16.5" r="2.6"/><path d="M15.7 18.6 15.3 21.6 17 20.6 18.7 21.6 18.3 18.6"/></svg></span><span class="clab">Certificates of Analysis</span><span class="csub">Find a COA by name</span></button>
    <button class="ctile" type="button" onclick="certGo('Spec')"><span class="cico"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a1.6 1.6 0 0 0-1.6 1.6v14.8A1.6 1.6 0 0 0 7 21h10a1.6 1.6 0 0 0 1.6-1.6V7.6z"/><path d="M14 3v4.6h4.6"/><path d="M9 12.5h6M9 16h4"/></svg></span><span class="clab">Finished Product</span><span class="csub">Specs and Method of Analysis</span></button>
    <button class="ctile" type="button" onclick="go('places')"><span class="cico"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="4.2" width="16.8" height="15.6" rx="2"/><path d="M3.6 9.8h16.8M3.6 14.9h16.8M9.2 9.8v5.1"/></svg></span><span class="clab">Store places</span><span class="csub">Every box, shelf, bench and floor area</span></button>
+   <button class="ctile" type="button" onclick="go('brands')"><span class="cico"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8.5 12 3.5 3 8.5v7l9 5 9-5z"/><path d="M3 8.5 12 13.5 21 8.5M12 13.5v7"/></svg></span><span class="clab">Brands</span><span class="csub">Purchased brand batches, photos and takes</span></button>
    <button class="ctile" type="button" onclick="go('labels')"><span class="cico"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 4.2h7.3l8.3 8.3a1.9 1.9 0 0 1 0 2.7l-4.6 4.6a1.9 1.9 0 0 1-2.7 0L4.2 11.5z"/><circle cx="8.4" cy="8.4" r="1.5"/></svg></span><span class="clab">Utopia labels</span><span class="csub">Make a label and print the sheet</span></button>
   </div>
     <div data-role="adminnav" style="display:none"><button class="setrow" onclick="go('admin')"><span class="stx"><b>Pending approvals</b><small>Review what people added</small></span><span class="chv">&#8250;</span></button>
@@ -1002,6 +1003,32 @@ body.cb main{padding-bottom:110px!important}</style>
   <p class="muted" id="plProg" style="margin:8px 0 10px;font-size:13px"></p>
   <button class="btn alt" type="button" onclick="labelsOpen()" style="margin:0 0 6px">Print labels</button>
   <div id="plList"></div>
+</section>
+
+<section id="brands" class="hide">
+  <div class="hero"><h2>Brands</h2><p>Purchased brand batches, photos and takes.</p></div>
+  <div class="csSeg" id="brSeg" role="tablist">
+    <button type="button" id="brTabB" class="on" role="tab" aria-selected="true" onclick="brTab('b')">Batches</button>
+    <button type="button" id="brTabL" role="tab" aria-selected="false" onclick="brTab('l')">Log</button>
+  </div>
+  <div id="brBatchesView">
+    <div class="sbox" style="margin-top:12px">
+      <div class="in"><span><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2 21 21"/></svg></span><input id="brQ" type="search" placeholder="Brand or material" oninput="brFilter()" autocomplete="off"></div>
+    </div>
+    <div class="brChips" id="brChips" role="group" aria-label="Filter by brand"></div>
+    <div class="brBar">
+      <span class="muted" id="brCnt"></span>
+      <button class="btn alt brAddBtn" type="button" onclick="brEditOpen(null)">+ Add batch</button>
+    </div>
+    <div id="brList"></div>
+  </div>
+  <div id="brLogView" class="hide">
+    <div class="brBar" style="margin-top:12px">
+      <span class="muted" id="brLogCnt"></span>
+      <button class="btn alt brAddBtn" type="button" onclick="brLogLoad(true)">Refresh</button>
+    </div>
+    <div id="brLogList"></div>
+  </div>
 </section>
 
 <section id="check" class="hide">
@@ -4547,15 +4574,16 @@ function go(v,noHist){mFin();
   var __old=($(from)||null),__back=(v==='home');
   if(!RM&&from!==v&&__old){pgGhost(__old,__back?'out':'und')}
   function muts(){
-    ['home','check','add','admin','review','certs','places','labels'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
+    ['home','check','add','admin','review','certs','places','labels','brands'].forEach(function(x){$(x).classList.toggle('hide',x!==v)});
     $('back').classList.toggle('hide',v==='home');if(v!=='check'){$('cbar').classList.add('hide');document.body.classList.remove('cb')}
-    $('title').textContent={home:'R&D inventory system',check:ALL?'All materials':'Check',add:'Add',admin:'Approvals',review:'Review & register',certs:'Certificates',places:'Store places',labels:'Utopia labels'}[v];
+    $('title').textContent={home:'R&D inventory system',check:ALL?'All materials':'Check',add:'Add',admin:'Approvals',review:'Review & register',certs:'Certificates',places:'Store places',labels:'Utopia labels',brands:'Brands'}[v];
     if(v==='check'){$('cbar').classList.toggle('hide',!(ALL&&v==='check'));document.body.classList.toggle('cb',!!ALL);if(ALL){syncF();syncC()}}
     if(m!==1){if(v==='check'&&SCY.check){var y=SCY.check;requestAnimationFrame(function(){window.scrollTo(0,y)})}else{window.scrollTo(0,0);requestAnimationFrame(function(){window.scrollTo(0,0)})}}
     HV=v;
   }
   if(v==='places'){placesLoad()}
   if(v==='labels'){lblRender()}
+  if(v==='brands'){if(typeof brandsOpen==='function')brandsOpen()}
   if(v==='admin'){loadPending();if(IS_OWNER){if(!CT_LOADED)contactsLoad();else ctRender()}}
   if((v==='add'||v==='certs')&&(!window.__lastWarm||Date.now()-window.__lastWarm>45000)){window.__lastWarm=Date.now();try{if(typeof API_URL!=='undefined')fetch(API_URL+'?ping=1&warm='+Date.now(),{cache:'no-store'}).catch(function(){})}catch(e){}}
   if(m===1){muts()}
@@ -9784,7 +9812,7 @@ html.dk .sk-bar::after{background:linear-gradient(90deg,transparent,rgba(255,255
   window.addEventListener('resize',function(){
     clearTimeout(pgRT);
     pgRT=setTimeout(function(){
-      ['#lbSheet','#lbPf','.thm','#aSeg','#certs .csSeg','.ctseg'].forEach(function(s){
+      ['#lbSheet','#lbPf','.thm','#aSeg','#certs .csSeg','#brSeg','.ctseg'].forEach(function(s){
         var el=document.querySelector(s); if(el&&el.offsetParent) pillGlide(el,true);
       });
     },120);
@@ -9841,7 +9869,7 @@ html.dk .sk-bar::after{background:linear-gradient(90deg,transparent,rgba(255,255
   /* 7. Origin aware menu */
   var LAST_TRIG=null, LAST_TRIG_AT=0;
   document.addEventListener('pointerdown',function(e){
-    var t=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],.card,.setrow,.ucd,.hb2'):null;
+    var t=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],.card,.setrow,.ucd,.hb2,.brRow'):null;
     if(t){ LAST_TRIG=t; LAST_TRIG_AT=Date.now(); }
   },true);
   document.addEventListener('keydown',function(e){
@@ -9883,6 +9911,857 @@ html.dk .sk-bar::after{background:linear-gradient(90deg,transparent,rgba(255,255
       });
     }).observe(document.body,{childList:true});
   }catch(e){}
+})();
+</script>
+<style id="brCss">
+#brands .hero{margin:0 0 10px}
+#brands .hero h2{font-size:20px;margin:0 0 4px}
+#brands .hero p{font-size:13px;margin:0;color:var(--sub)}
+#brands .sbox .in:has(input[type="search"]):focus-within{transform:scale(1.018)}
+.brChips{display:flex;gap:7px;overflow-x:auto;padding:10px 0 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.brChips::-webkit-scrollbar{display:none}
+.brChip{flex:none;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--bdr);background:var(--sf);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform 150ms cubic-bezier(.22,1,.36,1),opacity 150ms ease;-webkit-tap-highlight-color:transparent}
+.brChip:active{transform:scale(.96)}
+.brChip.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.brBar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 8px}
+.brBar .muted{font-size:13px}
+.brAddBtn{width:auto!important;margin:0!important;padding:8px 14px!important;min-height:38px!important;font-size:13.5px!important;border-radius:12px!important}
+.brRow{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;margin:0 0 8px;border-radius:16px;border:1px solid var(--bdr);background:var(--sf);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:transform 150ms cubic-bezier(.22,1,.36,1);-webkit-tap-highlight-color:transparent}
+.brRow:active{transform:scale(.98)}
+.brRow .brMain{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.brRow .brTop{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.brTag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--acs);color:var(--acx);font-size:11.5px;font-weight:700;line-height:1.35;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brName{font-size:15px;font-weight:650;color:var(--ink);line-height:1.25;word-break:break-word}
+.brSub{font-size:12.5px;color:var(--sub);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brBalCol{flex:none;display:flex;align-items:center;gap:6px;text-align:right}
+.brBal{font-size:14px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.brBal.zero{color:#d64545}
+html.dk .brBal.zero{color:#f0716b}
+.brRow .chv{color:var(--acx);font-size:19px;line-height:1;flex:none}
+#brList .brRow:nth-child(n+12){content-visibility:auto;contain-intrinsic-size:auto 74px}
+#brLogList .brLogRow:nth-child(n+12){content-visibility:auto;contain-intrinsic-size:auto 88px}
+.brStrip{display:flex;gap:8px;overflow-x:auto;margin:4px 0 12px;padding:2px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.brStrip::-webkit-scrollbar{display:none}
+.brThumb{position:relative;flex:none;width:76px;height:76px;border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:var(--sf2);padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:11.5px;transition:transform 150ms ease;-webkit-tap-highlight-color:transparent}
+.brThumb:active{transform:scale(.95)}
+.brThumb img{width:100%;height:100%;object-fit:cover;display:block}
+.brKv{display:grid;grid-template-columns:minmax(78px,auto) 1fr;gap:6px 12px;font-size:14px;line-height:1.45;margin:6px 0 14px}
+.brKv dt{color:var(--sub);font-weight:600}
+.brKv dd{margin:0;color:var(--ink);word-break:break-word;font-variant-numeric:tabular-nums}
+.brActs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.brActs .btn{margin:0}
+.brCoaBtn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1px solid var(--bdr);background:var(--sf2);color:var(--acx);font:inherit;font-size:13px;font-weight:650;cursor:pointer;text-decoration:none}
+.brWarn{margin:10px 0;padding:11px 13px;border-radius:14px;background:rgba(212,136,6,.14);border:1px solid rgba(212,136,6,.38);color:#8a5600;font-size:13.5px;line-height:1.45}
+html.dk .brWarn{background:rgba(212,136,6,.18);border-color:rgba(255,200,90,.35);color:#ffdca0}
+.brEdPh{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.brEdItem{position:relative;width:72px;height:72px;border-radius:12px;overflow:hidden;border:1px solid var(--bd);background:var(--sf2);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:11px}
+.brEdItem img{width:100%;height:100%;object-fit:cover;display:block}
+.brEdRm{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.72);color:#fff;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.brLogRow{padding:12px 14px;margin:0 0 8px;border-radius:16px;border:1px solid var(--bdr);background:var(--sf);color:var(--ink)}
+.brLogTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.brLogTop b{font-size:14.5px;line-height:1.3;word-break:break-word}
+.brLogTop small{flex:none;font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.brLogMeta{margin-top:4px;font-size:12.5px;color:var(--sub);line-height:1.45}
+.brLogNums{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.brPill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--sf2);color:var(--ink)}
+.brPill.tk{background:var(--acs);color:var(--acx)}
+.brLogNote{margin-top:6px;font-size:13px;color:var(--ink);line-height:1.4;word-break:break-word}
+.brEmpty{padding:26px 14px;text-align:center;color:var(--sub);font-size:14px;line-height:1.5}
+#brPhV{position:fixed;inset:0;z-index:99996;background:rgba(8,12,16,.94);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity 180ms ease;touch-action:pinch-zoom}
+#brPhV.on{opacity:1}
+#brPhV img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+#brPhV .brPhX{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;font:inherit;font-size:13.5px;font-weight:700;min-height:38px;padding:0 15px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+#brPhV .brPhNav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#brPhV .brPhNav.prev{left:10px}
+#brPhV .brPhNav.next{right:10px}
+#brPhV .brPhCap{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;color:#fff;opacity:.88;pointer-events:none}
+#brPhV .brPhLd{color:#fff;font-size:14px;opacity:.85}
+@media (prefers-reduced-motion:reduce){
+  #brands .sbox .in:has(input[type="search"]):focus-within{transform:none!important}
+  .brChip,.brRow,.brThumb,.brThumb img,#brPhV{transition:none!important}
+  .brChip:active,.brRow:active,.brThumb:active{transform:none!important}
+}
+</style>
+<script id="brJs">
+(function(){
+  var BR_BRANDS=[], BR_BATCHES=[], BR_LOADED=false, BR_LOADING=false;
+  var BR_ACTIVE='', BR_TAB='b';
+  var BR_LOG=[], BR_LOG_LOADED=false, BR_LOG_DIRTY=false;
+  var BR_WARN={}, BR_PH_CACHE={}, BR_PH_REQ={}, BR_OPEN_ID=null;
+  var BR_ED_PHOTOS=[], BR_ED_BUSY=0;
+  var UNITS=['g','kg','mL','L','pcs','Nos'];
+
+  function qEl(id){ return document.getElementById(id); }
+  function myName(){
+    try{ if(typeof window.pfBy==='function'){ var n=window.pfBy(); if(n) return n; } }catch(e){}
+    try{ if(typeof whoGet==='function'){ var w=whoGet(); if(w) return w; } }catch(e){}
+    try{ return String(localStorage.getItem('who1')||'').split(' \u00b7 ')[0].trim(); }catch(e){ return ''; }
+  }
+  function saveMyName(n){
+    var c=String(n||'').split(' \u00b7 ')[0].trim();
+    if(c){ try{ localStorage.setItem('who1',c); }catch(e){} }
+  }
+  function normPhotos(p){
+    if(Array.isArray(p)) return p.filter(function(x){ return x&&(typeof x==='string'?x.trim():(x.b64||x.url)); });
+    if(typeof p==='string'&&p.trim()){
+      return p.split(/[\n,]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+    }
+    return [];
+  }
+  function driveId(u){
+    var s=String(u||'').trim();
+    if(!s||/^data:/i.test(s)) return '';
+    var m=/\/file\/d\/([A-Za-z0-9_-]{15,})/.exec(s)||/[?&]id=([A-Za-z0-9_-]{15,})/.exec(s)||(/^[A-Za-z0-9_-]{20,}$/.test(s)?[0,s]:null);
+    return m?m[1]:'';
+  }
+  function fetchPrivatePhoto(entry){
+    if(!entry) return Promise.reject(new Error('No photo'));
+    if(typeof entry==='object'&&entry.b64){
+      return Promise.resolve('data:'+(entry.mime||'image/jpeg')+';base64,'+entry.b64);
+    }
+    var u=typeof entry==='object'?(entry.url||''):String(entry);
+    u=String(u||'').trim();
+    if(!u) return Promise.reject(new Error('No photo'));
+    if(/^data:image\//i.test(u)) return Promise.resolve(u);
+    var fid=driveId(u);
+    if(!fid){
+      return /^https?:\/\//i.test(u)?Promise.resolve(u):Promise.reject(new Error('Invalid photo'));
+    }
+    if(BR_PH_CACHE[fid]) return Promise.resolve(BR_PH_CACHE[fid]);
+    if(BR_PH_REQ[fid]) return BR_PH_REQ[fid];
+    var p=apiCall('coaFileById',[fid]).catch(function(){ return apiCall('getCoaFile',[fid]); }).then(function(f){
+      delete BR_PH_REQ[fid];
+      if(!f||!f.b64) throw new Error('Photo could not be loaded');
+      var src='data:'+(f.mime||'image/jpeg')+';base64,'+f.b64;
+      BR_PH_CACHE[fid]=src;
+      return src;
+    },function(err){
+      delete BR_PH_REQ[fid];
+      throw err;
+    });
+    BR_PH_REQ[fid]=p;
+    return p;
+  }
+  function fmtQty(v,u){
+    var s=(v===null||v===undefined||v==='')?'':String(v).trim();
+    if(!s) return '\u2014';
+    return s+(u?' '+String(u).trim():'');
+  }
+  function fmtDateVal(v){
+    var s=String(v||'').trim();
+    if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+    return s;
+  }
+  function findBatch(id){
+    for(var i=0;i<BR_BATCHES.length;i++){
+      if(String(BR_BATCHES[i].id)===String(id)) return BR_BATCHES[i];
+    }
+    return null;
+  }
+  function placeLabel(code){
+    var c=String(code||'').trim();
+    if(!c) return '';
+    try{
+      if(typeof placeByCode==='function'){
+        var p=placeByCode(c);
+        if(p&&p.n) return p.c+' \u00b7 '+p.n;
+      }
+    }catch(e){}
+    return c;
+  }
+  function isZeroBal(v){
+    var n=Number(String(v==null?'':v).replace(/[^0-9.\-]/g,''));
+    return !isNaN(n)&&n<=0&&String(v==null?'':v).trim()!=='';
+  }
+  function syncPill(){
+    var seg=qEl('brSeg');
+    if(seg&&typeof window.pillGlide==='function') window.pillGlide(seg,false);
+  }
+
+  /* ---- Entry & Tabs ---- */
+  function brandsOpen(){
+    var seg=qEl('brSeg');
+    if(seg&&typeof window.pillGlide==='function'){
+      setTimeout(function(){ window.pillGlide(seg,true); },0);
+    }
+    if(BR_TAB==='l'){
+      if(!BR_LOG_LOADED||BR_LOG_DIRTY) brLogLoad(false);
+    }else{
+      if(!BR_LOADED) brLoad(false);
+      else{ brRenderChips(); brFilter(); }
+    }
+    try{ if(typeof placesLoad==='function'&&(!window.PL||!window.PL.length)) placesLoad(); }catch(e){}
+  }
+  window.brandsOpen=brandsOpen;
+
+  function brTab(which){
+    BR_TAB=(which==='l')?'l':'b';
+    var tb=qEl('brTabB'), tl=qEl('brTabL');
+    if(tb){ tb.classList.toggle('on',BR_TAB==='b'); tb.setAttribute('aria-selected',BR_TAB==='b'?'true':'false'); }
+    if(tl){ tl.classList.toggle('on',BR_TAB==='l'); tl.setAttribute('aria-selected',BR_TAB==='l'?'true':'false'); }
+    var bv=qEl('brBatchesView'), lv=qEl('brLogView');
+    if(bv) bv.classList.toggle('hide',BR_TAB!=='b');
+    if(lv) lv.classList.toggle('hide',BR_TAB!=='l');
+    syncPill();
+    if(BR_TAB==='l'){
+      if(!BR_LOG_LOADED||BR_LOG_DIRTY) brLogLoad(false);
+    }else if(!BR_LOADED){
+      brLoad(false);
+    }
+  }
+  window.brTab=brTab;
+
+  /* ---- Load & Render Batches ---- */
+  function brLoad(silent){
+    if(BR_LOADING&&!silent) return;
+    BR_LOADING=true;
+    var list=qEl('brList');
+    if(!silent&&list&&!BR_LOADED){
+      list.innerHTML=window.skelHTML?window.skelHTML('pl',5):'<div class="brEmpty"><span class="sp"></span> Loading batches\u2026</div>';
+    }
+    return apiCall('brandList',[]).then(function(res){
+      BR_LOADING=false;
+      BR_LOADED=true;
+      var rawB=(res&&Array.isArray(res.batches))?res.batches:[];
+      BR_BATCHES=rawB.map(function(b){
+        var copy=Object.assign({},b);
+        copy.photos=normPhotos(b&&b.photos);
+        return copy;
+      });
+      var seen={}, bNames=[];
+      ((res&&Array.isArray(res.brands))?res.brands:[]).forEach(function(nm){
+        var s=String(nm||'').trim();
+        if(s&&!seen[s.toLowerCase()]){ seen[s.toLowerCase()]=1; bNames.push(s); }
+      });
+      BR_BATCHES.forEach(function(b){
+        var s=String(b.brand||'').trim();
+        if(s&&!seen[s.toLowerCase()]){ seen[s.toLowerCase()]=1; bNames.push(s); }
+      });
+      BR_BRANDS=bNames;
+      if(BR_ACTIVE&&!seen[BR_ACTIVE.toLowerCase()]) BR_ACTIVE='';
+      brRenderChips();
+      brFilter(true);
+      if(BR_OPEN_ID&&qEl('cdw')&&qEl('cdw').getAttribute('data-brand')==='1'){
+        brPaintCard(BR_OPEN_ID);
+      }
+    },function(err){
+      BR_LOADING=false;
+      if(!silent&&list){
+        list.innerHTML='<div class="msg err">Could not load brand batches: '+esc((err&&err.message)||err)+'</div>'+
+          '<button class="btn alt" type="button" onclick="brLoad(false)">Try again</button>';
+      }
+    });
+  }
+  window.brLoad=brLoad;
+
+  function brRenderChips(){
+    var box=qEl('brChips'); if(!box) return;
+    var h='<button type="button" class="brChip'+(BR_ACTIVE===''?' on':'')+'" data-br="">All</button>';
+    BR_BRANDS.forEach(function(nm){
+      var on=BR_ACTIVE.toLowerCase()===nm.toLowerCase();
+      h+='<button type="button" class="brChip'+(on?' on':'')+'" data-br="'+esc(nm)+'">'+esc(nm)+'</button>';
+    });
+    box.innerHTML=h;
+    [].forEach.call(box.querySelectorAll('.brChip'),function(btn){
+      btn.onclick=function(){
+        BR_ACTIVE=btn.getAttribute('data-br')||'';
+        [].forEach.call(box.querySelectorAll('.brChip'),function(b){ b.classList.toggle('on',b===btn); });
+        brFilter();
+      };
+    });
+  }
+
+  function brFilter(fromLoad){
+    var list=qEl('brList'), cnt=qEl('brCnt');
+    if(!list) return;
+    var hadSk=!!list.querySelector('.sk-list');
+    var q=String((qEl('brQ')&&qEl('brQ').value)||'').trim().toLowerCase();
+    var active=BR_ACTIVE.toLowerCase();
+    var items=BR_BATCHES.filter(function(b){
+      if(active&&String(b.brand||'').trim().toLowerCase()!==active) return false;
+      if(!q) return true;
+      var hay=(String(b.brand||'')+' '+String(b.n||'')+' '+String(b.lot||'')+' '+String(b.mc||'')+' '+String(b.sup||'')+' '+String(b.place||'')).toLowerCase();
+      return hay.indexOf(q)>=0;
+    });
+    if(cnt){
+      var tot=BR_BATCHES.length;
+      cnt.textContent=(items.length===tot)?(tot+' batch'+(tot===1?'':'es')):(items.length+' of '+tot+' batches');
+    }
+    if(!items.length){
+      list.innerHTML='<div class="brEmpty">'+(BR_BATCHES.length?'No batches match that search or brand filter.':'No brand batches yet. Tap <b>+ Add batch</b> to add one.')+'</div>';
+      return;
+    }
+    var out='';
+    for(var i=0;i<items.length;i++){
+      var b=items[i];
+      var sub=[];
+      if(b.lot) sub.push('Lot '+b.lot);
+      if(b.mc) sub.push(b.mc);
+      if(b.place) sub.push(b.place);
+      if(b.photos&&b.photos.length) sub.push(b.photos.length+' photo'+(b.photos.length===1?'':'s'));
+      var balVal=(b.bal!==''&&b.bal!==null&&b.bal!==undefined)?b.bal:b.q;
+      var balTxt=fmtQty(balVal,b.u);
+      var zCls=isZeroBal(balVal)?' zero':'';
+      out+='<button type="button" class="brRow" data-bid="'+esc(b.id)+'">'+
+        '<span class="brMain">'+
+          '<span class="brTop">'+(b.brand?'<span class="brTag">'+esc(b.brand)+'</span>':'')+'<span class="brName">'+esc(b.n||'Untitled material')+'</span></span>'+
+          '<span class="brSub">'+esc(sub.join(' \u00b7 ')||'No lot')+'</span>'+
+        '</span>'+
+        '<span class="brBalCol"><span class="brBal'+zCls+'">'+esc(balTxt)+'</span><span class="chv">&#8250;</span></span>'+
+      '</button>';
+    }
+    list.innerHTML=out;
+    [].forEach.call(list.querySelectorAll('.brRow'),function(btn){
+      btn.onclick=function(){ brOpenCard(btn.getAttribute('data-bid')); };
+    });
+    if((hadSk||fromLoad)&&window.skelFade) window.skelFade(list);
+  }
+  window.brFilter=brFilter;
+
+  /* ---- Batch Card (#cdw) + Private Photo Strip & Lightbox ---- */
+  function brOpenCard(id){
+    var b=findBatch(id); if(!b) return;
+    var old=qEl('cdw'); if(old&&old.parentNode) old.parentNode.removeChild(old);
+    BR_OPEN_ID=String(b.id);
+    var w=document.createElement('div');
+    w.id='cdw';
+    w.setAttribute('data-brand','1');
+    w.innerHTML='<div class="bk2" onclick="closeCard()"></div><div class="cd" id="brCardBody"></div>';
+    document.body.appendChild(w);
+    try{ if(typeof lockScroll==='function') lockScroll(); }catch(e){}
+    brPaintCard(BR_OPEN_ID);
+  }
+  window.brOpenCard=brOpenCard;
+
+  function brPaintCard(id){
+    var box=qEl('brCardBody'); if(!box) return;
+    var b=findBatch(id); if(!b) return;
+    var phs=normPhotos(b.photos);
+    var balVal=(b.bal!==''&&b.bal!==null&&b.bal!==undefined)?b.bal:b.q;
+    var warnObj=BR_WARN[String(b.id)]||null;
+    var h='<button class="x" type="button" aria-label="Close" onclick="closeCard()">&times;</button>';
+    if(b.brand) h+='<div style="margin:0 0 6px"><span class="brTag">'+esc(b.brand)+'</span></div>';
+    h+='<h3 style="margin:0 36px 8px 0">'+esc(b.n||'Untitled material')+'</h3>';
+
+    if(phs.length){
+      h+='<div class="brStrip" id="brStrip">';
+      for(var i=0;i<phs.length;i++){
+        h+='<button type="button" class="brThumb" data-pi="'+i+'" aria-label="Open photo '+(i+1)+' of '+phs.length+'"><span class="sp"></span></button>';
+      }
+      h+='</div>';
+    }
+
+    if(warnObj&&warnObj.okMsg){
+      h+='<div class="msg ok" style="margin:8px 0">'+esc(warnObj.okMsg)+'</div>';
+    }
+    if(warnObj&&warnObj.warning){
+      h+='<div class="brWarn" role="alert"><b>Tracker warning:</b> '+esc(warnObj.warning)+'</div>';
+    }
+
+    function row(k,v,rawHtml){
+      if(!v&&v!==0) return '';
+      return '<dt>'+esc(k)+'</dt><dd>'+(rawHtml?v:esc(String(v)))+'</dd>';
+    }
+    var coaHtml='';
+    if(b.coa&&String(b.coa).trim()){
+      var cs=String(b.coa).trim(), cfid=driveId(cs);
+      if(cfid){
+        coaHtml='<button type="button" class="brCoaBtn" id="brCoaBtn">Open COA</button>';
+      }else if(/^https?:\/\//i.test(cs)){
+        coaHtml='<a class="brCoaBtn" href="'+esc(cs)+'" target="_blank" rel="noopener">Open COA</a>';
+      }else{
+        coaHtml=esc(cs);
+      }
+    }
+    var addedParts=[];
+    if(b.reg) addedParts.push(String(b.reg));
+    if(b.by) addedParts.push('by '+String(b.by));
+    var updStr=(b.upd&&String(b.upd)!==String(b.reg))?String(b.upd):'';
+
+    h+='<dl class="brKv">'+
+      row('Brand',b.brand)+
+      row('Material',b.n)+
+      row('RD code',b.mc)+
+      row('Supplier',b.sup)+
+      row('Lot',b.lot)+
+      row('MFG',fmtDateVal(b.mfg))+
+      row('EXP',fmtDateVal(b.exp))+
+      row('Quantity',fmtQty(b.q,b.u))+
+      row('Balance','<b class="brBal'+(isZeroBal(balVal)?' zero':'')+'">'+esc(fmtQty(balVal,b.u))+'</b>',true)+
+      row('Storage',b.storage)+
+      row('Place',placeLabel(b.place))+
+      (coaHtml?row('COA',coaHtml,true):'')+
+      row('Notes',b.note)+
+      (addedParts.length?row('Added',addedParts.join(' \u00b7 ')):'')+
+      (updStr?row('Updated',updStr):'')+
+    '</dl>';
+
+    h+='<div class="brActs">'+
+      '<button type="button" class="btn" id="brTakeBtn">Take</button>'+
+      '<button type="button" class="btn alt" id="brEditBtn">Edit</button>'+
+    '</div>';
+
+    box.innerHTML=h;
+
+    var tkBtn=qEl('brTakeBtn'), edBtn=qEl('brEditBtn'), coaBtn=qEl('brCoaBtn');
+    if(tkBtn) tkBtn.onclick=function(){ brTakeOpen(b.id); };
+    if(edBtn) edBtn.onclick=function(){ brEditOpen(b.id); };
+    if(coaBtn){
+      var cfid2=driveId(b.coa);
+      coaBtn.onclick=function(){
+        if(typeof window.csOpenFile==='function') window.csOpenFile(cfid2,coaBtn,b.lot||b.mc||'','');
+      };
+    }
+
+    if(phs.length){
+      var strip=qEl('brStrip');
+      [].forEach.call(strip.querySelectorAll('.brThumb'),function(btn,idx){
+        btn.onclick=function(){ brOpenPhoto(phs,idx); };
+        fetchPrivatePhoto(phs[idx]).then(function(src){
+          if(!btn.isConnected) return;
+          var im=new Image();
+          im.alt='Box photo '+(idx+1);
+          im.decoding='async';
+          im.onload=function(){ im.classList.add('ld'); };
+          im.src=src;
+          btn.innerHTML='';
+          btn.appendChild(im);
+        },function(){
+          if(!btn.isConnected) return;
+          btn.textContent='Photo '+(idx+1);
+        });
+      });
+    }
+  }
+
+  function brClosePhoto(){
+    var v=qEl('brPhV'); if(!v) return;
+    if(v.__onKey) document.removeEventListener('keydown',v.__onKey);
+    v.classList.remove('on');
+    var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(function(){ if(v.parentNode) v.parentNode.removeChild(v); },rm?0:190);
+  }
+  function brOpenPhoto(list,startIdx){
+    brClosePhoto();
+    var idx=Math.max(0,Math.min(list.length-1,startIdx||0));
+    var v=document.createElement('div');
+    v.id='brPhV';
+    v.setAttribute('role','dialog');
+    v.setAttribute('aria-modal','true');
+    v.setAttribute('aria-label','Batch photo viewer');
+    v.innerHTML='<span class="brPhLd"><span class="sp"></span> Loading photo\u2026</span>'+
+      '<button type="button" class="brPhX">Close</button>'+
+      (list.length>1?'<button type="button" class="brPhNav prev" aria-label="Previous photo">&#8249;</button><button type="button" class="brPhNav next" aria-label="Next photo">&#8250;</button>':'')+
+      '<div class="brPhCap"></div>';
+    document.body.appendChild(v);
+    function paint(){
+      var cap=v.querySelector('.brPhCap');
+      if(cap) cap.textContent='Photo '+(idx+1)+' of '+list.length;
+      var oldIm=v.querySelector('img'); if(oldIm) oldIm.remove();
+      var ld=v.querySelector('.brPhLd');
+      if(!ld){ ld=document.createElement('span'); ld.className='brPhLd'; v.insertBefore(ld,v.firstChild); }
+      ld.innerHTML='<span class="sp"></span> Loading photo\u2026';
+      var cur=idx;
+      fetchPrivatePhoto(list[cur]).then(function(src){
+        if(!v.isConnected||cur!==idx) return;
+        if(ld.parentNode) ld.parentNode.removeChild(ld);
+        var im=new Image();
+        im.alt='Box photo '+(cur+1);
+        im.src=src;
+        v.insertBefore(im,v.firstChild);
+      },function(){
+        if(!v.isConnected||cur!==idx) return;
+        ld.textContent='This photo could not be loaded.';
+      });
+    }
+    v.querySelector('.brPhX').onclick=function(e){ e.stopPropagation(); brClosePhoto(); };
+    var pBtn=v.querySelector('.prev'), nBtn=v.querySelector('.next');
+    if(pBtn) pBtn.onclick=function(e){ e.stopPropagation(); idx=(idx-1+list.length)%list.length; paint(); };
+    if(nBtn) nBtn.onclick=function(e){ e.stopPropagation(); idx=(idx+1)%list.length; paint(); };
+    v.onclick=function(e){ if(e.target===v) brClosePhoto(); };
+    v.__onKey=function(e){
+      if(e.key==='Escape') brClosePhoto();
+      else if(e.key==='ArrowLeft'&&list.length>1){ idx=(idx-1+list.length)%list.length; paint(); }
+      else if(e.key==='ArrowRight'&&list.length>1){ idx=(idx+1)%list.length; paint(); }
+    };
+    document.addEventListener('keydown',v.__onKey);
+    paint();
+    requestAnimationFrame(function(){ v.classList.add('on'); });
+  }
+
+  /* ---- Take Flow ---- */
+  function unitOptsHtml(defUnit){
+    var u0=String(defUnit||'g').trim()||'g';
+    var ul=u0.toLowerCase();
+    var opts=(ul==='g'||ul==='kg')?['g','kg']:(ul==='ml'||ul==='l')?['mL','L']:UNITS.slice();
+    if(!opts.some(function(o){ return o.toLowerCase()===ul; })) opts.unshift(u0);
+    return opts.map(function(o){
+      return '<option value="'+esc(o)+'"'+(o.toLowerCase()===ul?' selected':'')+'>'+esc(o)+'</option>';
+    }).join('');
+  }
+  function brTakeOpen(id){
+    var b=findBatch(id); if(!b) return;
+    var old=qEl('sheet'); if(old) old.remove();
+    var balVal=(b.bal!==''&&b.bal!==null&&b.bal!==undefined)?b.bal:b.q;
+    var d=document.createElement('div');
+    d.id='sheet';
+    d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh">'+
+      '<h3>Take from '+esc(b.brand||b.n||'batch')+'</h3>'+
+      '<p class="muted" style="margin:0 0 10px">'+esc(b.n||'')+(b.lot?' \u00b7 Lot '+esc(b.lot):'')+' \u00b7 Balance '+esc(fmtQty(balVal,b.u))+'</p>'+
+      '<label for="brTkWho">Who *</label>'+
+      '<input id="brTkWho" value="'+esc(myName())+'" placeholder="Your name" autocomplete="name">'+
+      '<label for="brTkQty">Quantity taken *</label>'+
+      '<div class="tkrow"><input id="brTkQty" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" autocomplete="off"><select id="brTkUnit">'+unitOptsHtml(b.u)+'</select></div>'+
+      '<div id="brTkPrev" class="muted" style="margin:4px 0 8px;font-size:13px"></div>'+
+      '<label for="brTkNote">Note (optional)</label>'+
+      '<input id="brTkNote" placeholder="Optional note" autocomplete="off">'+
+      '<div id="brTkSt"></div>'+
+      '<button type="button" class="btn" id="brTkGo">Save take</button>'+
+      '<button type="button" class="btn alt" onclick="closeSheet()">Cancel</button>'+
+    '</div>';
+    document.body.appendChild(d);
+
+    function updPrev(){
+      var pr=qEl('brTkPrev'); if(!pr) return;
+      var raw=String(qEl('brTkQty').value||'').trim(), n=Number(raw);
+      var base=typeof tkNum==='function'?tkNum(balVal):Number(balVal);
+      if(!raw||isNaN(n)||n<=0||isNaN(base)){ pr.textContent=''; pr.style.color=''; return; }
+      var bu=String(b.u||'').toLowerCase(), su=String(qEl('brTkUnit').value||'').toLowerCase();
+      var sameGroup=(bu===su)||((bu==='g'||bu==='kg')&&(su==='g'||su==='kg'))||((bu==='ml'||bu==='l')&&(su==='ml'||su==='l'));
+      if(!sameGroup){ pr.textContent=''; pr.style.color=''; return; }
+      var fac=(typeof tkFac==='function')?(tkFac(su)/tkFac(bu)):1;
+      var taken=n*fac;
+      if(taken>base+1e-9){
+        pr.textContent='Exceeds current balance ('+fmtQty(base,b.u)+')';
+        pr.style.color='#d64545';
+      }else{
+        var rem=typeof tkFmt==='function'?tkFmt(Math.max(0,base-taken)):String(Math.max(0,base-taken));
+        pr.textContent='New balance: '+rem+(b.u?' '+b.u:'');
+        pr.style.color='';
+      }
+    }
+    qEl('brTkQty').oninput=updPrev;
+    qEl('brTkUnit').onchange=updPrev;
+    qEl('brTkGo').onclick=function(){ brTakeSave(b.id); };
+    setTimeout(function(){ var qi=qEl('brTkQty'); if(qi) qi.focus(); },60);
+  }
+  window.brTakeOpen=brTakeOpen;
+
+  function brTakeSave(id){
+    var b=findBatch(id); if(!b) return;
+    var who=String((qEl('brTkWho')&&qEl('brTkWho').value)||'').trim();
+    var raw=String((qEl('brTkQty')&&qEl('brTkQty').value)||'').trim();
+    var unit=String((qEl('brTkUnit')&&qEl('brTkUnit').value)||b.u||'').trim();
+    var note=String((qEl('brTkNote')&&qEl('brTkNote').value)||'').trim();
+    var st=qEl('brTkSt'), goBtn=qEl('brTkGo');
+    var n=Number(raw);
+    if(!who){ st.innerHTML='<div class="msg err">Your name is required.</div>'; return; }
+    if(!raw||isNaN(n)||n<=0){ st.innerHTML='<div class="msg err">Enter how much you took as a positive number.</div>'; return; }
+    saveMyName(who);
+    st.innerHTML='';
+    if(window.btnBusy) window.btnBusy(goBtn,true,'Saving\u2026'); else if(goBtn) goBtn.disabled=true;
+    var rid='bt'+(typeof rid1==='function'?rid1():String(Date.now()));
+    apiCall('brandTake',[b.id,who,n,unit,note,rid]).then(function(r){
+      if(window.btnBusy) window.btnBusy(goBtn,false); else if(goBtn) goBtn.disabled=false;
+      if(r&&r.balance!==undefined&&r.balance!==null) b.bal=r.balance;
+      if(r&&r.unit) b.u=r.unit;
+      var msg='Take saved. New balance: '+fmtQty(b.bal,b.u)+(r&&r.tracker?' \u00b7 Tracker updated ('+r.tracker+')':'');
+      BR_WARN[String(b.id)]={ okMsg:msg, warning:(r&&r.warning)?String(r.warning):'' };
+      BR_LOG_DIRTY=true;
+      brFilter();
+      if(qEl('cdw')&&qEl('cdw').getAttribute('data-brand')==='1'&&String(BR_OPEN_ID)===String(b.id)){
+        brPaintCard(b.id);
+      }
+      closeSheet();
+      brLoad(true);
+    },function(err){
+      if(window.btnBusy) window.btnBusy(goBtn,false); else if(goBtn) goBtn.disabled=false;
+      st.innerHTML='<div class="msg err">'+esc((err&&err.message)||'Could not save take.')+'</div>';
+    });
+  }
+
+  /* ---- Add / Edit Batch + Up to 4 Private Box Photos ---- */
+  function brPlaceSelectHtml(cur){
+    var c=String(cur||'').trim(), found=false;
+    var h='<option value="">None</option>';
+    var list=Array.isArray(window.PL)?window.PL:[];
+    for(var i=0;i<list.length;i++){
+      var p=list[i], sel=(c&&String(p.c)===c);
+      if(sel) found=true;
+      h+='<option value="'+esc(p.c)+'"'+(sel?' selected':'')+'>'+esc(p.c+(p.n?' \u00b7 '+p.n:'')+(p.kind?' ('+p.kind+')':''))+'</option>';
+    }
+    if(c&&!found) h+='<option value="'+esc(c)+'" selected>'+esc(c)+'</option>';
+    return h;
+  }
+  function brUnitSelectHtml(cur){
+    var c=String(cur||'g').trim()||'g', found=false, h='';
+    for(var i=0;i<UNITS.length;i++){
+      var u=UNITS[i], sel=(u.toLowerCase()===c.toLowerCase());
+      if(sel) found=true;
+      h+='<option value="'+esc(u)+'"'+(sel?' selected':'')+'>'+esc(u)+'</option>';
+    }
+    if(!found) h='<option value="'+esc(c)+'" selected>'+esc(c)+'</option>'+h;
+    return h;
+  }
+  function brEdRenderPhotos(){
+    var box=qEl('brEdPhotos'); if(!box) return;
+    if(!BR_ED_PHOTOS.length){ box.innerHTML=''; return; }
+    var h='';
+    for(var i=0;i<BR_ED_PHOTOS.length;i++){
+      h+='<div class="brEdItem" data-epi="'+i+'"><span class="sp"></span><button type="button" class="brEdRm" data-rm="'+i+'" aria-label="Remove photo '+(i+1)+'">&times;</button></div>';
+    }
+    box.innerHTML=h;
+    [].forEach.call(box.querySelectorAll('.brEdRm'),function(btn){
+      btn.onclick=function(e){
+        e.stopPropagation();
+        var ix=Number(btn.getAttribute('data-rm'));
+        if(!isNaN(ix)){ BR_ED_PHOTOS.splice(ix,1); brEdRenderPhotos(); }
+      };
+    });
+    [].forEach.call(box.querySelectorAll('.brEdItem'),function(item,idx){
+      var ph=BR_ED_PHOTOS[idx];
+      fetchPrivatePhoto(ph).then(function(src){
+        if(!item.isConnected) return;
+        var sp=item.querySelector('.sp'); if(sp) sp.remove();
+        var im=new Image();
+        im.alt='Box photo '+(idx+1);
+        im.src=src;
+        item.insertBefore(im,item.firstChild);
+      },function(){
+        if(!item.isConnected) return;
+        var sp=item.querySelector('.sp'); if(sp) sp.textContent='Photo '+(idx+1);
+      });
+    });
+  }
+  function brPrepPhoto(file){
+    var isHeic=file&&((typeof isHeicMime==='function'&&isHeicMime(file.type))||/\.hei[cf]$/i.test(file.name||''));
+    var needCmp=file&&!isHeic&&file.size>180*1024&&typeof shrink==='function';
+    var work=needCmp
+      ? shrink(file,1280).then(function(c){
+          return new Promise(function(res){ c.toBlob(function(bl){ res(bl&&bl.size&&bl.size<file.size?new File([bl],'box.jpg',{type:'image/jpeg'}):file); },'image/jpeg',0.78); });
+        },function(){ return file; })
+      : Promise.resolve(file);
+    return work.then(function(f){
+      return new Promise(function(res,rej){
+        var fr=new FileReader();
+        fr.onerror=function(){ rej(new Error('Could not read photo')); };
+        fr.onload=function(){
+          var b64=String(fr.result||'').split(',')[1]||'';
+          if(!b64){ rej(new Error('Empty photo')); return; }
+          if(b64.length>14000000){ rej(new Error('Photo is too large for the server.')); return; }
+          var mt=(f.type&&/^image\/(jpeg|png|webp|heic|heif)$/i.test(f.type))?f.type.toLowerCase():((/\.hei[cf]$/i.test(f.name||''))?'image/heic':'image/jpeg');
+          res({ kind:'new', b64:b64, mime:mt });
+        };
+        fr.readAsDataURL(f);
+      });
+    });
+  }
+  function brPickPhotos(inp){
+    var fs=[].slice.call((inp&&inp.files)||[]);
+    if(inp) inp.value='';
+    if(!fs.length) return;
+    var room=4-BR_ED_PHOTOS.length;
+    var st=qEl('brEdSt');
+    if(room<=0){ if(st) st.innerHTML='<div class="msg info">Max 4 box photos per batch.</div>'; return; }
+    if(fs.length>room){
+      fs=fs.slice(0,room);
+      if(st) st.innerHTML='<div class="msg info">Max 4 box photos: added the first '+room+'.</div>';
+    }else if(st){
+      st.innerHTML='<div class="msg info"><span class="sp"></span> Preparing '+fs.length+' photo'+(fs.length===1?'':'s')+'\u2026</div>';
+    }
+    BR_ED_BUSY+=fs.length;
+    Promise.all(fs.map(function(f){
+      return brPrepPhoto(f).then(function(obj){
+        if(BR_ED_PHOTOS.length<4) BR_ED_PHOTOS.push(obj);
+      },function(err){
+        return err;
+      });
+    })).then(function(errs){
+      BR_ED_BUSY=Math.max(0,BR_ED_BUSY-fs.length);
+      brEdRenderPhotos();
+      var bad=errs.filter(Boolean);
+      if(st){
+        st.innerHTML=bad.length
+          ? '<div class="msg err">'+esc(bad[0].message||'Could not prepare one of the photos.')+'</div>'
+          : '';
+      }
+    });
+  }
+  window.brPickPhotos=brPickPhotos;
+
+  function brEditOpen(id){
+    var b=id?findBatch(id):null;
+    var isEdit=!!b;
+    var old=qEl('sheet'); if(old) old.remove();
+    BR_ED_PHOTOS=isEdit?normPhotos(b.photos).slice(0,4).map(function(p){
+      return (typeof p==='object'&&p.b64)?{kind:'new',b64:p.b64,mime:p.mime||'image/jpeg'}:{kind:'url',url:String(p)};
+    }):[];
+    BR_ED_BUSY=0;
+
+    var dlOpts=BR_BRANDS.map(function(nm){ return '<option value="'+esc(nm)+'">'; }).join('');
+    var d=document.createElement('div');
+    d.id='sheet';
+    d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh">'+
+      '<h3>'+(isEdit?'Edit batch':'Add brand batch')+'</h3>'+
+      '<input id="brPhCam" type="file" accept="image/*" capture="environment" class="hide" onchange="brPickPhotos(this)">'+
+      '<input id="brPhGal" type="file" accept="image/*" multiple class="hide" onchange="brPickPhotos(this)">'+
+      '<div class="phr" style="margin:6px 0 8px"><div class="pht"><b>Box photos</b><span>Up to 4 private photos saved in Drive.</span></div>'+
+        '<button type="button" class="gmini" aria-label="Take a box photo" onclick="document.getElementById(\'brPhCam\').click()"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.3a1 1 0 0 0 .8-.4l.9-1.2A1.5 1.5 0 0 1 10.7 4h2.6c.5 0 .9.2 1.2.4l.9 1.2a1 1 0 0 0 .8.4h1.3A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg></button>'+
+        '<button type="button" class="gmini" aria-label="Choose box photos from gallery" onclick="document.getElementById(\'brPhGal\').click()"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11.2l-8.1 8.1a5.2 5.2 0 0 1-7.4-7.4l8.4-8.4a3.5 3.5 0 0 1 4.9 4.9l-8.4 8.4a1.8 1.8 0 0 1-2.5-2.5l7.7-7.7"/></svg></button>'+
+      '</div>'+
+      '<div class="brEdPh" id="brEdPhotos"></div>'+
+      '<label for="brEdBrand">Brand *</label>'+
+      '<input id="brEdBrand" list="brBrandDL" value="'+esc(b?b.brand||'':BR_ACTIVE)+'" placeholder="e.g. Merck, Sigma, BASF" autocomplete="off"><datalist id="brBrandDL">'+dlOpts+'</datalist>'+
+      '<label for="brEdName">Material name *</label>'+
+      '<input id="brEdName" value="'+esc(b?b.n||'':'')+'" placeholder="Material name" autocomplete="off">'+
+      '<div class="row"><div><label for="brEdMc">RD code</label><input id="brEdMc" value="'+esc(b?b.mc||'':'')+'" placeholder="RD-WH..." autocomplete="off"></div>'+
+      '<div><label for="brEdLot">Lot</label><input id="brEdLot" value="'+esc(b?b.lot||'':'')+'" placeholder="Lot number" autocomplete="off"></div></div>'+
+      '<label for="brEdSup">Supplier</label>'+
+      '<input id="brEdSup" value="'+esc(b?b.sup||'':'')+'" placeholder="Supplier" autocomplete="off">'+
+      '<div class="row"><div><label for="brEdMfg">MFG date</label><input id="brEdMfg" type="date" value="'+esc(fmtDateVal(b?b.mfg:''))+'"></div>'+
+      '<div><label for="brEdExp">EXP date</label><input id="brEdExp" type="date" value="'+esc(fmtDateVal(b?b.exp:''))+'"></div></div>'+
+      '<div class="row"><div><label for="brEdQ">Quantity</label><input id="brEdQ" type="number" inputmode="decimal" step="any" value="'+esc(b&&b.q!==undefined&&b.q!==null?b.q:'')+'"></div>'+
+      '<div><label for="brEdU">Unit</label><select id="brEdU">'+brUnitSelectHtml(b?b.u:'g')+'</select></div>'+
+      '<div><label for="brEdBal">Balance</label><input id="brEdBal" type="number" inputmode="decimal" step="any" value="'+esc(b&&b.bal!==undefined&&b.bal!==null?b.bal:'')+'" placeholder="'+(isEdit?'':'Same as qty')+'"></div></div>'+
+      '<div class="row"><div><label for="brEdSto">Storage</label><input id="brEdSto" value="'+esc(b?b.storage||'':'')+'" placeholder="Room temperature" autocomplete="off"></div>'+
+      '<div><label for="brEdPlace">Place</label><select id="brEdPlace">'+brPlaceSelectHtml(b?b.place:'')+'</select></div></div>'+
+      '<label for="brEdCoa">COA link (optional)</label>'+
+      '<input id="brEdCoa" value="'+esc(b?b.coa||'':'')+'" placeholder="Drive link or file ID" autocomplete="off">'+
+      '<label for="brEdNote">Notes</label>'+
+      '<textarea id="brEdNote" rows="2">'+esc(b?b.note||'':'')+'</textarea>'+
+      '<label for="brEdBy">By</label>'+
+      '<input id="brEdBy" value="'+esc((b&&b.by)||myName())+'" placeholder="Your name" autocomplete="name">'+
+      '<div id="brEdSt"></div>'+
+      '<button type="button" class="btn" id="brEdGo">'+(isEdit?'Save changes':'Add batch')+'</button>'+
+      '<button type="button" class="btn alt" onclick="closeSheet()">Cancel</button>'+
+    '</div>';
+    document.body.appendChild(d);
+    brEdRenderPhotos();
+    qEl('brEdGo').onclick=function(){ brEditSave(isEdit?b.id:null); };
+
+    if(typeof placesLoad==='function'&&(!window.PL||!window.PL.length)){
+      placesLoad(function(){
+        var sel=qEl('brEdPlace');
+        if(sel) sel.innerHTML=brPlaceSelectHtml(sel.value||(b?b.place:''));
+      });
+    }
+  }
+  window.brEditOpen=brEditOpen;
+
+  function brEditSave(editId){
+    var st=qEl('brEdSt'), btn=qEl('brEdGo');
+    if(BR_ED_BUSY>0){ st.innerHTML='<div class="msg info">Wait for photos to finish preparing.</div>'; return; }
+    var brand=String(qEl('brEdBrand').value||'').trim();
+    var n=String(qEl('brEdName').value||'').trim();
+    if(!brand||!n){ st.innerHTML='<div class="msg err">Brand and material name are required.</div>'; return; }
+    var qVal=String(qEl('brEdQ').value||'').trim();
+    var balVal=String(qEl('brEdBal').value||'').trim();
+    if(!editId&&balVal===''&&qVal!=='') balVal=qVal;
+    var by=String(qEl('brEdBy').value||'').trim()||myName();
+    saveMyName(by);
+
+    var payload={
+      brand:brand,
+      n:n,
+      mc:String(qEl('brEdMc').value||'').trim(),
+      sup:String(qEl('brEdSup').value||'').trim(),
+      lot:String(qEl('brEdLot').value||'').trim(),
+      mfg:String(qEl('brEdMfg').value||'').trim(),
+      exp:String(qEl('brEdExp').value||'').trim(),
+      q:qVal===''?'':Number(qVal),
+      u:String(qEl('brEdU').value||'g').trim(),
+      bal:balVal===''?'':Number(balVal),
+      storage:String(qEl('brEdSto').value||'').trim(),
+      place:String(qEl('brEdPlace').value||'').trim(),
+      photos:BR_ED_PHOTOS.map(function(p){ return p.kind==='new'?{b64:p.b64,mime:p.mime}:p.url; }),
+      coa:String(qEl('brEdCoa').value||'').trim(),
+      note:String(qEl('brEdNote').value||'').trim(),
+      by:by
+    };
+    if(editId) payload.id=editId;
+
+    st.innerHTML='';
+    if(window.btnBusy) window.btnBusy(btn,true,'Saving\u2026'); else if(btn) btn.disabled=true;
+    apiCall('brandSave',[payload]).then(function(r){
+      if(window.btnBusy) window.btnBusy(btn,false); else if(btn) btn.disabled=false;
+      var savedId=(r&&r.id)?String(r.id):(editId?String(editId):'');
+      if(savedId&&r&&r.balance!==undefined&&r.balance!==null){
+        var cur=findBatch(savedId);
+        if(cur) cur.bal=r.balance;
+      }
+      closeSheet();
+      brLoad(false).then(function(){
+        if(savedId&&qEl('cdw')&&qEl('cdw').getAttribute('data-brand')==='1'){
+          BR_OPEN_ID=savedId;
+          brPaintCard(savedId);
+        }
+      });
+    },function(err){
+      if(window.btnBusy) window.btnBusy(btn,false); else if(btn) btn.disabled=false;
+      st.innerHTML='<div class="msg err">'+esc((err&&err.message)||'Could not save batch.')+'</div>';
+    });
+  }
+
+  /* ---- Log View ---- */
+  function brLogLoad(force){
+    var list=qEl('brLogList'), cnt=qEl('brLogCnt');
+    if(!list) return;
+    if(!force&&BR_LOG_LOADED&&!BR_LOG_DIRTY){ brLogRender(false); return; }
+    list.innerHTML=window.skelHTML?window.skelHTML('card',4):'<div class="brEmpty"><span class="sp"></span> Loading log\u2026</div>';
+    apiCall('brandLog',[100]).then(function(res){
+      BR_LOG_LOADED=true;
+      BR_LOG_DIRTY=false;
+      var rows=(res&&Array.isArray(res.rows))?res.rows.slice():[];
+      // Ensure newest-first ordering if timestamps parse cleanly and arrive ascending
+      if(rows.length>1){
+        var t0=Date.parse(rows[0].at||''), t1=Date.parse(rows[rows.length-1].at||'');
+        if(!isNaN(t0)&&!isNaN(t1)&&t0<t1) rows.reverse();
+      }
+      BR_LOG=rows;
+      if(cnt) cnt.textContent=rows.length+' take'+(rows.length===1?'':'s');
+      brLogRender(true);
+    },function(err){
+      list.innerHTML='<div class="msg err">Could not load brand log: '+esc((err&&err.message)||err)+'</div>'+
+        '<button class="btn alt" type="button" onclick="brLogLoad(true)">Try again</button>';
+    });
+  }
+  window.brLogLoad=brLogLoad;
+
+  function brLogRender(animate){
+    var list=qEl('brLogList'), cnt=qEl('brLogCnt');
+    if(!list) return;
+    if(cnt) cnt.textContent=BR_LOG.length+' take'+(BR_LOG.length===1?'':'s');
+    if(!BR_LOG.length){
+      list.innerHTML='<div class="brEmpty">No takes recorded yet.</div>';
+      return;
+    }
+    var out='';
+    for(var i=0;i<BR_LOG.length;i++){
+      var r=BR_LOG[i];
+      var meta=[];
+      if(r.lot) meta.push('Lot '+r.lot);
+      if(r.who) meta.push(r.who);
+      if(r.place) meta.push(r.place);
+      var warn=String(r.warning||r.warn||'').trim();
+      var noteTxt=String(r.note||'').trim();
+      if(!warn&&/tracker\s*warning|could not (?:match|write)|not matched/i.test(noteTxt)){
+        warn=noteTxt;
+        noteTxt='';
+      }
+      out+='<div class="brLogRow">'+
+        '<div class="brLogTop"><b>'+(r.brand?esc(r.brand)+' \u00b7 ':'')+esc(r.n||'Material')+'</b><small>'+esc(r.at||'')+'</small></div>'+
+        (meta.length?'<div class="brLogMeta">'+esc(meta.join(' \u00b7 '))+'</div>':'')+
+        '<div class="brLogNums">'+
+          '<span class="brPill tk">Took '+esc(fmtQty(r.q,r.u))+'</span>'+
+          '<span class="brPill">Balance '+esc(fmtQty(r.bal,r.u))+'</span>'+
+        '</div>'+
+        (noteTxt?'<div class="brLogNote">'+esc(noteTxt)+'</div>':'')+
+        (warn?'<div class="brWarn" style="margin:8px 0 0;padding:8px 10px;font-size:12.5px"><b>Tracker warning:</b> '+esc(warn)+'</div>':'')+
+      '</div>';
+    }
+    list.innerHTML=out;
+    if(animate&&window.skelFade) window.skelFade(list);
+  }
 })();
 </script>
 </body></html>
