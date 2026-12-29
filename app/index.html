@@ -991,7 +991,7 @@ body.cb main{padding-bottom:110px!important}</style>
       <div><label for="lbPlFrom">From</label><input type="number" id="lbPlFrom" min="1" step="1" inputmode="numeric" oninput="lblPlaceOptsInput('from')" onchange="lblPlaceOptsChange('from')" onblur="lblPlaceOptsChange('from')"></div>
       <div><label for="lbPlTo">To</label><input type="number" id="lbPlTo" min="1" step="1" inputmode="numeric" oninput="lblPlaceOptsInput('to')" onchange="lblPlaceOptsChange('to')" onblur="lblPlaceOptsChange('to')"></div>
     </div>
-    <div class="lbrow lbkeep"><div><button class="btn" type="button" onclick="lblPrint()">Print the sheet</button></div></div>
+    <div class="lbrow lbkeep"><div><button class="btn" type="button" onclick="lblPrint(this)">Print the sheet</button></div></div>
     <p class="muted" id="lbCount" style="margin:2px 0 0;font-size:12.5px"></p>
   </div>
   <div id="lblPage"></div>
@@ -3743,7 +3743,7 @@ function printMatLabels(per){
 function showPrint(html){
   var pv=document.getElementById('pv');
   if(!pv){ pv=document.createElement('div'); pv.id='pv'; document.body.appendChild(pv); }
-  pv.innerHTML='<div class="pvbar"><button class="btn" onclick="window.print()">Print</button><button class="btn alt" onclick="placeCardClose()">Close</button></div>'+html;
+  pv.innerHTML='<div class="pvbar"><button class="btn" onclick="pvPrint(this)">Print</button><button class="btn alt" onclick="placeCardClose()">Close</button></div>'+html;
   document.body.classList.add('pvo');
   try{ window.scrollTo(0,0) }catch(e){}
 }
@@ -3940,6 +3940,7 @@ function lbdPop(anchor,html,wmin){
   var w=Math.max(wmin||124, Math.min(240, anchor.getBoundingClientRect().width+24));
   d.style.width=w+'px';
   lbdPlace(d,anchor);
+  if(window.applyOriginPop) applyOriginPop(d,anchor);
   LBDPOP=d;
   setTimeout(function(){
     document.addEventListener('pointerdown',lbdOutside,true);
@@ -4029,6 +4030,7 @@ function lblSheetMarks(){
   var M2=LBL_SHEETS[LBL_MODE]||{};
   var pf=$('lbPf'); if(pf){ pf.classList.toggle('hide',!M2.places); if(M2.places){ [].forEach.call(pf.querySelectorAll('button'),function(x){ x.className=(x.getAttribute('data-f')===PLACE_FILTER?'on':'') }) } }
   var po=$('lbPlaceOpts'); if(po){ po.classList.toggle('hide',!M2.places); }
+  if(window.pillGlide){ pillGlide($('lbSheet')); pillGlide($('lbPf')); }
 }
 function lblQrMm(M){ var w=(M&&M.lw)||180; var q=w*0.067; if(q>18) q=18; if(q<10) q=10; return Math.round(q*10)/10; }
 function lblQrUrl(v){
@@ -4267,10 +4269,13 @@ function lblFileName(){
   }catch(e){}
   return 'Labels';
 }
-function lblPrint(){
+function lblPrint(btn){
+  var b=btn||document.querySelector('#labels button[onclick*="lblPrint"]');
+  if(window.btnBusy) btnBusy(b,true);
   var st=$('pgStyle'); if(st) st.textContent='@page{size:A4 portrait;margin:0}';
   var old=document.title; document.title=lblFileName();
-  var back=function(){ document.title=old; window.removeEventListener('afterprint',back) };
+  var done=false;
+  var back=function(){ if(done) return; done=true; document.title=old; if(window.btnBusy) btnBusy(b,false); window.removeEventListener('afterprint',back) };
   try{ window.addEventListener('afterprint',back) }catch(e){}
   try{ window.print() }catch(e){}
   setTimeout(back,1500);
@@ -4323,8 +4328,8 @@ function lblUse(k){
 }
 
 /* ---- place card: print a card with the code, the name and a QR that opens this place ---- */
-function placeCardPrint(code){
-  var p=placeByCode(code); if(!p){ placesLoad(function(){ placeCardPrint(code); }); return; }
+function placeCardPrint(code,btn){
+  var p=placeByCode(code); if(!p){ if(window.btnBusy) btnBusy(btn,true); placesLoad(function(){ if(window.btnBusy) btnBusy(btn,false); placeCardPrint(code); }); return; }
   var mine=(INV||[]).filter(function(it){return standOf(it)===code});
   var names=mine.map(function(it){return String(it.n||'')}).filter(function(v,i,a){return v&&a.indexOf(v)===i});
   names.sort(function(a,b){return normKey(a)<normKey(b)?-1:1});
@@ -4334,7 +4339,7 @@ function placeCardPrint(code){
   var d=new Date(); d.setMonth(d.getMonth()+6);
   var pv=document.getElementById('pv');
   if(!pv){ pv=document.createElement('div'); pv.id='pv'; document.body.appendChild(pv); }
-  pv.innerHTML='<div class="pvbar"><button class="btn" onclick="window.print()">Print</button><button class="btn alt" onclick="placeCardClose()">Close</button></div>'+
+  pv.innerHTML='<div class="pvbar"><button class="btn" onclick="pvPrint(this)">Print</button><button class="btn alt" onclick="placeCardClose()">Close</button></div>'+
     '<div class="pcard">'+
       '<div class="pchead"><div class="pcl"><div class="pccode">'+esc(code)+'</div><div class="pcname">'+esc(p.n)+'</div><div class="pckind">'+esc(p.kind)+' &middot; review '+d.toISOString().slice(0,10)+'</div></div>'+
       '<div class="pcqr" id="pcqr" data-url="'+esc(url)+'">'+(qr||'<div class="pcnq">QR unavailable</div>')+'</div></div>'+
@@ -4371,6 +4376,7 @@ function pickSheet(title,sub,body){
   var w=document.createElement('div'); w.id='pkw';
   w.innerHTML='<div class="bk2" onclick="pickClose()"></div><div class="cd"><button class="x" onclick="pickClose()">&times;</button><h3>'+esc(title)+'</h3><p class="muted" style="margin:0 0 12px">'+esc(sub)+'</p>'+body+'</div>';
   document.body.appendChild(w);
+  if(window.applyOriginPop) applyOriginPop(w.querySelector('.cd'));
   return w;
 }
 function pickClose(){ var w=$('pkw'); if(w&&w.parentNode) w.parentNode.removeChild(w); }
@@ -4430,6 +4436,8 @@ function groupSave(){
 var PL=null, LOC={};
 function placesLoad(cb){
   if(PL){cb&&cb();return}
+  var h0=$('plList');
+  if(h0&&!h0.querySelector('.setrow')&&window.skelHTML) h0.innerHTML=skelHTML('pl',5);
   apiCall('getPlaces',[]).then(function(r){
     PL=(r&&r.places)||[]; LOC=(r&&r.locs)||{};
     placesRender();
@@ -4444,6 +4452,7 @@ function whOf(it){ return (it&&it.wh)?String(it.wh):''; }
 function standOf(it){ var L=LOC[whOf(it)]; return (L&&L.stand)?String(L.stand):''; }
 function placesRender(){
   var h=$('plList'); if(!h) return;
+  var hadSk=!!h.querySelector('.sk-list');
   var here={}, placed=0, tot=(INV||[]).length;
   (INV||[]).forEach(function(it){ var st=standOf(it); if(st){ placed++; here[st]=(here[st]||0)+1; } });
   var pct=tot?Math.round(placed/tot*100):0;
@@ -4461,6 +4470,7 @@ function placesRender(){
     });
   });
   h.innerHTML=out||'<div class="msg info">No places yet. Add them to the App Places tab.</div>';
+  if(hadSk&&window.skelFade) skelFade(h);
 }
 function placeOpen(code){
   var p=placeByCode(code); if(!p) return;
@@ -4471,9 +4481,10 @@ function placeOpen(code){
     '<h3>'+esc(p.c)+'</h3><p class="muted" style="margin:0 0 2px">'+esc(p.n)+'</p>'+
     '<p class="muted" style="margin:0 0 12px">'+esc(p.kind)+(mine.length?' - '+mine.length+' material'+(mine.length===1?'':'s')+' here':' - nothing here yet')+'</p>'+
     (mine.length?'<div class="plm">'+mine.map(function(it){return '<div class="plr"><b>'+esc(it.n)+'</b><small>'+esc(it.l||'')+((it.q!==''&&it.q!==undefined&&it.q!==null)?' &middot; '+esc(it.q)+' '+esc(it.u||''):'')+'</small></div>'}).join('')+'</div>':'')+
-    '<button class="btn alt" style="margin-top:12px" onclick="placeCardPrint(&quot;'+esc(code)+'&quot;)">Print place card</button>'+
+    '<button class="btn alt" style="margin-top:12px" onclick="placeCardPrint(&quot;'+esc(code)+'&quot;,this)">Print place card</button>'+
     '<div class="sbox" style="margin-top:14px"><div class="in"><input id="plq" type="search" placeholder="Put a material here: name or lot" autocomplete="off"></div></div><div id="plres"></div></div>';
   document.body.appendChild(w);
+  if(window.applyOriginPop) applyOriginPop(w.querySelector('.cd'));
   var inp=w.querySelector('#plq'); if(inp) inp.addEventListener('input',function(){ placeSearch(code, inp.value); });
 }
 function placeClose(){ var w=$('plw'); if(w&&w.parentNode) w.parentNode.removeChild(w); }
@@ -4491,16 +4502,17 @@ function placeSearch(code,q){
   }).join('');
 }
 function placeSet(code,key,lot,btn){
-  if(btn) btn.disabled=true;
+  if(window.btnBusy) btnBusy(btn,true); else if(btn) btn.disabled=true;
   var who=whoGet()||'Owner';
   apiCall('setStand',[key,lot,code,'',who]).then(function(r){
+    if(window.btnBusy) btnBusy(btn,false);
     var wh=''; (INV||[]).forEach(function(it){ if(it.k===key) wh=whOf(it); });
     if(wh){ LOC[wh]=LOC[wh]||{}; LOC[wh].stand=code; if(r&&r.loc) LOC[wh].loc=r.loc; LOC[wh].by=who; }
     syChip(r&&r.unchanged?('Already in '+code):('Moved to '+code),'ok');
     placesRender();
     if($('plw')){ placeOpen(code); }
   },function(e){
-    if(btn) btn.disabled=false;
+    if(window.btnBusy) btnBusy(btn,false); else if(btn) btn.disabled=false;
     syChip('Not saved - '+String((e&&e.message)||e).slice(0,44),'err');
   });
 }
@@ -4631,11 +4643,11 @@ function pubCertOpen(btn){
   var box=document.getElementById('pcCertView');
   if(!box){ box=document.createElement('div'); box.id='pcCertView'; if(btn&&btn.parentNode) btn.parentNode.appendChild(box); }
   box.innerHTML='';
-  if(btn){ btn.disabled=true; btn.style.opacity='.6'; }
+  if(btn){ if(window.btnBusy) btnBusy(btn,true); else { btn.disabled=true; btn.style.opacity='.6'; } }
   if(note) note.textContent='Loading the certificate...';
   apiCall('publicCertFile',[q]).then(function(r){
     if(!r||!r.found){
-      if(btn){ btn.disabled=false; btn.style.opacity=''; }
+      if(btn){ if(window.btnBusy) btnBusy(btn,false); else { btn.disabled=false; btn.style.opacity=''; } }
       if(note) note.textContent='The certificate file could not be opened here. Ask the lab for a copy.';
       return;
     }
@@ -4644,11 +4656,11 @@ function pubCertOpen(btn){
     var url=URL.createObjectURL(new Blob([arr],{type:r.mime||'application/pdf'}));
     box.innerHTML='<iframe title="Certificate" src="'+url+'" style="width:100%;height:72vh;border:0;border-radius:12px;background:#fff;margin-top:14px"></iframe>'
       + '<a class="pcbtn" href="'+url+'" download="'+esc(r.name||'certificate.pdf')+'">Download the certificate</a>';
-    if(btn){ btn.disabled=false; btn.style.opacity=''; btn.textContent='Open the certificate again'; }
+    if(btn){ if(window.btnBusy) btnBusy(btn,false); else { btn.disabled=false; btn.style.opacity=''; } btn.textContent='Open the certificate again'; }
     if(note) note.textContent='';
     setTimeout(function(){ try{ URL.revokeObjectURL(url) }catch(e){} }, 600000);
   }, function(){
-    if(btn){ btn.disabled=false; btn.style.opacity=''; }
+    if(btn){ if(window.btnBusy) btnBusy(btn,false); else { btn.disabled=false; btn.style.opacity=''; } }
     if(note) note.textContent='The certificate file could not be opened here. Ask the lab for a copy.';
   });
 }
@@ -4709,9 +4721,9 @@ function loadInv(cb){
   if(INV){cb&&cb();return}
   var cached=null;try{cached=JSON.parse(localStorage.getItem('inv1')||'null')}catch(e){}
   if(cached&&cached.length){INV=cached;window.__tCache=performance.now();setTimeout(function(){try{(INV||[]).forEach(rMeta)}catch(e){}},0);$('sum').textContent=INV.length+' materials in the tracker';stats();offHome();cb&&cb();doSearch();try{window.__cscardRefresh&&window.__cscardRefresh()}catch(e){};cb=null}
-  else $('ckStatus').innerHTML='<div class="msg info"><span class="sp"></span>Loading materials...</div>';
+  else { var rs0=$('results'); if(rs0&&window.skelHTML){ $('ckStatus').innerHTML=''; rs0.classList.remove('em'); rs0.innerHTML=skelHTML('mat',5); } else $('ckStatus').innerHTML='<div class="msg info"><span class="sp"></span>Loading materials...</div>'; }
   google.script.run.withSuccessHandler(function(d){INV=d;try{localStorage.setItem('inv1',JSON.stringify(d));localStorage.setItem('inv1t',String(Date.now()))}catch(e){}setTimeout(function(){try{(INV||[]).forEach(rMeta)}catch(e){}},0);offUi();try{dupLive()}catch(e){}$('sum').textContent=d.length+' materials in the tracker';stats();offHome();$('ckStatus').innerHTML='';cb&&cb();doSearch();try{window.__cscardRefresh&&window.__cscardRefresh()}catch(e){}})
-   .withFailureHandler(function(e){$('ckStatus').innerHTML='<div class="msg err">'+esc(accText(e.message||e))+'</div>'}).getInventory();
+   .withFailureHandler(function(e){var rs1=$('results');if(rs1&&rs1.querySelector('.sk-list')){rs1.innerHTML=EMPTY;rs1.classList.add('em')}$('ckStatus').innerHTML='<div class="msg err">'+esc(accText(e.message||e))+'</div>'}).getInventory();
   contactsLoad();
 }
 
@@ -5026,12 +5038,12 @@ window.addEventListener('online',function(){aqRun();setTimeout(aqVerify,800)});
 window.addEventListener('load',function(){setTimeout(function(){aqPaint();aqRun()},900)});
 
 
-function fixCard(i){var r=LAST[i];if(!r||$('sheet'))return;var w=whoGet(); var u0=String(r.u||'g'),ul=u0.toLowerCase(),opts=(ul==='g'||ul==='kg')?['g','kg']:(ul==='ml'||ul==='l')?['mL','L']:[u0]; var sel=opts.map(function(o){return '<option'+(o.toLowerCase()===ul?' selected':'')+'>'+esc(o)+'</option>'}).join(''); var d=document.createElement('div');d.id='sheet'; d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Edit remaining: '+esc(r.n)+'</h3><p class="muted" style="margin:0 0 6px">Type the correct remaining quantity. It replaces the value in the tracker. This is saved in the history as a correction, not a take.</p><label>Your name *</label><input id="tkWho" value="'+esc(w)+'" autocomplete="off"><label>Correct remaining quantity *</label><div class="tkrow"><input id="tkRem" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 800" autocomplete="off" oninput="fxPrev('+i+')"><select id="tkUn" onchange="fxPrev('+i+')">'+sel+'</select></div><div id="tkPrev2" class="muted" style="margin:6px 0 0;font-size:13px"></div><div id="tkSt"></div><button class="btn" id="tkGo" onclick="fixGo('+i+')">Save correction</button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>'; document.body.appendChild(d);fxPrev(i)}function fxPrev(i){var el=document.getElementById('tkPrev2'),r=LAST[i];if(!el||!r)return;var base=tkNum(r.q),raw=$('tkRem').value.trim(),n=Number(raw);var was=isNaN(base)?'':'Was '+tkFmt(base)+' '+r.u;if(!raw||isNaN(n)||n<0){el.textContent=was;el.style.color='';return}var val=n*(tkFac($('tkUn').value)/tkFac(r.u));el.textContent=(was?was+', ':'')+'will be '+tkFmt(val)+' '+r.u;el.style.color=''}function fixGo(i){var r=LAST[i],who=$('tkWho').value.trim(),raw=$('tkRem').value.trim(); if(!who){$('tkSt').innerHTML='<div class="msg err">Your name is required.</div>';return} var n=Number(raw); if(!raw||isNaN(n)||n<0){$('tkSt').innerHTML='<div class="msg err">Enter the correct quantity as a number.</div>';return} var val=n*(tkFac($('tkUn').value)/tkFac(r.u)),rem=tkFmt(val)+' '+r.u; try{localStorage.setItem('who1',who)}catch(e){} hLog('take',r.n,r.l); r.q=tkFmt(val); qAdd({t:'fix',k:r.k,n:r.n,l:r.l,who:who+' \u00b7 correction',rem:rem,fin:false,own:true}); markTaken(r,who,rem,false); closeSheet()}function tkFac(u){u=String(u||'').toLowerCase();return (u==='kg'||u==='l')?1000:1}function tkNum(v){var s=String(v==null?'':v).replace(/[^0-9.\-]/g,'');if(!s)return NaN;var n=Number(s);return isNaN(n)?NaN:n}function tkFmt(n){return String(Math.round(n*1e6)/1e6)}function tkPrev(i){var el=document.getElementById('tkPrev2'),r=LAST[i];if(!el||!r)return;var raw=$('tkRem').value.trim(),n=Number(raw),base=tkNum(r.q);if(!raw||isNaN(n)||n<=0||isNaN(base)){el.textContent='';el.style.color='';return}var taken=n*(tkFac($('tkUn').value)/tkFac(r.u));if(taken>base+1e-9){el.textContent='More than what is left ('+tkFmt(base)+' '+r.u+')';el.style.color='#d94545';return}el.textContent='New remaining: '+tkFmt(Math.max(0,base-taken))+' '+r.u;el.style.color=''}function takeCard(i){var r=LAST[i];if(!r||$('sheet'))return;var w=whoGet(); var u0=String(r.u||'g'),ul=u0.toLowerCase(),opts=(ul==='g'||ul==='kg')?['g','kg']:(ul==='ml'||ul==='l')?['mL','L']:[u0]; var sel=opts.map(function(o){return '<option'+((opts.indexOf('g')>=0?o==='g':o.toLowerCase()===ul)?' selected':'')+'>'+esc(o)+'</option>'}).join(''); var d=document.createElement('div');d.id='sheet'; d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Take quantity: '+esc(r.n)+'</h3><p class="muted" style="margin:0 0 6px">How much you took now. It is subtracted from the quantity in the tracker ('+esc(r.q)+' '+esc(r.u)+'), and the take is kept in the history.</p><label>Your name *</label><input id="tkWho" value="'+esc(w)+'" autocomplete="off"><label>Quantity taken *</label><div class="tkrow"><input id="tkRem" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 200" autocomplete="off" oninput="tkPrev('+i+')"><select id="tkUn" onchange="tkPrev('+i+')">'+sel+'</select></div><div id="tkPrev2" class="muted" style="margin:6px 0 0;font-size:13px"></div><div id="tkSt"></div><button class="btn" id="tkGo" onclick="takeGo('+i+')">Save take</button><button class="btn alt" onclick="closeSheet()">Cancel</button><button class="btn alt tkfin" onclick="takeFin('+i+')">Finished / need to reorder</button></div>'; d.setAttribute('data-mi',String(i));document.body.appendChild(d);tkPrev(i)}
+function fixCard(i){var r=LAST[i];if(!r||$('sheet'))return;var w=whoGet(); var u0=String(r.u||'g'),ul=u0.toLowerCase(),opts=(ul==='g'||ul==='kg')?['g','kg']:(ul==='ml'||ul==='l')?['mL','L']:[u0]; var sel=opts.map(function(o){return '<option'+(o.toLowerCase()===ul?' selected':'')+'>'+esc(o)+'</option>'}).join(''); var d=document.createElement('div');d.id='sheet'; d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Edit remaining: '+esc(r.n)+'</h3><p class="muted" style="margin:0 0 6px">Type the correct remaining quantity. It replaces the value in the tracker. This is saved in the history as a correction, not a take.</p><label>Your name *</label><input id="tkWho" value="'+esc(w)+'" autocomplete="off"><label>Correct remaining quantity *</label><div class="tkrow"><input id="tkRem" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 800" autocomplete="off" oninput="fxPrev('+i+')"><select id="tkUn" onchange="fxPrev('+i+')">'+sel+'</select></div><div id="tkPrev2" class="muted" style="margin:6px 0 0;font-size:13px"></div><div id="tkSt"></div><button class="btn" id="tkGo" onclick="fixGo('+i+')">Save correction</button><button class="btn alt" onclick="closeSheet()">Cancel</button></div>'; document.body.appendChild(d);fxPrev(i)}function fxPrev(i){var el=document.getElementById('tkPrev2'),r=LAST[i];if(!el||!r)return;var base=tkNum(r.q),raw=$('tkRem').value.trim(),n=Number(raw);var was=isNaN(base)?'':'Was '+tkFmt(base)+' '+r.u;if(!raw||isNaN(n)||n<0){el.textContent=was;el.style.color='';return}var val=n*(tkFac($('tkUn').value)/tkFac(r.u));el.textContent=(was?was+', ':'')+'will be '+tkFmt(val)+' '+r.u;el.style.color=''}function fixGo(i){var r=LAST[i],who=$('tkWho').value.trim(),raw=$('tkRem').value.trim(); if(!who){$('tkSt').innerHTML='<div class="msg err">Your name is required.</div>';return} var n=Number(raw); if(!raw||isNaN(n)||n<0){$('tkSt').innerHTML='<div class="msg err">Enter the correct quantity as a number.</div>';return} var val=n*(tkFac($('tkUn').value)/tkFac(r.u)),rem=tkFmt(val)+' '+r.u; try{localStorage.setItem('who1',who)}catch(e){} hLog('take',r.n,r.l); r.q=tkFmt(val); qAdd({t:'fix',k:r.k,n:r.n,l:r.l,who:who+' \u00b7 correction',rem:rem,fin:false,own:true}); markTaken(r,who,rem,false); closeSheet()}function tkFac(u){u=String(u||'').toLowerCase();return (u==='kg'||u==='l')?1000:1}function tkNum(v){var s=String(v==null?'':v).replace(/[^0-9.\-]/g,'');if(!s)return NaN;var n=Number(s);return isNaN(n)?NaN:n}function tkFmt(n){return String(Math.round(n*1e6)/1e6)}function tkPrev(i){var el=document.getElementById('tkPrev2'),r=LAST[i];if(!el||!r)return;var raw=$('tkRem').value.trim(),n=Number(raw),base=tkNum(r.q);if(!raw||isNaN(n)||n<=0||isNaN(base)){el.textContent='';el.style.color='';return}var taken=n*(tkFac($('tkUn').value)/tkFac(r.u));if(taken>base+1e-9){el.textContent='More than what is left ('+tkFmt(base)+' '+r.u+')';el.style.color='#d94545';return}el.textContent='New remaining: '+tkFmt(Math.max(0,base-taken))+' '+r.u;el.style.color=''}function takeCard(i){var r=LAST[i];if(!r||$('sheet'))return;var w=whoGet(); var u0=String(r.u||'g'),ul=u0.toLowerCase(),opts=(ul==='g'||ul==='kg')?['g','kg']:(ul==='ml'||ul==='l')?['mL','L']:[u0]; var sel=opts.map(function(o){return '<option'+((opts.indexOf('g')>=0?o==='g':o.toLowerCase()===ul)?' selected':'')+'>'+esc(o)+'</option>'}).join(''); var d=document.createElement('div');d.id='sheet'; d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>Take quantity: '+esc(r.n)+'</h3><p class="muted" style="margin:0 0 6px">How much you took now. It is subtracted from the quantity in the tracker ('+esc(r.q)+' '+esc(r.u)+'), and the take is kept in the history.</p><label>Your name *</label><input id="tkWho" value="'+esc(w)+'" autocomplete="off"><label>Quantity taken *</label><div class="tkrow"><input id="tkRem" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 200" autocomplete="off" oninput="tkPrev('+i+')"><select id="tkUn" onchange="tkPrev('+i+')">'+sel+'</select></div><div id="tkPrev2" class="muted" style="margin:6px 0 0;font-size:13px"></div><div id="tkSt"></div><button class="btn" id="tkGo" onclick="takeGo('+i+')">Save take</button><button class="btn alt" onclick="closeSheet()">Cancel</button><button class="btn alt tkfin" data-hold="Hold to mark finished" onclick="takeFin('+i+')">Finished / need to reorder</button></div>'; d.setAttribute('data-mi',String(i));document.body.appendChild(d);tkPrev(i)}
 function takeGo(i,fin){var sh=document.getElementById('sheet');if(!sh)return;if(sh.getAttribute('data-sent')==='1')return;if(sh.getAttribute('data-mi')!==String(i)){closeSheet();return}var r=LAST[i],who=$('tkWho').value.trim(),raw=fin?'0':$('tkRem').value.trim();if(!who){$('tkSt').innerHTML='<div class="msg err">Your name is required.</div>';return} var n=Number(raw); if(!fin&&(!raw||isNaN(n)||n<=0)){$('tkSt').innerHTML='<div class="msg err">Enter how much you took as a number.</div>';return} var base=tkNum(r.q); if(isNaN(base)){$('tkSt').innerHTML='<div class="msg err">This material has no quantity in the tracker yet. Update the sheet first.</div>';return} var taken=fin?0:n*(tkFac($('tkUn').value)/tkFac(r.u)); if(!fin&&taken>base+1e-9){$('tkSt').innerHTML='<div class="msg err">You cannot take more than what is left ('+esc(tkFmt(base))+' '+esc(r.u)+').</div>';return} var newRem=fin?0:Math.max(0,base-taken),rem=tkFmt(newRem)+' '+r.u; try{localStorage.setItem('who1',who)}catch(e){} hLog('take',r.n,r.l); r.q=tkFmt(newRem); sh.setAttribute('data-sent','1');try{$('tkRem').value='';var gb=$('tkGo');if(gb){gb.disabled=true;gb.textContent='Saved \u2014 closing'} }catch(e){} qAdd({t:'take',k:r.k,n:r.n,l:r.l,who:who,rem:rem,fin:!!fin||newRem<=0,own:!!(ADMIN_KEY||'')}); markTaken(r,who,rem,!!fin||newRem<=0); closeSheet()}
-function takeFin(i){if(!confirm('Mark this material as finished? Remaining quantity becomes 0 and it shows as needing reorder.'))return;takeGo(i,1)}
+function takeFin(i){if(!window.__holdOk&&!confirm('Mark this material as finished? Remaining quantity becomes 0 and it shows as needing reorder.'))return;takeGo(i,1)}
 var QH=null;
 function tNorm(s){return String(s==null?'':s).replace(/\s+/g,' ').trim().toLowerCase()}
-function tRow(x){var pend=x.st==='Pending',fn=x.st==='Finished',rv=x.st==='Reverted';return '<div class="hRow"><div class="hh"><b>'+esc(x.n)+'</b><small>'+esc(x.at)+'</small></div><div class="hs">Lot '+esc(x.l)+'</div><div class="hs">'+esc(x.who)+(fn?' marked <b class="fin">finished</b>':rv?' recorded <b>'+esc(x.rem||'?')+'</b> <span class="hp">undone</span>':' recorded <b>'+esc(x.rem||'?')+'</b> remaining')+(x.prev?' <span class="hp">before: '+esc(x.prev)+'</span>':'')+(pend?' <span class="hp">waiting</span>':'')+'</div>'+(pend?'<div class="row"><button class="btn" onclick="decTake(\''+x.id+'\',1)">Apply</button><button class="btn alt" onclick="decTake(\''+x.id+'\',0)">Reject</button></div>':'')+(x.canUndo?'<button class="btn alt" style="margin-top:6px;padding:7px 12px;font-size:13px" onclick="undoTake(\''+x.id+'\',\''+esc(x.prev||'')+'\')">Undo'+(x.prev?' (back to '+esc(x.prev)+')':'')+'</button>':'')+'</div>'}
+function tRow(x){var pend=x.st==='Pending',fn=x.st==='Finished',rv=x.st==='Reverted';return '<div class="hRow"><div class="hh"><b>'+esc(x.n)+'</b><small>'+esc(x.at)+'</small></div><div class="hs">Lot '+esc(x.l)+'</div><div class="hs">'+esc(x.who)+(fn?' marked <b class="fin">finished</b>':rv?' recorded <b>'+esc(x.rem||'?')+'</b> <span class="hp">undone</span>':' recorded <b>'+esc(x.rem||'?')+'</b> remaining')+(x.prev?' <span class="hp">before: '+esc(x.prev)+'</span>':'')+(pend?' <span class="hp">waiting</span>':'')+'</div>'+(pend?'<div class="row"><button class="btn" onclick="decTake(\''+x.id+'\',1)">Apply</button><button class="btn alt" onclick="decTake(\''+x.id+'\',0)">Reject</button></div>':'')+(x.canUndo?'<button class="btn alt" style="margin-top:6px;padding:7px 12px;font-size:13px" data-hold="Hold to undo" onclick="undoTake(\''+x.id+'\',\''+esc(x.prev||'')+'\')">Undo'+(x.prev?' (back to '+esc(x.prev)+')':'')+'</button>':'')+'</div>'}
 function tTargets(){var a=[$('ptk')];if(QH)a.push(document.getElementById(QH.el));return a.filter(function(x){return !!x})}
 function tPaint(){
   var l=window.TAKES||[];
@@ -5047,7 +5059,7 @@ function tSpin(){tTargets().forEach(function(e){e.innerHTML='<span class="sp"></
 function tErr(e){var m='<div class="msg err">'+esc(e.message||e)+'</div>';tTargets().forEach(function(x){x.innerHTML=m})}
 function loadTakes(){tTargets().forEach(function(e){e.innerHTML='<span class="sp"></span> <span class="muted">Loading updates...</span>'});
  google.script.run.withSuccessHandler(function(l){window.TAKES=l||[];tPaint()}).withFailureHandler(tErr).listTakes(ADMIN_KEY)}
-function undoTake(id,prev){if(!confirm('Put the previous quantity back'+(prev?' ('+prev+')':'')+'?'))return;tSpin();google.script.run.withSuccessHandler(loadTakes).withFailureHandler(tErr).revertTake(ADMIN_KEY,id)}
+function undoTake(id,prev){if(!window.__holdOk&&!confirm('Put the previous quantity back'+(prev?' ('+prev+')':'')+'?'))return;tSpin();google.script.run.withSuccessHandler(loadTakes).withFailureHandler(tErr).revertTake(ADMIN_KEY,id)}
 function decTake(id,a){tSpin();google.script.run.withSuccessHandler(loadTakes).withFailureHandler(tErr).decideTake(ADMIN_KEY,id,!!a)}
 function qHist(i){var r=LAST[i];if(!r||document.getElementById('sheet'))return;
  var d=document.createElement('div');d.id='sheet';
@@ -5091,12 +5103,12 @@ function syncC(){document.querySelectorAll('.cb').forEach(function(b){b.classLis
 function setC(c){CAT=(CAT===c?'':c);syncC();doSearch(1);}
 function catPass(r){if(!CAT)return true;if(CAT==='Flavor')return /^F/i.test(r.cd||'');if(CAT==='Color')return /^C/i.test(r.cd||'');return String(r.c||'').toLowerCase()===CAT.toLowerCase()}
 
-function siGo(){var c=$('siCode').value.trim();if(!c)return;$('siOut').innerHTML='<span class="sp"></span>';google.script.run.withSuccessHandler(function(u){var k=c;try{var m=/[?&]k=([^&]+)/.exec(String(u||''));if(m&&m[1])k=decodeURIComponent(m[1])}catch(e){}try{localStorage.setItem('wk',k)}catch(e){}location.replace(location.pathname+'?k='+encodeURIComponent(k))}).withFailureHandler(function(e){$('siOut').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).coAdminLogin(c)}
+function siGo(){var c=$('siCode').value.trim();if(!c)return;var sb=document.querySelector('#siBox button');if(window.btnBusy)btnBusy(sb,true);$('siOut').innerHTML='';google.script.run.withSuccessHandler(function(u){var k=c;try{var m=/[?&]k=([^&]+)/.exec(String(u||''));if(m&&m[1])k=decodeURIComponent(m[1])}catch(e){}try{localStorage.setItem('wk',k)}catch(e){}location.replace(location.pathname+'?k='+encodeURIComponent(k))}).withFailureHandler(function(e){if(window.btnBusy)btnBusy(sb,false);$('siOut').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).coAdminLogin(c)}
 var CODES=[];
 function coFmt(ms){if(!ms)return 'No expiry (older code)';var m=Math.round((ms-Date.now())/60000);if(m<=0)return 'Expired';return 'Expires in '+Math.floor(m/60)+'h '+(m%60)+'m'}
-function coLoad(){google.script.run.withSuccessHandler(function(l){CODES=(l||[]).filter(function(x){return !x.exp||x.exp>Date.now()});var b=$('coList');if(b)b.innerHTML=CODES.length?CODES.map(function(x){return '<div class="coRow"><div class="ci"><b>'+esc(x.name)+'</b><small>'+esc(coFmt(x.exp))+' &middot; co-admin</small></div><button class="btn alt" type="button" onclick="coDel(\''+esc(x.id)+'\')">Revoke</button></div>'}).join(''):'<div class="muted" style="font-size:13px">No active codes. Everyone else is a plain user: what they add waits for your approval.</div>';setRefresh()}).withFailureHandler(function(){}).coAdminList(ADMIN_KEY)}
-function coMake(){var n=$('coName').value.trim();if(!n){$('coOut').innerHTML='<div class="msg err">Type the person\'s name first.</div>';return}$('coOut').innerHTML='<span class="sp"></span>';google.script.run.withSuccessHandler(function(r){$('coName').value='';var u=r.exp?new Date(r.exp).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'';$('coOut').innerHTML='<div class="msg ok">Code for <b>'+esc(r.name)+'</b>:<div style="font-size:26px;font-weight:700;letter-spacing:.08em;margin:6px 0">'+esc(r.code)+'</div>Valid 24 hours'+(u?' (until '+esc(u)+')':'')+'. Send it to them yourself. It is shown only now.</div>';coLoad()}).withFailureHandler(function(e){$('coOut').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).coAdminCreate(ADMIN_KEY,n)}
-function coDel(id){if(!confirm('Revoke this code and the access it gave?'))return;google.script.run.withSuccessHandler(coLoad).withFailureHandler(function(e){alert(e.message||e)}).coAdminRemove(ADMIN_KEY,id)}
+function coLoad(){google.script.run.withSuccessHandler(function(l){CODES=(l||[]).filter(function(x){return !x.exp||x.exp>Date.now()});var b=$('coList');if(b)b.innerHTML=CODES.length?CODES.map(function(x){return '<div class="coRow"><div class="ci"><b>'+esc(x.name)+'</b><small>'+esc(coFmt(x.exp))+' &middot; co-admin</small></div><button class="btn alt" type="button" data-hold="Hold to revoke" onclick="coDel(\''+esc(x.id)+'\')">Revoke</button></div>'}).join(''):'<div class="muted" style="font-size:13px">No active codes. Everyone else is a plain user: what they add waits for your approval.</div>';setRefresh()}).withFailureHandler(function(){}).coAdminList(ADMIN_KEY)}
+function coMake(){var n=$('coName').value.trim();if(!n){$('coOut').innerHTML='<div class="msg err">Type the person\'s name first.</div>';return}var cb=document.querySelector('#coBox > button.btn');if(window.btnBusy)btnBusy(cb,true);$('coOut').innerHTML='';google.script.run.withSuccessHandler(function(r){if(window.btnBusy)btnBusy(cb,false);$('coName').value='';var u=r.exp?new Date(r.exp).toLocaleString([], {weekday:'short',hour:'2-digit',minute:'2-digit'}):'';$('coOut').innerHTML='<div class="msg ok">Code for <b>'+esc(r.name)+'</b>:<div style="font-size:26px;font-weight:700;letter-spacing:.08em;margin:6px 0">'+esc(r.code)+'</div>Valid 24 hours'+(u?' (until '+esc(u)+')':'')+'. Send it to them yourself. It is shown only now.</div>';coLoad()}).withFailureHandler(function(e){if(window.btnBusy)btnBusy(cb,false);$('coOut').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).coAdminCreate(ADMIN_KEY,n)}
+function coDel(id){if(!window.__holdOk&&!confirm('Revoke this code and the access it gave?'))return;google.script.run.withSuccessHandler(coLoad).withFailureHandler(function(e){alert(e.message||e)}).coAdminRemove(ADMIN_KEY,id)}
 window.addEventListener('load',function(){if(ADMIN_KEY&&IS_OWNER)coLoad();if(ADMIN_KEY&&!IS_OWNER){['coBox','uaBox','gkBox','coaBox','thmBox'].forEach(function(i){var e=$(i);if(e)e.style.display='none'});var n=$('adN');if(n)n.textContent=ADMIN_NAME;var pt=document.querySelector('#home details.adm .ha button[onclick*=loadTakes]');if(pt&&pt.parentNode)pt.parentNode.style.display='none'}});
 var FILTER='';
 function setF(f){FILTER=(FILTER===f?'':f);syncF();doSearch()}
@@ -5258,10 +5270,11 @@ function coreHits(qq){
 }
 function doSearch(nof){
   if(!INV)return;
-  $('results').classList.remove('em');
+  var rEl=$('results'), hadSk=!!(rEl&&rEl.querySelector('.sk-list'));
+  rEl.classList.remove('em');
   var q=$('q').value.trim();
   if(!ALL)CAT='';
-  if(q.length<2&&!FILTER&&!ALL){$('results').innerHTML=EMPTY;$('results').classList.add('em');return}
+  if(q.length<2&&!FILTER&&!ALL){rEl.innerHTML=EMPTY;rEl.classList.add('em');if(hadSk&&window.skelFade)skelFade(rEl);return}
   var qm=micNorm(q),mapped=MICMAP[norm(q)];
   if(mapped)qm=mapped;
   var nq=norm(qm), words=qm.toLowerCase().split(/\s+/).filter(Boolean);
@@ -5368,7 +5381,7 @@ function coaFname(k,which,fb){try{var r=null;(INV||[]).some(function(x){if(x.k==
  var sp=splitLotQc(r.l),id=sp.qc||sp.lot||'';var nm=(id?id+' - ':'')+r.n;
  nm=nm.replace(/[\\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim().slice(0,120).trim();
  if(which==='retest')nm+=' - retest';return nm+'.pdf'}catch(e){return fb}}
-var COAV=0,PDFJS_P=null,COACUR=null;function coaSaveCur(){if(COACUR)coaSave(COACUR.f,COACUR.b)}function cvTog(f){var h=document.getElementById('cvH');if(!h)return;var on=f===undefined?!h.classList.contains('on'):!!f;h.classList.toggle('on',on);var b=document.getElementById('cvSh');if(b)b.setAttribute('aria-expanded',on?'true':'false')}function coaShareCur(mode){if(!COACUR)return;var f=COACUR.f||{},name=f.name||'COA.pdf',mime=f.mime||'application/pdf',file=null;if(mode==='wa'){coaShareFb('wa',name);return}try{file=new File([new Blob([COACUR.b],{type:mime})],name,{type:mime})}catch(e){file=null}if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(function(e){if(e&&e.name==='AbortError')return;coaShareFb('other',name)});return}coaShareFb('other',name)}function coaShareFb(mode,name){coaLinkGet(function(link,open){if(mode==='wa'){var r=null;try{(INV||[]).some(function(x){if(x.k===COACUR.k){r=x;return true}})}catch(e){}if(link&&open===false)shToast('This COA is private in Drive. People you send it to may need access.');if(!link){shToast('Could not get the COA link. Use Download instead.');return}var txt=r?shText(r,{url:link}):(name+String.fromCharCode(10)+link);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}if(link){shCopy(link);return}shToast('Sharing is not available on this phone. Use Download instead.')})}function coaShareWa(){coaShareCur('wa')}function coaShareOt(){coaShareCur('other')}function coaLinkGet(cb){if(!COACUR){cb('');return}if(COACUR.k){apiCall('coaLinkInfo',[COACUR.k]).then(function(l){cb(l&&l.url||'',l?l.open:undefined)},function(){cb('')});return}if(COACUR.d){cb('https://drive.google.com/file/d/'+COACUR.d+'/view');return}cb('')}
+var COAV=0,PDFJS_P=null,COACUR=null;function coaSaveCur(){if(COACUR)coaSave(COACUR.f,COACUR.b)}function cvTog(f){var h=document.getElementById('cvH');if(!h)return;var on=f===undefined?!h.classList.contains('on'):!!f;h.classList.toggle('on',on);var b=document.getElementById('cvSh');if(b)b.setAttribute('aria-expanded',on?'true':'false');if(on&&window.applyOriginPop)applyOriginPop(h.querySelector('.atm'),b)}function coaShareCur(mode){if(!COACUR)return;var f=COACUR.f||{},name=f.name||'COA.pdf',mime=f.mime||'application/pdf',file=null;if(mode==='wa'){coaShareFb('wa',name);return}try{file=new File([new Blob([COACUR.b],{type:mime})],name,{type:mime})}catch(e){file=null}if(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(function(e){if(e&&e.name==='AbortError')return;coaShareFb('other',name)});return}coaShareFb('other',name)}function coaShareFb(mode,name){coaLinkGet(function(link,open){if(mode==='wa'){var r=null;try{(INV||[]).some(function(x){if(x.k===COACUR.k){r=x;return true}})}catch(e){}if(link&&open===false)shToast('This COA is private in Drive. People you send it to may need access.');if(!link){shToast('Could not get the COA link. Use Download instead.');return}var txt=r?shText(r,{url:link}):(name+String.fromCharCode(10)+link);window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');return}if(link){shCopy(link);return}shToast('Sharing is not available on this phone. Use Download instead.')})}function coaShareWa(){coaShareCur('wa')}function coaShareOt(){coaShareCur('other')}function coaLinkGet(cb){if(!COACUR){cb('');return}if(COACUR.k){apiCall('coaLinkInfo',[COACUR.k]).then(function(l){cb(l&&l.url||'',l?l.open:undefined)},function(){cb('')});return}if(COACUR.d){cb('https://drive.google.com/file/d/'+COACUR.d+'/view');return}cb('')}
 function pdfjsLoad(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);if(PDFJS_P)return PDFJS_P;
  PDFJS_P=new Promise(function(ok,no){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';sc.onload=function(){try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';ok(pdfjsLib)}catch(e){PDFJS_P=null;no(e)}};sc.onerror=function(){PDFJS_P=null;no(new Error('pdf.js'))};document.head.appendChild(sc)});return PDFJS_P}
 function coaClose(fromPop){var v=document.getElementById('coaV');if(!v)return;
@@ -5568,20 +5581,21 @@ function thMix(h,t,a){var c=[1,3,5].map(function(i){return parseInt(h.substr(i,2
 function shareApp(){var u=location.origin+location.pathname;u=u.split("?")[0].split("#")[0];if(u.slice(-11)!=="/app/index.html"&&u.slice(-5)!=="/app/"){u=u.replace(/index\.html$/,"");if(u.slice(-1)!=="/")u+="/";}var ok=function(){var b=document.getElementById("shRow");if(b){var m=b.querySelector("small");if(m){var old=m.textContent;m.textContent="Link copied";setTimeout(function(){m.textContent=old},1600)}}};if(navigator.share){navigator.share({title:"Lab Material Tracker",url:u}).catch(function(){});return u}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok).catch(function(){window.prompt("Copy this link",u)});return u}window.prompt("Copy this link",u);return u}
 function thApply(t){if(!t||t.length<4)return;var st=document.documentElement.style;st.setProperty('--ac',t[0]);st.setProperty('--g1',t[1]);st.setProperty('--h1',t[2]);st.setProperty('--h2',t[3]);st.setProperty('--acs',t[0]+'26');st.setProperty('--acs2',t[0]+'40');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',document.documentElement.classList.contains('dk')?'#000000':'#f5f5f7');window.thCalc&&thCalc()}
 var TH_SEL=null;
-function thPick(n){TH_SEL=THEMES[n];thApply(TH_SEL);$('thCustom').value=TH_SEL[0];$('thSt').textContent='Preview only. Tap Save to keep it.'}
+function thPick(n){TH_SEL=THEMES[n];thApply(TH_SEL);$('thCustom').value=TH_SEL[0];$('thSt').textContent='Preview only. Tap Save to keep it.';var tb=document.querySelector('.thm');if(tb){[].forEach.call(tb.querySelectorAll('button'),function(b){b.classList.toggle('on',(b.getAttribute('onclick')||'').indexOf("'"+n+"'")>=0)});if(window.pillGlide)pillGlide(tb)}}
 function thCustom(h){TH_SEL=[h,thMix(h,255,.88),thMix(h,255,.14),thMix(h,0,.14)];thApply(TH_SEL);$('thSt').textContent='Preview only. Tap Save to keep it.'}
-function thSave(){if(!TH_SEL){$('thSt').textContent='Pick a colour first.';return}$('thSt').textContent='Saving...';var t=TH_SEL;
-  google.script.run.withSuccessHandler(function(){try{localStorage.setItem('thm1',JSON.stringify(t))}catch(e){}$('thSt').textContent='Saved. All phones will show it the next time they open the app.'}).withFailureHandler(function(e){$('thSt').textContent='Error: '+(e.message||e)}).adminSetTheme(ADMIN_KEY,JSON.stringify(t))}
+function thSave(){if(!TH_SEL){$('thSt').textContent='Pick a colour first.';return}var sb=$('thSave');if(window.btnBusy)btnBusy(sb,true);$('thSt').textContent='Saving...';var t=TH_SEL;
+  google.script.run.withSuccessHandler(function(){if(window.btnBusy)btnBusy(sb,false);try{localStorage.setItem('thm1',JSON.stringify(t))}catch(e){}$('thSt').textContent='Saved. All phones will show it the next time they open the app.'}).withFailureHandler(function(e){if(window.btnBusy)btnBusy(sb,false);$('thSt').textContent='Error: '+(e.message||e)}).adminSetTheme(ADMIN_KEY,JSON.stringify(t))}
 (function(){try{thApply(JSON.parse(localStorage.getItem('thm1')||'null'))}catch(e){}})();
 function fitCheck(){try{var c=document.getElementById('check');if(!c||c.classList.contains('hide'))return;c.style.minHeight=Math.max(0,window.innerHeight-c.getBoundingClientRect().top)+'px'}catch(e){}}
 window.addEventListener('resize',fitCheck);window.addEventListener('orientationchange',function(){setTimeout(fitCheck,120)});
 window.addEventListener('load',function(){setTimeout(fitCheck,60);try{google.script.run.withSuccessHandler(function(r){var t=null;try{t=r&&JSON.parse(r)}catch(e){}if(t&&t.length>=4){thApply(t);try{localStorage.setItem('thm1',r)}catch(e){}}else{try{localStorage.removeItem('thm1')}catch(e){}}}).getTheme()}catch(e){}});
-function render(list,note){LAST=list;$('results').classList.remove('em');
-  if(!list.length){$('results').innerHTML='<div class="msg info">No match found in the tracker.</div>';return}
-  $('results').innerHTML=(note?'<p class="muted">'+note+'</p>':'')+list.map(function(r,i){
+function render(list,note){LAST=list;var rEl=$('results'), hadSk=!!(rEl&&rEl.querySelector('.sk-list'));rEl.classList.remove('em');
+  if(!list.length){rEl.innerHTML='<div class="msg info">No match found in the tracker.</div>';if(hadSk&&window.skelFade)skelFade(rEl);return}
+  rEl.innerHTML=(note?'<p class="muted">'+note+'</p>':'')+list.map(function(r,i){
     var c=cls(r);
     return '<div class="card in '+c+'" id="rc'+i+'" onclick="openCard('+i+')" style="animation-delay:'+(Math.min(i,5)*14)+'ms"><h3>'+esc(r.n)+'</h3>'+detailHtml(r,c,true)+'<div class="more">Tap for details, label photo and COA</div></div>';
   }).join('');
+  if(hadSk&&window.skelFade)skelFade(rEl);
 }
 
 // ---------- WhatsApp COA request: EDIT THIS LIST (number = international format, digits only, e.g. 2010xxxxxxxx) ----------
@@ -5620,7 +5634,7 @@ function ctRender(){
       '<div class="ctRole">'+esc(((c.title&&c.title.toLowerCase()!==(c.kind==='purchasing'?'purchasing':'qc raw material'))?c.title+' \u00b7 ':'')+(c.kind==='purchasing'?'Purchasing':'QC raw material'))+'</div>'+
       '<div class="ctNum">'+esc(fmtPhone(c.number))+'</div>'+
       '<div class="ctActs"><button class="btn alt" type="button" onclick="ctEdit('+i+')">Edit</button>'+
-      '<button class="btn alt" type="button" onclick="ctDel('+i+')">Delete</button></div>'+
+      '<button class="btn alt" type="button" data-hold="Hold to remove" onclick="ctDel('+i+')">Delete</button></div>'+
       '</div>';
   }
   var out='';
@@ -5632,7 +5646,7 @@ function ctRender(){
 }
 function ctMsg(t,ok){var e=document.getElementById('ctMsg');if(e)e.innerHTML=t?'<div class="msg '+(ok?'ok':'err')+'">'+esc(t)+'</div>':''}
 function ctAsk(i){var c=CONTACTS[i];if(!c)return;c.ask=c.ask===false;ctRender();ctSave(true)}
-function ctDel(i){var c=CONTACTS[i];if(!c)return;if(!confirm('Remove '+c.name+' from the contacts?'))return;CONTACTS.splice(i,1);ctRender();ctSave(true)}
+function ctDel(i){var c=CONTACTS[i];if(!c)return;if(!window.__holdOk&&!confirm('Remove '+c.name+' from the contacts?'))return;CONTACTS.splice(i,1);ctRender();ctSave(true)}
 function ctEdit(i){
   var c=i>=0?CONTACTS[i]:{id:'c'+Date.now().toString(36),name:'',number:'',title:'',kind:'qc',ask:true,greet:''};
   if(document.querySelector('#sheet.ctS'))return;
@@ -5656,7 +5670,7 @@ function ctFmt(v){var d=ctDig(v);return d.length>6?d.slice(0,3)+' '+d.slice(3,6)
 function ctLocal(n){return ctFmt(n)}
 function ctE164(v){var d=ctDig(v);return d?'20'+d:''}
 function ctInp(e){e.value=ctFmt(e.value)}
-function ctSeg(b){var p=b.parentNode;[].forEach.call(p.children,function(x){x.classList.toggle('on',x===b)});$('ctKind').value=b.getAttribute('data-k')}
+function ctSeg(b){var p=b.parentNode;[].forEach.call(p.children,function(x){x.classList.toggle('on',x===b)});$('ctKind').value=b.getAttribute('data-k');if(window.pillGlide)pillGlide(p)}
 function ctTitleList(cur){var l=['Specialist','Senior','Supervisor','Section head','Manager'];if(cur&&l.indexOf(cur)<0)l.push(cur);return l}
 function ctPickOpen(){var sh=document.querySelector('#sheet.ctS');if(!sh)return;var cur=$('ctTitle').value;
   $('ctPk').innerHTML='<div class="ctpkh">Choose a title</div>'+['None'].concat(ctTitleList(cur)).map(function(t){var on=(t==='None'?!cur:t===cur);return '<button type="button" class="ctpk'+(on?' on':'')+'" onclick="ctPickSet(this)"><span>'+esc(t)+'</span>'+(on?'<b><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 12.6 9.6 17 18.8 7.4"/></svg></b>':'')+'</button>'}).join('');
@@ -5674,9 +5688,9 @@ function ctSaveEdit(i){
   ctClose();ctRender();ctSave(true);
 }
 function ctSave(quiet){
-  var btn=document.querySelector('#admin .ctsec .btn');ctMsg('',1);
-  google.script.run.withSuccessHandler(function(r){applyContacts();ctMsg(quiet?'Saved.':(r&&r.n)+' contacts saved.',1)})
-   .withFailureHandler(function(e){ctMsg('Not saved: '+(e&&e.message||e),0)})
+  var btn=document.querySelector('.ctsec .btn');if(window.btnBusy)btnBusy(btn,true);ctMsg('',1);
+  google.script.run.withSuccessHandler(function(r){if(window.btnBusy)btnBusy(btn,false);applyContacts();ctMsg(quiet?'Saved.':(r&&r.n)+' contacts saved.',1)})
+   .withFailureHandler(function(e){if(window.btnBusy)btnBusy(btn,false);ctMsg('Not saved: '+(e&&e.message||e),0)})
    .adminSaveContacts(ADMIN_KEY,JSON.stringify(CONTACTS));
 }
 var LAST=[];
@@ -6581,14 +6595,16 @@ function gemUserMsg(err){
   return PHOTOSLOW;
 }
 function readCoas(){
-  var st=$('coaSt'),tot=0,errs=0;st.textContent='Reading COAs...';
+  var st=$('coaSt'),btn=document.querySelector('#coaBox button'),tot=0,errs=0;
+  if(window.btnBusy)btnBusy(btn,true);
+  st.textContent='Reading COAs...';
   (function step(){
     google.script.run.withSuccessHandler(function(r){
       if(!tot)tot=r.total;
       if(r.failed&&!r.done)errs++;else errs=0;
       st.textContent='Suppliers from COA: '+(tot-r.remaining)+' of '+tot+' read'+(r.failed?' ('+r.failed+' retried later)':'');
-      if(r.remaining>0&&errs<3)setTimeout(step,300);else{st.textContent+=r.remaining>0?'. Stopped, press again later.':'. Done. Reload the page.';}
-    }).withFailureHandler(function(e){st.textContent='Error: '+(e.message||e)}).adminCoaSuppliers(ADMIN_KEY,8);
+      if(r.remaining>0&&errs<3)setTimeout(step,300);else{if(window.btnBusy)btnBusy(btn,false);st.textContent+=r.remaining>0?'. Stopped, press again later.':'. Done. Reload the page.';}
+    }).withFailureHandler(function(e){if(window.btnBusy)btnBusy(btn,false);st.textContent='Error: '+(e.message||e)}).adminCoaSuppliers(ADMIN_KEY,8);
   })();
 }
 function gkClose(){if(document.querySelector('#sheet.gkS'))closeSheet()}
@@ -6602,22 +6618,26 @@ function gkOpen(){
    '<div id="gkState" class="msg info">Checking the key...</div>'+
    '<p class="muted" style="font-size:12.5px;margin:10px 0 4px">Paste a key from Google AI Studio. The free tier is enough for normal use. It stays on the server and is never shown again.</p>'+
    '<input id="gkIn" type="password" placeholder="Gemini API key (AIza...)" autocomplete="off" autocapitalize="off" spellcheck="false" style="margin:6px 0">'+
-   '<button class="btn" type="button" onclick="gkSave()">Save key</button>'+
-   '<button class="btn alt" type="button" onclick="gkTest()">Test it now</button>'+
+   '<button class="btn" type="button" onclick="gkSave(this)">Save key</button>'+
+   '<button class="btn alt" type="button" onclick="gkTest(this)">Test it now</button>'+
    '<button class="btn alt" type="button" onclick="gkClose()">Close</button>'+
    '<div id="gkOut"></div></div>';
   document.body.appendChild(d);gkCheck();
 }
-function gkSave(){
+function gkSave(btn){
   var v=$('gkIn').value.trim();
   if(!v){$('gkOut').innerHTML='<div class="msg err">Paste the key first.</div>';return}
-  $('gkOut').innerHTML='<span class="sp"></span>';
-  google.script.run.withSuccessHandler(function(r){$('gkIn').value='';$('gkOut').innerHTML='<div class="msg ok">Saved. Tap Test it now to be sure it works.</div>';gkSetState(true)}).withFailureHandler(function(e){$('gkOut').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).adminSetGeminiKey(ADMIN_KEY,v);
+  var b=btn||document.querySelector('#sheet.gkS button.btn:not(.alt)');
+  if(window.btnBusy)btnBusy(b,true);
+  $('gkOut').innerHTML='';
+  google.script.run.withSuccessHandler(function(r){if(window.btnBusy)btnBusy(b,false);$('gkIn').value='';$('gkOut').innerHTML='<div class="msg ok">Saved. Tap Test it now to be sure it works.</div>';gkSetState(true)}).withFailureHandler(function(e){if(window.btnBusy)btnBusy(b,false);$('gkOut').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).adminSetGeminiKey(ADMIN_KEY,v);
 }
-function gkTest(){
-  $('gkOut').innerHTML='<span class="sp"></span> Sending a tiny test image...';
-  var b='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-  google.script.run.withSuccessHandler(function(r){$('gkOut').innerHTML='<div class="msg ok">The reader answered. It is working.</div>';gkSetState(true)}).withFailureHandler(function(e){$('gkOut').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';gkLamp('r','Not working')}).geminiKind(b,'image/png');
+function gkTest(btn){
+  var b=btn||document.querySelector('#sheet.gkS button[onclick*="gkTest"]');
+  if(window.btnBusy)btnBusy(b,true);
+  $('gkOut').innerHTML='<div class="msg info">Sending a tiny test image...</div>';
+  var b64='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  google.script.run.withSuccessHandler(function(r){if(window.btnBusy)btnBusy(b,false);$('gkOut').innerHTML='<div class="msg ok">The reader answered. It is working.</div>';gkSetState(true)}).withFailureHandler(function(e){if(window.btnBusy)btnBusy(b,false);$('gkOut').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>';gkLamp('r','Not working')}).geminiKind(b64,'image/png');
 }
 function iso(d,m,y){var M={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
   if(isNaN(m)){m=M[String(m).slice(0,3).toLowerCase()]}else m=+m;
@@ -6678,14 +6698,15 @@ function sendAdd(){
   hLog('add',p.name,p.lot);try{var _bn=String(p.by||'').split(' \u00b7 ')[0].trim();if(_bn)localStorage.setItem('who1',_bn)}catch(e){}
   var qe={id:'ad'+rid1(),ts:Date.now(),p:p,own:!!(ADMIN_KEY&&(IS_OWNER||ADMIN_NAME)),st:'q',msg:''};
   p.rid=qe.id;
-  $('aSend').disabled=true;$('aStatus').innerHTML='<div class="msg info"><span class="sp"></span>Saving on this phone...</div>';
+  if(window.btnBusy)btnBusy($('aSend'),true);else $('aSend').disabled=true;
+  $('aStatus').innerHTML='<div class="msg info">Saving on this phone...</div>';
   aqPut(qe).then(function(){
-    $('aSend').disabled=false;
+    if(window.btnBusy)btnBusy($('aSend'),false);else $('aSend').disabled=false;
     clearAddForm(false);
     $('aStatus').innerHTML='';
     aqPaint();aqRun();
   },function(err){
-    $('aSend').disabled=false;
+    if(window.btnBusy)btnBusy($('aSend'),false);else $('aSend').disabled=false;
     $('aStatus').innerHTML='<div class="msg err">Could not save this on the phone: '+esc((err&&err.message)||err)+'</div>';
   });
 }
@@ -6772,21 +6793,21 @@ function dryTable(sheet,row){
   return '<div class="card"><h3>'+esc(sheet)+'</h3><div class="kv">'+HEADS[key].map(function(hd,i){return '<b>'+esc(hd)+':</b> '+esc(row[i]||'')}).join('<br>')+'</div></div>';
 }
 function preview(){
-  if(!RV)return;$('rvPrev').disabled=true;$('rvDry').innerHTML='<div class="msg info"><span class="sp"></span>Building preview...</div>';$('rvGo').classList.add('hide');
+  if(!RV)return;if(window.btnBusy)btnBusy($('rvPrev'),true);else $('rvPrev').disabled=true;$('rvDry').innerHTML='<div class="msg info">Building preview...</div>';$('rvGo').classList.add('hide');
   google.script.run.withSuccessHandler(function(d){
-    $('rvPrev').disabled=false;
+    if(window.btnBusy)btnBusy($('rvPrev'),false);else $('rvPrev').disabled=false;
     $('rvDry').innerHTML='<div class="msg info">Dry run &mdash; nothing written yet. This is exactly what will be added ('+esc(d.txn)+'):</div>'+dryTable(d.addSheet,d.addRow)+dryTable(d.invSheet,d.invRow);
     $('rvGo').classList.remove('hide');
-  }).withFailureHandler(function(e){$('rvPrev').disabled=false;$('rvDry').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).adminRegister(ADMIN_KEY,RV.id,rvFields(),true);
+  }).withFailureHandler(function(e){if(window.btnBusy)btnBusy($('rvPrev'),false);else $('rvPrev').disabled=false;$('rvDry').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).adminRegister(ADMIN_KEY,RV.id,rvFields(),true);
 }
 function registerNow(){
   if(!RV)return;if(!confirm('Write this to the tracker now?'))return;
-  $('rvGo').disabled=true;$('rvGo').textContent='Registering...';
+  if(window.btnBusy)btnBusy($('rvGo'),true,'Registering...');else{$('rvGo').disabled=true;$('rvGo').textContent='Registering...'}
   google.script.run.withSuccessHandler(function(d){
-    $('rvGo').disabled=false;$('rvGo').textContent='Register in tracker';
+    if(window.btnBusy)btnBusy($('rvGo'),false);else{$('rvGo').disabled=false;$('rvGo').textContent='Register in tracker'}
     $('rvDry').innerHTML='<div class="msg ok">Registered as '+esc(d.txn)+' in '+esc(d.addSheet)+' and '+esc(d.invSheet)+'.'+(d.autoLinked&&d.autoLinked.length?' Waiting certificate linked: '+esc(d.autoLinked.join(', '))+'.':'')+'</div>';
     $('rvGo').classList.add('hide');RV=null;INV=null;
-  }).withFailureHandler(function(e){$('rvGo').disabled=false;$('rvGo').textContent='Register in tracker';$('rvDry').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).adminRegister(ADMIN_KEY,RV.id,rvFields(),false);
+  }).withFailureHandler(function(e){if(window.btnBusy)btnBusy($('rvGo'),false);else{$('rvGo').disabled=false;$('rvGo').textContent='Register in tracker'}$('rvDry').innerHTML='<div class="msg err">'+esc(e.message||e)+'</div>'}).adminRegister(ADMIN_KEY,RV.id,rvFields(),false);
 }
 function decide(id,d){google.script.run.withSuccessHandler(loadPending).withFailureHandler(function(e){alert(e.message||e)}).adminDecide(ADMIN_KEY,id,d)}
 </script>
@@ -7199,7 +7220,7 @@ function coaPendLoad(){var el=$('coaPend');if(!el)return;google.script.run.withS
 function coaDec(id,d){google.script.run.withSuccessHandler(function(){coaPendLoad();INV=null}).withFailureHandler(function(e){alert(e.message||e)}).coaDecide(ADMIN_KEY,id,d)}
 
 document.getElementById('aCoaBox').innerHTML=coaBlockHtml('a','Certificate (COA), optional');
-function addMode(m){var c=m==='c';$('aMat').classList.toggle('hide',c);$('aCert').classList.toggle('hide',!c);$('aSegM').classList.toggle('on',!c);$('aSegC').classList.toggle('on',c);
+function addMode(m){var c=m==='c';$('aMat').classList.toggle('hide',c);$('aCert').classList.toggle('hide',!c);$('aSegM').classList.toggle('on',!c);$('aSegC').classList.toggle('on',c);if(window.pillGlide)pillGlide($('aSeg'));
  if(c){$('cGo').textContent=(IS_OWNER&&ADMIN_KEY)?'Save certificate':'Send for approval';try{if(!$('cBy').value)$('cBy').value=localStorage.getItem('who1')||''}catch(e){}certWaitLoad()}}
 function certMsg(h){$('cSt').innerHTML=h}
 function sendCert(key,rt){
@@ -7212,8 +7233,8 @@ function sendCert(key,rt){
   var by=$('cBy').value.trim();try{var _cn=by.split(' \u00b7 ')[0].trim();if(_cn)localStorage.setItem('who1',_cn)}catch(e){}
   var p={rm:rm,lot:lot,name:$('cName').value.trim(),coa:pl,by:by,key:key||''};
   if(rt===true||(rt===undefined&&$('cCoaRT').checked))p.retest=true;
-  $('cGo').disabled=true;certMsg('<div class="msg info"><span class="sp"></span>Sending...</div>');
-  google.script.run.withSuccessHandler(function(x){$('cGo').disabled=false;certDone(x)}).withFailureHandler(function(e){$('cGo').disabled=false;certMsg('<div class="msg err">'+esc(e.message||e)+'</div>')}).submitCertificate(ADMIN_KEY||'',p)}
+  if(window.btnBusy)btnBusy($('cGo'),true);else $('cGo').disabled=true;certMsg('<div class="msg info">Sending...</div>');
+  google.script.run.withSuccessHandler(function(x){if(window.btnBusy)btnBusy($('cGo'),false);else $('cGo').disabled=false;certDone(x)}).withFailureHandler(function(e){if(window.btnBusy)btnBusy($('cGo'),false);else $('cGo').disabled=false;certMsg('<div class="msg err">'+esc(e.message||e)+'</div>')}).submitCertificate(ADMIN_KEY||'',p)}
 function certDone(x){
   if(!x){certMsg('<div class="msg err">No answer. Try again.</div>');return}
   if(x.state==='ask_retest'){certMsg('<div class="msg info">'+esc(x.name)+' ('+esc(x.lot)+') already has a COA. Is this a retest certificate?</div><div class="row"><button class="btn" onclick="sendCert(\''+esc(x.key)+'\',true)">Yes, retest</button><button class="btn alt" onclick="certMsg(\'\')">No, cancel</button></div>');return}
@@ -7227,9 +7248,9 @@ function certDone(x){
 function certWaitLoad(){var el=$('cWait');if(!el)return;if(!(IS_OWNER&&ADMIN_KEY)){el.innerHTML='';return}
   google.script.run.withSuccessHandler(function(l){el.innerHTML=l.length?'<h3 style="margin:22px 2px 8px">Waiting for their material ('+l.length+')</h3>'+l.map(function(r){
     var b=r.status==='CHECK'?'<button class="btn" onclick="certAct(\''+r.id+'\',\'RETEST\')">Add as retest</button>':'<button class="btn alt" onclick="certAct(\''+r.id+'\',\'RETRY\')">Check again</button>';
-    return '<div class="card in"><h3>'+esc(r.name||r.rm||r.lot)+(r.retest?' <small>(retest)</small>':'')+'</h3><div class="kv">'+(r.rm?'RM: <b>'+esc(r.rm)+'</b><br>':'')+(r.lot?'Lot: <b>'+esc(r.lot)+'</b><br>':'')+esc(r.at)+(r.by?' &middot; '+esc(r.by):'')+(r.note?'<br>'+esc(r.note):'')+'<br><a href="'+esc(r.file)+'" target="_blank">open the PDF</a></div><div class="row">'+b+'<button class="btn alt" onclick="certAct(\''+r.id+'\',\'REMOVE\')">Remove</button></div></div>'}).join(''):''
+    return '<div class="card in"><h3>'+esc(r.name||r.rm||r.lot)+(r.retest?' <small>(retest)</small>':'')+'</h3><div class="kv">'+(r.rm?'RM: <b>'+esc(r.rm)+'</b><br>':'')+(r.lot?'Lot: <b>'+esc(r.lot)+'</b><br>':'')+esc(r.at)+(r.by?' &middot; '+esc(r.by):'')+(r.note?'<br>'+esc(r.note):'')+'<br><a href="'+esc(r.file)+'" target="_blank">open the PDF</a></div><div class="row">'+b+'<button class="btn alt" data-hold="Hold to remove" onclick="certAct(\''+r.id+'\',\'REMOVE\')">Remove</button></div></div>'}).join(''):''
   }).withFailureHandler(function(){}).coaWaitList(ADMIN_KEY)}
-function certAct(id,a){if(a==='REMOVE'&&!confirm('Remove this waiting certificate?'))return;
+function certAct(id,a){if(a==='REMOVE'&&!window.__holdOk&&!confirm('Remove this waiting certificate?'))return;
   google.script.run.withSuccessHandler(function(r){if(a==='RETEST'||a==='RETRY')certMsg(r==='linked'?'<div class="msg ok">Linked.</div>':'<div class="msg info">Still waiting for the material.</div>');INV=null;certWaitLoad()}).withFailureHandler(function(e){alert(e.message||e)}).coaWaitDecide(ADMIN_KEY,id,a)}
 document.getElementById('cCoaBox').innerHTML=coaBlockHtml('c','Certificate (COA)');document.getElementById('smBtn').querySelector('.ibt').innerHTML=CAMSVG+'Scan label or certificate';document.getElementById('smBtnF').querySelector('.ibt').innerHTML=LINKSVG+'Files';document.getElementById('smBtnG').querySelector('.ibt').innerHTML='<svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>Gallery';
 var SMART_F=[],SMART_K='';
@@ -7306,14 +7327,14 @@ document.addEventListener('dragenter',function(e){if(!hasF(e))return;e.preventDe
 document.addEventListener('dragover',function(e){if(!hasF(e))return;e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect=onAdd()?'copy':'none'});
 document.addEventListener('dragleave',function(e){if(!hasF(e))return;if(onAdd()){dc--;if(dc<=0)off()}});
 document.addEventListener('drop',function(e){if(!hasF(e))return;e.preventDefault();off();if(!onAdd())return;var fl=[].slice.call(e.dataTransfer.files||[]);if(fl.length)smartScan({files:fl,value:''})})})();
-function atTog(f){var w=$('atw'),on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);$('atBtn').setAttribute('aria-expanded',on)}
-function at3Tog(f){var w=$('atw3');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;if(on&&window.__ci!=null)shPrep(window.__ci);w.classList.toggle('on',on);var b=$('atBtn3');if(b)b.setAttribute('aria-expanded',on)}
+function atTog(f){var w=$('atw'),on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);var b=$('atBtn');if(b)b.setAttribute('aria-expanded',on);if(on&&window.applyOriginPop)applyOriginPop(w.querySelector('.atm'),b)}
+function at3Tog(f){var w=$('atw3');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;if(on&&window.__ci!=null)shPrep(window.__ci);w.classList.toggle('on',on);var b=$('atBtn3');if(b)b.setAttribute('aria-expanded',on);if(on&&window.applyOriginPop)applyOriginPop(w.querySelector('.atm'),b)}
 function shareOther(i){shareFull(i,'other')}
 function atPick(id){atTog(false);document.getElementById(id).click()}
 document.addEventListener('click',function(e){if(!e.target.closest('#atw'))atTog(false);if(!e.target.closest('#atw2'))at2Tog(false);if(!e.target.closest('#atw3'))at3Tog(false);if(!e.target.closest('#cvH'))cvTog(false)});
-function at2Tog(f){var w=$('atw2');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);$('atBtn2').setAttribute('aria-expanded',on)}
+function at2Tog(f){var w=$('atw2');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);var b=$('atBtn2');if(b)b.setAttribute('aria-expanded',on);if(on&&window.applyOriginPop)applyOriginPop(w.querySelector('.atm'),b)}
 function at2Pick(id){at2Tog(false);document.getElementById(id).click()}
-function at4Tog(f){var w=$('atw4');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);var b=$('atBtn4');if(b)b.setAttribute('aria-expanded',on)}
+function at4Tog(f){var w=$('atw4');if(!w)return;var on=f===undefined?!w.classList.contains('on'):f;w.classList.toggle('on',on);var b=$('atBtn4');if(b)b.setAttribute('aria-expanded',on);if(on&&window.applyOriginPop)applyOriginPop(w.querySelector('.atm'),b)}
 function at4Pick(id){at4Tog(false);document.getElementById(id).click()}
 function dkMode(){try{return localStorage.getItem('dk')||'l'}catch(e){return 'l'}}
 function thLum(h){var c=[1,3,5].map(function(i){var v=parseInt(h.substr(i,2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
@@ -7596,14 +7617,14 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
   var MODE='off';
   function ak(){return(typeof ADMIN_KEY!=='undefined'&&ADMIN_KEY)||accKey()}
   function paintMode(){var sw=$('usrSw');if(!sw)return;sw.setAttribute('aria-checked',MODE==='on'?'true':'false');$('usrMode').textContent=MODE==='on'?'On. Only approved people can use the app.':'Off. Everyone can use the app.'}
-  function card(u){var b=u.status==='pending'?'<button class="go" onclick="event.stopPropagation();usrAct(\''+u.id+'\',\'approve\')">Approve</button><button class="no" onclick="event.stopPropagation();usrAct(\''+u.id+'\',\'remove\')">Reject</button>':u.status==='removed'?'<button class="go" onclick="event.stopPropagation();usrAct(\''+u.id+'\',\'restore\')">Restore</button>':'';
+  function card(u){var b=u.status==='pending'?'<button class="go" onclick="event.stopPropagation();usrAct(\''+u.id+'\',\'approve\')">Approve</button><button class="no" data-hold="Hold to reject" onclick="event.stopPropagation();usrAct(\''+u.id+'\',\'remove\')">Reject</button>':u.status==='removed'?'<button class="go" onclick="event.stopPropagation();usrAct(\''+u.id+'\',\'restore\')">Restore</button>':'';
     var lab={pending:'Pending',approved:'Approved',removed:'Removed'}[u.status]||u.status;
     return '<div class="ucd" role="button" tabindex="0" onclick="uaTap(\''+u.id+'\')"><div class="un">'+E(u.name)+(u.co?' <span class="cot">Co-admin</span>':'')+'</div><div class="ue">'+E(u.email)+'</div><div class="ut"><span class="us '+E(u.status)+'">'+lab+'</span><span>'+E(u.at)+'</span></div>'+(u.note&&u.status==='pending'?'<div class="un2">'+E(u.note)+'</div>':'')+(b?'<div class="ub">'+b+'</div>':'')+'</div>'}
   window.usrLoad=function(){return load()};
   window.uaTap=function(id){var u=(window.USERS||[]).filter(function(x){return x.id===id})[0];if(!u)return;
     var d=document.createElement('div');d.id='sheet';
     d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>'+E(u.name)+(u.co?' <span class="cot">Co-admin</span>':'')+'</h3><p class="muted" style="margin:0 0 8px">'+E(u.email)+'</p>'
-     +(u.status==='approved'?(u.co?'<button class="btn" onclick="uaCo(\''+id+'\',0)">Remove co-admin</button>':'<button class="btn" onclick="uaCo(\''+id+'\',1)">Make co-admin</button><p class="muted" style="font-size:12px;margin:2px 0 8px">A co-admin can approve what people add. Not settings.</p>')+'<button class="btn alt" onclick="closeSheet();usrAct(\''+id+'\',\'remove\')">Remove access</button>'
+     +(u.status==='approved'?(u.co?'<button class="btn" onclick="uaCo(\''+id+'\',0)">Remove co-admin</button>':'<button class="btn" onclick="uaCo(\''+id+'\',1)">Make co-admin</button><p class="muted" style="font-size:12px;margin:2px 0 8px">A co-admin can approve what people add. Not settings.</p>')+'<button class="btn alt" data-hold="Hold to remove" onclick="closeSheet();usrAct(\''+id+'\',\'remove\')">Remove access</button>'
        :u.status==='pending'?'<p class="muted">Approve this person first, then you can make them co-admin.</p>':'<button class="btn" onclick="closeSheet();usrAct(\''+id+'\',\'restore\')">Restore access</button>')
      +'<button class="btn alt" onclick="closeSheet()">Cancel</button></div>';
     document.body.appendChild(d)};
@@ -7612,7 +7633,7 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
     $('usrList').innerHTML=l.length?l.map(card).join(''):'<div class="muted" style="font-size:13px;padding:8px 2px">No users yet. People appear here after they open the app and ask for access.</div>'}
   function load(){return apiCall('accessList',[ak()]).then(render,function(e){var x=$('usrList');if(x)x.innerHTML='<div class="msg err">'+E(e.message||e)+'</div>'})}
   window.usrOpen=function(){var d=$('admD');if(d)d.open=true;load();var b=$('usrBox');if(b)setTimeout(function(){b.scrollIntoView({behavior:'smooth',block:'start'})},60)};
-  window.usrAct=function(id,dec){if(dec==='remove'&&!confirm('Remove this person? They lose access right away.'))return;apiCall('accessDecide',[ak(),id,dec]).then(load,function(e){alert(e.message||e)})};
+  window.usrAct=function(id,dec){if(dec==='remove'&&!window.__holdOk&&!confirm('Remove this person? They lose access right away.'))return;apiCall('accessDecide',[ak(),id,dec]).then(load,function(e){alert(e.message||e)})};
   window.pplAdd=function(){
     var b=$('pplGo'), out=$('pplOut');
     var f={ name:String(($('pplName')||{}).value||'').trim(),
@@ -7623,15 +7644,15 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
     out.innerHTML='';
     if(f.name.length<2){ out.innerHTML='<div class="msg err">Enter their name.</div>'; return }
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email)){ out.innerHTML='<div class="msg err">Enter a valid email.</div>'; return }
-    b.disabled=true; b.textContent='Adding...';
+    if(window.btnBusy) btnBusy(b,true,'Adding...'); else { b.disabled=true; b.textContent='Adding...'; }
     apiCall('userAdd',[ak(),f]).then(function(r){
-      b.disabled=false; b.textContent='Add and get a code';
+      if(window.btnBusy) btnBusy(b,false); else { b.disabled=false; b.textContent='Add and get a code'; }
       if(!r||!r.code){ out.innerHTML='<div class="msg err">No code came back. Try again.</div>'; return }
       out.innerHTML='<div class="msg info" style="margin:0"><b>Code for '+E(f.name)+'</b><div style="font-size:24px;letter-spacing:2px;font-weight:700;margin:8px 0 4px" id="pplCode">'+E(r.code)+'</div><div style="font-size:12.5px">Shown once. Write it down or hand it over now. It works for seven days.</div></div>';
       try{ $('pplName').value=''; $('pplEmail').value=''; $('pplTitle').value=''; $('pplDept').value='' }catch(e){}
       if(window.usrLoad) usrLoad();
     },function(e){
-      b.disabled=false; b.textContent='Add and get a code';
+      if(window.btnBusy) btnBusy(b,false); else { b.disabled=false; b.textContent='Add and get a code'; }
       out.innerHTML='<div class="msg err">'+E(String((e&&e.message)||e).replace(/^Error: /,''))+'</div>';
     });
   };
@@ -7663,6 +7684,7 @@ function setOpen(k,noPush,noAnim){
   if(k==='qa')loadTakes()
   if(k==='ua'){if(window.usrLoad)usrLoad();coLoad()}
   if(k==='ct')ctRender();if(k==='rk')gkCheck();
+  if(k==='ap'&&window.thSyncSwatch)thSyncSwatch();
 }
 function setBack(){if(PD>0)history.back();else setClose()}
 function setClose(keep){
@@ -8410,13 +8432,13 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
  if(hd){b.onclick=function(){pfOpen()};hd.insertBefore(b,hd.firstChild);syncBtn()}
  var MK='<svg viewBox="0 0 70.55 15.16" role="img" aria-label="Utopia" focusable="false"><path d="M6.144 -0.001L68.339 -0.001C69.721 -0.001 70.549 1.139 70.169 2.555L67.579 12.603C67.233 14.02 65.784 15.159 64.401 15.159L2.208 15.159C0.826 15.159 -0.002 14.02 0.342 12.603L2.967 2.555C3.312 1.139 4.763 -0.001 6.144 -0.001 M27.141 5.04L27.659 3.036L27.141 3.036L17.714 3.036L17.023 5.697L16.953 5.868L17.023 5.836L17.61 5.351L20.096 5.351L18.438 11.532C18.266 11.809 18.093 12.016 17.92 12.189L23.065 12.189L23.031 12.155C22.928 11.982 22.86 11.775 22.824 11.602L24.516 5.351L26.416 5.386L26.934 5.8L27.141 5.04 M17.057 3.037L17.023 3.037L16.816 3.037L12.222 3.037L11.912 3.037C12.015 3.28 12.119 3.451 12.153 3.66L10.531 9.563C10.219 10.739 8.354 10.946 8.286 9.945C8.252 9.875 8.252 9.806 8.252 9.736L9.874 3.728C9.908 3.555 10.047 3.451 10.115 3.348C10.219 3.21 10.289 3.141 10.392 3.037L10.219 3.037L5.661 3.037L5.247 3.037C5.384 3.28 5.454 3.451 5.488 3.66L3.589 10.634C3.45 11.498 4.005 12.189 4.867 12.189L4.901 12.189L12.603 12.189C13.397 12.189 14.225 11.635 14.605 10.841L16.539 3.728C16.574 3.555 16.677 3.451 16.78 3.348C16.85 3.244 16.92 3.141 17.023 3.071C17.023 3.071 17.057 3.071 17.057 3.037 M62.019 9.668L60.085 9.668L61.329 5.075L62.019 6.319L63.953 9.668L62.019 9.668M63.02 3.038L62.019 3.038L61.605 3.038L57.047 3.038C57.184 3.245 57.254 3.452 57.288 3.66L57.011 4.73L55.7 9.495L55.146 11.533C55.009 11.81 54.836 12.016 54.663 12.19L55.7 12.19L58.532 12.19L59.947 12.19L59.636 11.879C59.601 11.81 59.567 11.706 59.567 11.636L59.808 10.773L62.019 10.773L64.539 10.773L66.543 14.262C67.026 13.812 67.406 13.26 67.578 12.603L67.855 11.533L63.02 3.038 M55.7 5.697L56.253 3.729C56.287 3.556 56.39 3.452 56.494 3.349C56.564 3.211 56.667 3.141 56.771 3.038L55.7 3.038L51.624 3.038C51.729 3.279 51.831 3.452 51.867 3.661L49.934 10.739L49.725 11.534C49.552 11.809 49.415 12.016 49.208 12.189L49.934 12.189L54.353 12.189L54.353 12.155C54.215 11.982 54.146 11.775 54.111 11.602L55.7 5.697 M35.083 5.214L33.805 9.979C33.736 10.187 33.529 10.359 33.322 10.359L33.011 10.359L31.216 10.359C31.007 10.359 30.87 10.187 30.939 9.979L32.217 5.214C32.285 5.007 32.492 4.834 32.665 4.834L33.011 4.834L34.806 4.834C35.014 4.834 35.117 5.007 35.083 5.214M39.366 4.489C39.539 3.797 39.261 3.245 38.709 3.072C38.57 3.038 38.433 3.003 38.295 3.003L33.011 3.003L30.179 3.003C29.351 3.003 28.521 3.66 28.314 4.489L27.14 8.908L26.656 10.739C26.485 11.29 26.692 11.81 27.14 12.052C27.313 12.12 27.486 12.19 27.727 12.19L33.011 12.19L35.843 12.19C36.637 12.19 37.501 11.533 37.708 10.739L38.709 7.009L39.366 4.489 M47.619 4.73L46.514 8.736C46.479 8.943 46.272 9.081 46.1 9.081L45.651 9.081L43.959 9.081C43.752 9.081 43.613 8.943 43.682 8.736L44.787 4.73C44.821 4.523 45.028 4.35 45.201 4.35L45.651 4.35L47.343 4.35C47.55 4.35 47.689 4.523 47.619 4.73M49.932 7.043L50.624 4.489C50.796 3.798 50.485 3.279 49.932 3.106C49.83 3.072 49.691 3.038 49.553 3.038L45.651 3.038L40.402 3.038L40.367 3.038C40.506 3.279 40.574 3.452 40.609 3.659L38.709 10.739L38.468 11.533C38.329 11.775 38.157 11.982 38.02 12.154L37.984 12.189L38.709 12.189L43.095 12.189L43.095 12.154C42.991 11.982 42.888 11.775 42.888 11.602L43.199 10.394C43.37 10.496 43.579 10.565 43.82 10.565L45.651 10.565L47.55 10.565C48.344 10.565 49.207 9.91 49.416 9.081L49.932 7.043" fill="currentColor" fill-rule="evenodd"/></svg>';
  var mk=E('span',{id:'utMark'});mk.innerHTML=MK;hd.appendChild(mk);
- var sh=E('div',{id:'pfSh'});sh.innerHTML='<div id="pfScrim" onclick="pfClose()"></div><div id="pfCard"><h3>My details</h3><div id="pfWho"><span id="pfWhoTxt"></span><button type="button" id="pfOut" onclick="pfSignOut()">Sign out</button></div><p>Saved on this phone only. Your name fills itself in on Add, Take and Certificate, and these details go with everything you send.</p><label for="pfN">Name</label><input id="pfN" autocomplete="name" placeholder="Your name"><label for="pfE">Email</label><input id="pfE" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com"><label for="pfP">WhatsApp number</label><input id="pfP" type="tel" inputmode="tel" autocomplete="tel" placeholder="+20 101 510 9732"><div id="pfPrev"></div><div id="pfMsg"></div><div class="pfrow"><button class="btn" type="button" onclick="pfSave()">Save</button><button class="btn alt" type="button" onclick="pfClose()">Close</button></div></div>';
+ var sh=E('div',{id:'pfSh'});sh.innerHTML='<div id="pfScrim" onclick="pfClose()"></div><div id="pfCard"><h3>My details</h3><div id="pfWho"><span id="pfWhoTxt"></span><button type="button" id="pfOut" data-hold="Hold to sign out" onclick="pfSignOut()">Sign out</button></div><p>Saved on this phone only. Your name fills itself in on Add, Take and Certificate, and these details go with everything you send.</p><label for="pfN">Name</label><input id="pfN" autocomplete="name" placeholder="Your name"><label for="pfE">Email</label><input id="pfE" type="email" inputmode="email" autocomplete="email" placeholder="you@company.com"><label for="pfP">WhatsApp number</label><input id="pfP" type="tel" inputmode="tel" autocomplete="tel" placeholder="+20 101 510 9732"><div id="pfPrev"></div><div id="pfMsg"></div><div class="pfrow"><button class="btn" type="button" onclick="pfSave()">Save</button><button class="btn alt" type="button" onclick="pfClose()">Close</button></div></div>';
  document.body.appendChild(sh);
  function prev(){var n=document.getElementById('pfN'),o=document.getElementById('pfPrev');
    var r=cleanName(n?n.value:'');
    o.textContent=r?'Fills Your name as: '+r:''}
  window.pfSignOut=function(){
-   if(!confirm('Sign out on this phone? You will need to sign in or request access again.'))return;
+   if(!window.__holdOk&&!confirm('Sign out on this phone? You will need to sign in or request access again.'))return;
    try{['at','atName','atEmail','wk','who1','whoEmail','whoPhone'].forEach(function(k){localStorage.removeItem(k)})}catch(e){}
    location.replace(location.pathname);
  };
@@ -8429,7 +8451,8 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
      var txt=n?('Signed in as '+n+(role?' ('+role+')':'')):(role?('Signed in as '+role):'Signed in');
      if(n||tok||role){wt.textContent=txt;wh.classList.add('on')}else{wh.classList.remove('on')}
    }
-   document.getElementById('pfMsg').textContent='';prev();document.getElementById('pfSh').classList.add('on')
+   document.getElementById('pfMsg').textContent='';prev();document.getElementById('pfSh').classList.add('on');
+   if(window.applyOriginPop)applyOriginPop(document.getElementById('pfCard'),document.getElementById('pfBtn'));
  };
  window.pfClose=function(){document.getElementById('pfSh').classList.remove('on')};
  window.pfSave=function(){var n=document.getElementById('pfN').value.trim(),e=document.getElementById('pfE').value.trim(),p=document.getElementById('pfP').value.trim(),m=document.getElementById('pfMsg');
@@ -8541,8 +8564,9 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
  function csNum(r){var s=String((r&&r.rm)||'');var m=/(\d{3,8})/.exec(s);return m?parseInt(m[1],10):-1;}
  function paint(q,rows){
    var o=document.getElementById('csOut');if(!o)return;
-   if(!q){o.innerHTML='<div class="csEmpty">Type a material or a product name.</div>';return}
-   if(!rows.length){o.innerHTML='<div class="csEmpty">No file matches that name.</div>';try{csSuggest(q)}catch(e){}return}
+   var hadSk=!!o.querySelector('.sk-list');
+   if(!q){o.innerHTML='<div class="csEmpty">Type a material or a product name.</div>';if(hadSk&&window.skelFade)skelFade(o);return}
+   if(!rows.length){o.innerHTML='<div class="csEmpty">No file matches that name.</div>';if(hadSk&&window.skelFade)skelFade(o);try{csSuggest(q)}catch(e){}return}
    if(CSK==='COA'){rows=rows.slice().sort(function(a,b){var x=csNum(a),y=csNum(b);return x===y?0:(y-x)});}
    else{rows=rows.slice().sort(function(a,b){return String(a.material||a.name||'').localeCompare(String(b.material||b.name||''),undefined,{sensitivity:'base',numeric:true})});}
    var h='<div class="csCount">'+rows.length+(rows.length===1?' file':' files')+'</div>';
@@ -8557,8 +8581,9 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
       +'<span class="csAct"><button class="csOpen" type="button" onclick="event.stopPropagation();csOpenFile(\''+r.id+'\',this)">Open</button>'
       +'<button class="csDl" type="button" aria-label="Download" title="Download" onclick="event.stopPropagation();csDlFile(\''+r.id+'\',this)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19h14"/></svg></button></span></div>';}
    o.innerHTML=h;
+   if(hadSk&&window.skelFade)skelFade(o);
  }
- window.csKind=function(k){CSK=k;document.getElementById('csCoa').classList.toggle('on',k==='COA');document.getElementById('csSpec').classList.toggle('on',k==='Spec');var m=document.getElementById('csMoa');if(m)m.classList.toggle('on',k==='MOA');csRun()};
+ window.csKind=function(k){CSK=k;document.getElementById('csCoa').classList.toggle('on',k==='COA');document.getElementById('csSpec').classList.toggle('on',k==='Spec');var m=document.getElementById('csMoa');if(m)m.classList.toggle('on',k==='MOA');if(window.pillGlide)pillGlide(document.querySelector('#certs .csSeg'));csRun()};
  window.csQueue=function(){clearTimeout(CST);CST=setTimeout(csRun,170)};
  var CSREQ=0;
  function paintFail(q){
@@ -8571,7 +8596,7 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
   if(typeof apiCall!=='function'){paintFail(q);return}
   var pv=(typeof window.__csPreview==='function')?window.__csPreview(q,CSK):null;
   if(pv&&pv.rows&&(pv.exact||pv.rows.length)){paint(q,pv.rows)}
-  else{var o0=document.getElementById('csOut');if(o0)o0.innerHTML='<div class="csEmpty"><span class="sp"></span>&nbsp;Searching&hellip;</div>'}
+  else{var o0=document.getElementById('csOut');if(o0)o0.innerHTML=window.skelHTML?skelHTML('cert',4):'<div class="csEmpty"><span class="sp"></span>&nbsp;Searching&hellip;</div>'}
   var k=++CSREQ,done=false;
   var wd=setTimeout(function(){if(k===CSREQ&&!done){done=true;paintFail(q)}},15000);
   apiCall('coaSearch',[q,CSK]).then(function(r){if(k!==CSREQ||done)return;done=true;clearTimeout(wd);paint(q,r||[])},function(){if(k!==CSREQ||done)return;done=true;clearTimeout(wd);if(!pv||!pv.rows||!pv.rows.length)paintFail(q)});
@@ -8580,11 +8605,11 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
    if(!f||!f.b64)throw new Error('This file could not be read.');
    return {f:f,bytes:Uint8Array.from(atob(f.b64),function(c){return c.charCodeAt(0)})};});}
  window.csOpenFile=function(id,btn,qc,key,noRetry){
-   if(!id)return;var old=btn?btn.textContent:'';if(btn){btn.textContent='Opening...';btn.disabled=true}
+   if(!id)return;var old=btn?btn.textContent:'';if(btn){if(window.btnBusy)btnBusy(btn,true,'Opening...');else{btn.textContent='Opening...';btn.disabled=true}}
    csGet(id).then(function(x){
      var nm=(x.f&&x.f.name)||'';
      coaGuard(key||'',x.bytes,nm,qc||'').then(function(g){
-       if(btn){btn.textContent=old;btn.disabled=false}
+       if(btn){if(window.btnBusy)btnBusy(btn,false);else{btn.textContent=old;btn.disabled=false}}
        if(!g.ok){
          if(noRetry)return coaRefuse(key,g);
          coaResolveRetry(key||'',g,function(fid,want){
@@ -8597,17 +8622,17 @@ if(window.__roleReady)window.__roleReady.then(function(){setTimeout(poll,900)});
        var url=URL.createObjectURL(new Blob([x.bytes],{type:x.f.mime||'application/pdf'}));
        if(typeof coaView==='function'){coaView(x.f,x.bytes,url,'',id)}else{window.open(url,'_blank')}
      });
-   },function(e){if(btn){btn.textContent=old;btn.disabled=false}alert((e&&e.message)||'This file could not be opened.')});
+   },function(e){if(btn){if(window.btnBusy)btnBusy(btn,false);else{btn.textContent=old;btn.disabled=false}}alert((e&&e.message)||'This file could not be opened.')});
  };
  window.csDlFile=function(id,btn){
-   if(!id)return;if(btn)btn.disabled=true;
+   if(!id)return;if(btn){if(window.btnBusy)btnBusy(btn,true);else btn.disabled=true}
    csGet(id).then(function(x){
-     if(btn)btn.disabled=false;
+     if(btn){if(window.btnBusy)btnBusy(btn,false);else btn.disabled=false}
      if(typeof coaSave==='function'){coaSave(x.f,x.bytes);return}
      var url=URL.createObjectURL(new Blob([x.bytes],{type:x.f.mime||'application/pdf'}));
      var a=document.createElement('a');a.href=url;a.download=x.f.name||'file.pdf';document.body.appendChild(a);a.click();
      setTimeout(function(){a.remove();URL.revokeObjectURL(url)},4000);
-   },function(e){if(btn)btn.disabled=false;alert((e&&e.message)||'This file could not be downloaded.')});
+   },function(e){if(btn){if(window.btnBusy)btnBusy(btn,false);else btn.disabled=false}alert((e&&e.message)||'This file could not be downloaded.')});
  };
  var __go=window.go||go;
  window.go=function(v,nh){__go(v,nh);if(v==='certs'){setTimeout(function(){var i=document.getElementById('cq');if(i&&!i.value)i.focus()},260)}};
@@ -9530,4 +9555,343 @@ html.dk #lbdPop .lbdrow:hover,html.dk #lbdPop .lbdrow.on{background:rgba(255,95,
 #lbdPop .lbdrow b{font-weight:650}
 #lbdPop .lbdrow .chv{color:var(--ac,#de0606);font-size:15px;line-height:1}
 </style>
+<style id="mmCss">
+/* 1. Toggle squash */
+[role="switch"],.usrsw{transition:background-color 180ms ease,transform 190ms cubic-bezier(.34,1.56,.64,1);transform-origin:center center}
+[role="switch"]:active,.usrsw:active,[role="switch"].sw-press,.usrsw.sw-press{transform:scale(1.06,.9);transition-duration:90ms;transition-timing-function:ease-out}
+[role="switch"].sw-pop,.usrsw.sw-pop{animation:mmSwPop 190ms cubic-bezier(.22,1,.36,1)}
+@keyframes mmSwPop{0%{transform:scale(1.06,.9)}55%{transform:scale(.97,1.05)}100%{transform:scale(1,1)}}
+[role="switch"]>span,.usrsw span{transition:transform 200ms cubic-bezier(.34,1.35,.64,1);transform-origin:left center}
+[role="switch"][aria-checked="true"]>span,.usrsw[aria-checked="true"] span{transform-origin:right center}
+[role="switch"]:active>span,.usrsw:active span,[role="switch"].sw-press>span,.usrsw.sw-press span{transform:scaleX(1.16) scaleY(.94)}
+[role="switch"][aria-checked="true"]:active>span,.usrsw[aria-checked="true"]:active span,[role="switch"][aria-checked="true"].sw-press>span,.usrsw[aria-checked="true"].sw-press span{transform:translateX(22px) scaleX(1.16) scaleY(.94)}
+
+/* 2. Hold to confirm */
+[data-hold]{position:relative!important;overflow:hidden!important;user-select:none;-webkit-user-select:none}
+[data-hold]::before{content:"";position:absolute;inset:0;background:rgba(217,69,69,.24);transform-origin:left center;transform:scaleX(0);pointer-events:none;z-index:0}
+[data-hold].hld-on::before{transform:scaleX(1);transition:transform 550ms linear}
+[data-hold].hld-on{border-color:#d94545!important;color:#b91c1c!important}
+html.dk [data-hold].hld-on{color:#fca5a5!important}
+
+/* 3. Magnetic primary buttons (fine pointer + hover only) */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .btn:not(.alt){translate:var(--mgx,0px) var(--mgy,0px);transition:translate 180ms cubic-bezier(.22,1,.36,1),transform .2s var(--mo),box-shadow .2s var(--mo-out),opacity .18s var(--mo-out),background .18s}
+  .btn:not(.alt).mg-on{transition:translate 80ms ease-out,transform .2s var(--mo),box-shadow .2s var(--mo-out),opacity .18s var(--mo-out),background .18s}
+  .btn:not(.alt):disabled,.btn:not(.alt).btn-busy{translate:0px 0px!important}
+}
+
+/* 4. Tap pill glide */
+#lbSheet,#lbPf,.thm,.seg,.csSeg,.ctseg{position:relative}
+#lbSheet>button,#lbPf>button,.seg>button,.csSeg>button,.ctseg>button{position:relative;z-index:1}
+.pg-pill{position:absolute;top:0;left:0;pointer-events:none;z-index:0;border-radius:10px;background:#ED1B2C;opacity:0;transition:transform 190ms cubic-bezier(.22,1,.36,1),width 190ms cubic-bezier(.22,1,.36,1),height 190ms cubic-bezier(.22,1,.36,1),opacity 140ms ease;will-change:transform,width,height}
+.pg-pill.pg-snap{transition:none!important}
+.lbsheet.pg-has>button.on{background:transparent!important;border-color:transparent!important;color:#fff!important}
+.thm.pg-has .pg-pill{z-index:2;border-radius:999px;background:transparent;box-shadow:0 0 0 2.5px var(--sf,#fff),0 0 0 4.5px var(--ink,#111)}
+.csSeg.pg-has .pg-pill{background:var(--ac);border-radius:11px}
+.csSeg.pg-has>button.on{background:transparent!important}
+.seg.pg-has .pg-pill{background:#fff;border-radius:11px;box-shadow:0 2px 8px #0000001a}
+html.dk .seg.pg-has .pg-pill{background:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 #ffffff1a}
+.seg.pg-has>button.on{background:transparent!important;box-shadow:none!important}
+.ctseg.pg-has .pg-pill{background:var(--ac);border-radius:14px}
+.ctseg.pg-has>button.on{background:transparent!important;border-color:transparent!important}
+
+/* 5. Skeleton handoff */
+.sk-list{display:flex;flex-direction:column;gap:10px}
+.sk-card,.sk-row{background:var(--sf,#fff);border:1px solid var(--bd,#e5e7eb);border-radius:16px;padding:14px 16px}
+.sk-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px}
+.sk-crow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--bd,#e5e7eb)}
+.sk-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.sk-bar{position:relative;overflow:hidden;height:12px;border-radius:8px;background:var(--sf2,rgba(128,128,128,.16))}
+.sk-bar.t{height:16px}
+.sk-bar.p{width:54px;height:34px;border-radius:10px;flex:none}
+.sk-bar.sq{width:34px;height:34px;border-radius:10px;flex:none}
+.sk-bar.ch{width:10px;height:16px;border-radius:4px;flex:none}
+.sk-bar::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:mmSkSw 1.2s ease-in-out infinite}
+html.dk .sk-bar{background:rgba(255,255,255,.09)}
+html.dk .sk-bar::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent)}
+@keyframes mmSkSw{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.sk-fade{animation:mmSkFade 180ms ease-out both}
+@keyframes mmSkFade{from{opacity:0}to{opacity:1}}
+
+/* 6. Button to progress */
+.btn-busy{position:relative!important;overflow:hidden!important;pointer-events:none}
+.btn-busy::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.32) 45%,transparent 90%);transform:translateX(-100%);animation:mmBtnProg 1.05s cubic-bezier(.4,0,.2,1) infinite;pointer-events:none}
+.btn.alt.btn-busy::after,.csOpen.btn-busy::after,.csDl.btn-busy::after,.setrow.btn-busy::after{background:linear-gradient(90deg,transparent 0%,var(--acs2,rgba(222,6,6,.22)) 45%,transparent 90%)}
+@keyframes mmBtnProg{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* 7. Origin aware menu */
+.ori-pop{animation:mmOriPop 180ms cubic-bezier(.22,1,.36,1) both!important}
+@keyframes mmOriPop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+
+/* 8. Search expand */
+.sbox .in:has(input[type="search"]),input#mcQ{transition:transform 180ms cubic-bezier(.22,1,.36,1);transform-origin:center center}
+#check:not(.smi) .sbox .in:has(input[type="search"]):focus-within,#certs .sbox .in:has(input[type="search"]):focus-within,#plw .sbox .in:has(input[type="search"]):focus-within,#pkw .sbox .in:has(input[type="search"]):focus-within,input#mcQ:focus{transform:scale(1.018)}
+
+/* Reduced motion */
+@media (prefers-reduced-motion:reduce){
+  [role="switch"],.usrsw,[role="switch"]>span,.usrsw span{transition:none!important;animation:none!important}
+  [role="switch"]:active,.usrsw:active,[role="switch"].sw-press,.usrsw.sw-press,[role="switch"].sw-pop,.usrsw.sw-pop{transform:none!important}
+  [role="switch"]:active>span,.usrsw:active span,[role="switch"].sw-press>span,.usrsw.sw-press span{transform:none!important}
+  [role="switch"][aria-checked="true"]:active>span,.usrsw[aria-checked="true"]:active span,[role="switch"][aria-checked="true"].sw-press>span,.usrsw[aria-checked="true"].sw-press span{transform:translateX(22px)!important}
+  [data-hold].hld-on::before{transition:none!important;transform:scaleX(1);background:rgba(217,69,69,.18)}
+  .pg-pill{transition:none!important}
+  .sk-bar::after{animation:none!important}
+  .sk-fade{animation:none!important}
+  .btn-busy::after{animation:none!important;transform:none!important;background:rgba(255,255,255,.16)}
+  .btn.alt.btn-busy::after,.csOpen.btn-busy::after,.csDl.btn-busy::after,.setrow.btn-busy::after{background:var(--acs,rgba(222,6,6,.12))}
+  .ori-pop{animation:none!important}
+  .sbox .in:has(input[type="search"]),input#mcQ{transition:none!important}
+  #check:not(.smi) .sbox .in:has(input[type="search"]):focus-within,#certs .sbox .in:has(input[type="search"]):focus-within,#plw .sbox .in:has(input[type="search"]):focus-within,#pkw .sbox .in:has(input[type="search"]):focus-within,input#mcQ:focus{transform:none!important}
+}
+</style>
+<script id="mmJs">
+(function(){
+  var RM=function(){ return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) };
+
+  /* 1. Toggle squash: press squash + release overshoot for any role="switch" / .usrsw */
+  document.addEventListener('pointerdown',function(e){
+    var sw=e.target&&e.target.closest?e.target.closest('[role="switch"],.usrsw'):null;
+    if(!sw||RM()) return;
+    sw.classList.remove('sw-pop');
+    sw.classList.add('sw-press');
+  },true);
+  function swRelease(sw){
+    if(!sw) return;
+    sw.classList.remove('sw-press');
+    if(RM()) return;
+    sw.classList.remove('sw-pop');
+    void sw.offsetWidth;
+    sw.classList.add('sw-pop');
+    clearTimeout(sw.__swT);
+    sw.__swT=setTimeout(function(){ sw.classList.remove('sw-pop') },210);
+  }
+  document.addEventListener('pointerup',function(){
+    var s=document.querySelector('[role="switch"].sw-press,.usrsw.sw-press');
+    if(s) swRelease(s);
+  },true);
+  document.addEventListener('pointercancel',function(){
+    var s=document.querySelector('[role="switch"].sw-press,.usrsw.sw-press');
+    if(s) s.classList.remove('sw-press');
+  },true);
+
+  /* 2. Hold to confirm (~550ms fill; keyboard Enter/Space works without holding) */
+  var H_CUR=null, H_TM=0;
+  function holdReset(b,skipped){
+    clearTimeout(H_TM); H_TM=0;
+    if(!b) return;
+    b.classList.remove('hld-on');
+    if(b.dataset.hOrig!==undefined){ b.textContent=b.dataset.hOrig; delete b.dataset.hOrig; }
+    b.style.minWidth='';
+    if(skipped) b.__hSkip=Date.now();
+    if(H_CUR===b) H_CUR=null;
+  }
+  document.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    var b=e.target&&e.target.closest?e.target.closest('[data-hold]'):null;
+    if(!b||b.disabled) return;
+    e.stopPropagation();
+    if(H_CUR&&H_CUR!==b) holdReset(H_CUR,true);
+    H_CUR=b;
+    var r=b.getBoundingClientRect();
+    if(r.width) b.style.minWidth=Math.ceil(r.width)+'px';
+    if(b.dataset.hOrig===undefined) b.dataset.hOrig=b.textContent;
+    b.textContent=b.getAttribute('data-hold')||'Hold to confirm';
+    b.classList.remove('hld-on');
+    void b.offsetWidth;
+    b.classList.add('hld-on');
+    clearTimeout(H_TM);
+    H_TM=setTimeout(function(){
+      var target=H_CUR;
+      if(!target) return;
+      holdReset(target,false);
+      target.__hDone=Date.now();
+      window.__holdOk=true;
+      try{ target.click(); }finally{ window.__holdOk=false; }
+    },550);
+  },true);
+  ['pointerup','pointercancel'].forEach(function(ev){
+    document.addEventListener(ev,function(){ if(H_CUR) holdReset(H_CUR,true); },true);
+  });
+  document.addEventListener('pointerout',function(e){
+    if(H_CUR&&e.target===H_CUR&&(!e.relatedTarget||!H_CUR.contains(e.relatedTarget))) holdReset(H_CUR,true);
+  },true);
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('[data-hold]'):null;
+    if(!b) return;
+    if(window.__holdOk) return;
+    var now=Date.now();
+    if(b.__hSkip&&(now-b.__hSkip)<450){ b.__hSkip=0; e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if(b.__hDone&&(now-b.__hDone)<450){ b.__hDone=0; e.preventDefault(); e.stopImmediatePropagation(); return; }
+  },true);
+
+  /* 3. Magnetic primary .btn:not(.alt) buttons (up to 4px, fine hover pointers only) */
+  var MG_EL=null;
+  function mgReset(b){
+    if(!b) return;
+    b.classList.remove('mg-on');
+    b.style.setProperty('--mgx','0px');
+    b.style.setProperty('--mgy','0px');
+    if(MG_EL===b) MG_EL=null;
+  }
+  if(window.matchMedia){
+    var mgQ=matchMedia('(hover: hover) and (pointer: fine)');
+    document.addEventListener('pointermove',function(e){
+      if(!mgQ.matches||RM()||e.pointerType!=='mouse'){ if(MG_EL) mgReset(MG_EL); return; }
+      var b=e.target&&e.target.closest?e.target.closest('.btn:not(.alt)'):null;
+      if(b&&(b.disabled||b.classList.contains('btn-busy')||b.classList.contains('hb2'))) b=null;
+      if(MG_EL&&MG_EL!==b) mgReset(MG_EL);
+      if(!b) return;
+      var r=b.getBoundingClientRect();
+      if(!r.width||!r.height) return;
+      var rx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(r.width/2)));
+      var ry=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/2))/(r.height/2)));
+      b.style.setProperty('--mgx',(rx*4).toFixed(2)+'px');
+      b.style.setProperty('--mgy',(ry*4).toFixed(2)+'px');
+      b.classList.add('mg-on');
+      MG_EL=b;
+    },{passive:true});
+    document.addEventListener('pointerdown',function(){ if(MG_EL) mgReset(MG_EL); },true);
+    window.addEventListener('blur',function(){ if(MG_EL) mgReset(MG_EL); });
+    document.addEventListener('mouseleave',function(){ if(MG_EL) mgReset(MG_EL); });
+  }
+
+  /* 4. Tap pill glide */
+  function pillGlide(box,noAnim){
+    if(!box) return;
+    if(box.classList.contains('hide')||!box.offsetParent){ box.__pgReady=false; return; }
+    var act=box.querySelector(':scope > button.on')||box.querySelector('button.on');
+    var pill=box.querySelector(':scope > i.pg-pill');
+    if(!act){ if(pill) pill.style.opacity='0'; return; }
+    if(!pill){
+      pill=document.createElement('i');
+      pill.className='pg-pill';
+      pill.setAttribute('aria-hidden','true');
+      box.insertBefore(pill,box.firstChild);
+    }
+    box.classList.add('pg-has');
+    var snap=noAnim||!box.__pgReady||RM();
+    if(snap) pill.classList.add('pg-snap');
+    pill.style.width=act.offsetWidth+'px';
+    pill.style.height=act.offsetHeight+'px';
+    pill.style.transform='translate3d('+act.offsetLeft+'px,'+act.offsetTop+'px,0)';
+    pill.style.opacity='1';
+    if(snap){ void pill.offsetWidth; pill.classList.remove('pg-snap'); }
+    box.__pgReady=true;
+  }
+  window.pillGlide=pillGlide;
+  window.thSyncSwatch=function(){
+    var tb=document.querySelector('.thm'); if(!tb||typeof THEMES==='undefined') return;
+    var ac=(getComputedStyle(document.documentElement).getPropertyValue('--ac')||'').trim().toLowerCase();
+    var hit=null;
+    Object.keys(THEMES).forEach(function(k){ if(THEMES[k]&&String(THEMES[k][0]).toLowerCase()===ac) hit=k; });
+    [].forEach.call(tb.querySelectorAll('button'),function(b){
+      b.classList.toggle('on',!!hit&&(b.getAttribute('onclick')||'').indexOf("'"+hit+"'")>=0);
+    });
+    pillGlide(tb,true);
+  };
+  var pgRT=0;
+  window.addEventListener('resize',function(){
+    clearTimeout(pgRT);
+    pgRT=setTimeout(function(){
+      ['#lbSheet','#lbPf','.thm','#aSeg','#certs .csSeg','.ctseg'].forEach(function(s){
+        var el=document.querySelector(s); if(el&&el.offsetParent) pillGlide(el,true);
+      });
+    },120);
+  });
+
+  /* 5. Skeleton handoff */
+  window.skelHTML=function(kind,count){
+    var n=Math.max(3,Math.min(6,count||4)), h='<div class="sk-list sk-'+kind+'" aria-busy="true">', i;
+    var w1=[58,46,66,52,62,48], w2=[82,70,76,64,78,68];
+    for(i=0;i<n;i++){
+      if(kind==='pl'){
+        h+='<div class="sk-row"><div class="sk-col"><div class="sk-bar t" style="width:'+w1[i%6]+'%"></div><div class="sk-bar" style="width:'+w2[i%6]+'%"></div></div><div class="sk-bar ch"></div></div>';
+      }else if(kind==='cert'){
+        h+='<div class="sk-crow"><div class="sk-col"><div class="sk-bar t" style="width:'+w1[i%6]+'%"></div><div class="sk-bar" style="width:'+(w2[i%6]-20)+'%"></div></div><div class="sk-bar p"></div><div class="sk-bar sq"></div></div>';
+      }else{
+        h+='<div class="sk-card"><div class="sk-col"><div class="sk-bar t" style="width:'+w1[i%6]+'%"></div><div class="sk-bar" style="width:'+w2[i%6]+'%"></div><div class="sk-bar" style="width:'+(w1[i%6]-14)+'%"></div></div></div>';
+      }
+    }
+    return h+'</div>';
+  };
+  window.skelFade=function(el){
+    if(!el||RM()) return;
+    el.classList.remove('sk-fade');
+    void el.offsetWidth;
+    el.classList.add('sk-fade');
+    clearTimeout(el.__skT);
+    el.__skT=setTimeout(function(){ el.classList.remove('sk-fade') },220);
+  };
+
+  /* 6. Button to progress */
+  window.btnBusy=function(btn,on,label){
+    if(!btn) return;
+    if(on){
+      if(label!==undefined&&btn.dataset.busyOrig===undefined){ btn.dataset.busyOrig=btn.textContent; btn.textContent=label; }
+      btn.disabled=true;
+      btn.setAttribute('aria-busy','true');
+      btn.classList.add('btn-busy');
+    }else{
+      btn.disabled=false;
+      btn.removeAttribute('aria-busy');
+      btn.classList.remove('btn-busy');
+      if(btn.dataset.busyOrig!==undefined){ btn.textContent=btn.dataset.busyOrig; delete btn.dataset.busyOrig; }
+    }
+  };
+  window.pvPrint=function(btn){
+    btnBusy(btn,true);
+    var done=false;
+    var back=function(){ if(done) return; done=true; btnBusy(btn,false); window.removeEventListener('afterprint',back); };
+    try{ window.addEventListener('afterprint',back); }catch(e){}
+    try{ window.print(); }catch(e){}
+    setTimeout(back,1500);
+  };
+
+  /* 7. Origin aware menu */
+  var LAST_TRIG=null, LAST_TRIG_AT=0;
+  document.addEventListener('pointerdown',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('button,a,[role="button"],.card,.setrow,.ucd,.hb2'):null;
+    if(t){ LAST_TRIG=t; LAST_TRIG_AT=Date.now(); }
+  },true);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){
+      var t=document.activeElement;
+      if(t&&t.getBoundingClientRect){ LAST_TRIG=t; LAST_TRIG_AT=Date.now(); }
+    }
+  },true);
+  function applyOriginPop(el,trig){
+    if(!el||RM()) return;
+    var tr=trig||((Date.now()-LAST_TRIG_AT<900)?LAST_TRIG:null);
+    if(tr&&tr.getBoundingClientRect){
+      var er=el.getBoundingClientRect(), trR=tr.getBoundingClientRect();
+      if(er.width&&er.height&&trR.width){
+        var ox=Math.max(0,Math.min(er.width,(trR.left+trR.width/2)-er.left));
+        var oy=Math.max(0,Math.min(er.height,(trR.top+trR.height/2)-er.top));
+        el.style.transformOrigin=Math.round(ox)+'px '+Math.round(oy)+'px';
+      }
+    }
+    el.classList.remove('ori-pop');
+    void el.offsetWidth;
+    el.classList.add('ori-pop');
+    clearTimeout(el.__oriT);
+    el.__oriT=setTimeout(function(){ el.classList.remove('ori-pop') },220);
+  }
+  window.applyOriginPop=applyOriginPop;
+  try{
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        [].forEach.call(m.addedNodes||[],function(n){
+          if(!n||n.nodeType!==1) return;
+          if(n.id==='sheet'||n.id==='cdw'){
+            var box=n.querySelector('.sh,.cd');
+            if(box) applyOriginPop(box);
+            var cts=n.querySelector('.ctseg');
+            if(cts) setTimeout(function(){ pillGlide(cts,true) },0);
+          }
+        });
+      });
+    }).observe(document.body,{childList:true});
+  }catch(e){}
+})();
+</script>
 </body></html>
