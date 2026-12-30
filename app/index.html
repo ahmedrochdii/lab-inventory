@@ -1034,7 +1034,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" data-i18n-ph="home.admin_code_ph" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()" data-i18n="common.sign_in"></button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center"><span data-i18n="home.coadmin_note_pre"></span> <b id="adN"></b>. <span data-i18n="home.coadmin_note_post"></span></div>
 
-  <span class="bld" id="bldH">build 2026-12-30 12:59</span>
+  <span class="bld" id="bldH">build 2026-12-30 19:20</span>
 </section>
 
 <section id="labels" class="hide">
@@ -1092,6 +1092,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="plList"></div>
 </section>
 
+<style id="brFs1">.brFs{display:flex;gap:7px;overflow-x:auto;padding:10px 0 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}.brFs .fb{flex:0 0 auto}</style>
 <section id="brands" class="hide">
   <div class="hero"><h2 data-i18n="brands.title"></h2><p data-i18n="brands.sub"></p></div>
   <div class="csSeg" id="brSeg" role="tablist">
@@ -1102,6 +1103,7 @@ body.cb main{padding-bottom:110px!important}</style>
     <div class="sbox" style="margin-top:12px">
       <div class="in"><span><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2 21 21"/></svg></span><input id="brQ" type="search" data-i18n-ph="brands.search_ph" oninput="brFilter()" autocomplete="off"></div>
     </div>
+    <div class="brFs" id="brFs" role="group" data-i18n-aria="brands.filter_aria"></div>
     <div class="brChips" id="brChips" role="group" data-i18n-aria="brands.filter_aria"></div>
     <div class="brBar">
       <span class="muted" id="brCnt"></span>
@@ -1133,7 +1135,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b data-i18n="check.empty_title"></b><span data-i18n="check.empty_sub"></span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px"><span data-i18n="common.history"></span><span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-30 12:59</span>
+  <span class="bld" id="bld">build 2026-12-30 19:20</span>
 </section>
 
 <section id="certs" class="hide">
@@ -10465,7 +10467,7 @@ html.dk .brWarn{background:rgba(212,136,6,.18);border-color:rgba(255,200,90,.35)
 <script id="brJs">
 (function(){
   var BR_BRANDS=[], BR_BATCHES=[], BR_LOADED=false, BR_LOADING=false;
-  var BR_ACTIVE='', BR_TAB='b';
+  var BR_ACTIVE='', BR_TAB='b', BR_F='';
   var BR_LOG=[], BR_LOG_LOADED=false, BR_LOG_DIRTY=false;
   var BR_WARN={}, BR_PH_CACHE={}, BR_PH_REQ={}, BR_OPEN_ID=null;
   var BR_ED_PHOTOS=[], BR_ED_BUSY=0;
@@ -10651,6 +10653,31 @@ html.dk .brWarn{background:rgba(212,136,6,.18);border-color:rgba(255,200,90,.35)
     });
   }
 
+  function brStatus(b){
+    var raw=String((b&&b.exp)||'').trim();
+    if(!raw||/^(na|n\/a|none|-|x)$/i.test(raw)) return 'nod';
+    var d=pExp(raw); if(!d) return 'nod';
+    var now=new Date(); now.setHours(0,0,0,0);
+    if(d<now) return 'red';
+    var lim=new Date(now); lim.setMonth(lim.getMonth()+3);
+    return d<=lim?'yel':'grn';
+  }
+  function brSetF(f){ BR_F=(BR_F===f?'':f); brFilter(); }
+  function brRenderF(){
+    var box=qEl('brFs'); if(!box) return;
+    var c={all:BR_BATCHES.length,red:0,yel:0,grn:0,nod:0};
+    BR_BATCHES.forEach(function(b){ var st=brStatus(b); if(c[st]!=null) c[st]++; });
+    var defs=[['','common.all',c.all],['red','check.filter_expired',c.red],['yel','check.filter_expiring',c.yel],['grn','check.filter_valid',c.grn],['nod','check.filter_nodate',c.nod]];
+    var h='';
+    defs.forEach(function(d){
+      if(d[0]&&!d[2]&&BR_F!==d[0]) return;
+      h+='<button type="button" class="fb'+(BR_F===d[0]?' on':'')+'" data-bf="'+d[0]+'">'+esc(t(d[1]))+' '+d[2]+'</button>';
+    });
+    box.innerHTML=h;
+    [].forEach.call(box.querySelectorAll('[data-bf]'),function(btn){
+      btn.onclick=function(){ brSetF(btn.getAttribute('data-bf')); };
+    });
+  }
   function brFilter(fromLoad){
     var list=qEl('brList'), cnt=qEl('brCnt');
     if(!list) return;
@@ -10659,10 +10686,12 @@ html.dk .brWarn{background:rgba(212,136,6,.18);border-color:rgba(255,200,90,.35)
     var active=BR_ACTIVE.toLowerCase();
     var items=BR_BATCHES.filter(function(b){
       if(active&&String(b.brand||'').trim().toLowerCase()!==active) return false;
+      if(BR_F&&brStatus(b)!==BR_F) return false;
       if(!q) return true;
       var hay=(String(b.brand||'')+' '+String(b.n||'')+' '+String(b.lot||'')+' '+String(b.mc||'')+' '+String(b.sup||'')+' '+String(b.place||'')).toLowerCase();
       return hay.indexOf(q)>=0;
     });
+    brRenderF();
     if(cnt){
       var tot=BR_BATCHES.length;
       cnt.textContent=(items.length===tot)?(tot===1?t('brands.batch_one',{n:tot}):t('brands.batch_many',{n:tot})):t('brands.batch_of_total',{shown:items.length,total:tot});
@@ -10679,6 +10708,8 @@ html.dk .brWarn{background:rgba(212,136,6,.18);border-color:rgba(255,200,90,.35)
       if(b.mc) sub.push(b.mc);
       if(b.place) sub.push(b.place);
       if(b.photos&&b.photos.length) sub.push(b.photos.length===1?t('brands.photo_one',{n:b.photos.length}):t('brands.photo_many',{n:b.photos.length}));
+      var stB=brStatus(b);
+      sub.push(b.exp?(t('common.exp')+' '+String(b.exp).slice(0,10)+(stB==='red'||stB==='yel'?' \u00b7 '+clbl(stB):'')):t('home.stat_nodate'));
       var balVal=(b.bal!==''&&b.bal!==null&&b.bal!==undefined)?b.bal:b.q;
       var balTxt=fmtQty(balVal,b.u);
       var zCls=isZeroBal(balVal)?' zero':'';
