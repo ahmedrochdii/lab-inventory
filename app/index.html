@@ -1034,7 +1034,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="siBox" class="hide" style="margin-top:8px"><input id="siCode" data-i18n-ph="home.admin_code_ph" autocomplete="off" autocapitalize="characters" style="margin-bottom:6px"><button class="btn alt" onclick="siGo()" data-i18n="common.sign_in"></button><div id="siOut"></div></div></div>
   <div data-role="co" class="muted" style="display:none;font-size:12px;margin-top:12px;text-align:center"><span data-i18n="home.coadmin_note_pre"></span> <b id="adN"></b>. <span data-i18n="home.coadmin_note_post"></span></div>
 
-  <span class="bld" id="bldH">build 2026-12-30 19:35</span>
+  <span class="bld" id="bldH">build 2026-12-30 19:45</span>
 </section>
 
 <section id="labels" class="hide">
@@ -1135,7 +1135,7 @@ body.cb main{padding-bottom:110px!important}</style>
   <div id="results"><div class="empty"><div><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v5.2L5.6 17.4A2 2 0 0 0 7.35 20.4h9.3a2 2 0 0 0 1.75-3L13.5 8.2V3"/><path d="M8.2 14h7.6"/></svg></div><b data-i18n="check.empty_title"></b><span data-i18n="check.empty_sub"></span></div></div>
   <button class="btn alt hisB hide plrow" onclick="showHist()" style="margin-top:10px;margin-bottom:22px"><span data-i18n="common.history"></span><span class="pi"><svg class="icv" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/></svg></span></button>
   <div id="offb" class="hide"></div>
-  <span class="bld" id="bld">build 2026-12-30 19:35</span>
+  <span class="bld" id="bld">build 2026-12-30 19:45</span>
 </section>
 
 <section id="certs" class="hide">
@@ -10662,9 +10662,28 @@ html.dk .brWarn{background:rgba(212,136,6,.18);border-color:rgba(255,200,90,.35)
     var lim=new Date(now); lim.setMonth(lim.getMonth()+3);
     return d<=lim?'yel':'grn';
   }
+  var BR_PLOAD=0;
+  function brProduct(b){
+    var mc=String((b&&b.mc)||'').trim().toUpperCase();
+    if(!mc) return '';
+    var inv=window.INV||[];
+    if(!inv.length){
+      if(!BR_PLOAD){
+        BR_PLOAD=1;
+        try{ if(typeof loadInv==='function') loadInv(function(){ BR_PLOAD=0; if(qEl('cdw')&&BR_OPEN_ID) brPaintCard(BR_OPEN_ID); }); }catch(e){ BR_PLOAD=0; }
+      }
+      return '';
+    }
+    for(var i=0;i<inv.length;i++){
+      var it=inv[i]||{};
+      if(String(it.k||'').trim().toUpperCase()===mc) return String(it.n||'');
+    }
+    return '';
+  }
   function brSetF(f){ BR_F=(BR_F===f?'':f); brFilter(); }
   function brRenderF(){
     var box=qEl('brFs'); if(!box) return;
+    if(!BR_BATCHES.length){ box.innerHTML=''; return; }
     var c={all:BR_BATCHES.length,red:0,yel:0,grn:0,nod:0};
     BR_BATCHES.forEach(function(b){ var st=brStatus(b); if(c[st]!=null) c[st]++; });
     var defs=[['','brands.any_date',c.all],['red','check.filter_expired',c.red],['yel','check.filter_expiring',c.yel],['grn','check.filter_valid',c.grn],['nod','check.filter_nodate',c.nod]];
@@ -10707,6 +10726,7 @@ html.dk .brWarn{background:rgba(212,136,6,.18);border-color:rgba(255,200,90,.35)
       if(b.lot) sub.push(t('common.lot')+' '+b.lot);
       var stB=brStatus(b);
       sub.push(b.exp?(t('common.exp')+' '+String(b.exp).slice(0,10)+(stB==='red'||stB==='yel'?' \u00b7 '+clbl(stB):'')):t('home.stat_nodate'));
+      sub.push(supOk(b.sup)||'\u2014');
       if(b.mc) sub.push(b.mc);
       if(b.place) sub.push(b.place);
       if(b.photos&&b.photos.length) sub.push(b.photos.length===1?t('brands.photo_one',{n:b.photos.length}):t('brands.photo_many',{n:b.photos.length}));
@@ -10793,7 +10813,8 @@ html.dk .brWarn{background:rgba(212,136,6,.18);border-color:rgba(255,200,90,.35)
       row(t('brands.f_brand'),b.brand)+
       row(t('brands.f_material'),b.n)+
       row(t('brands.f_rd'),b.mc)+
-      row(t('common.supplier'),b.sup)+
+      row(t('common.supplier'),supOk(b.sup)||'\u2014')+
+      row(t('brands.f_product'),brProduct(b)||'\u2014')+
       row(t('common.lot'),b.lot)+
       row(t('card.mfg'),fmtDateVal(b.mfg))+
       row(t('common.exp'),fmtDateVal(b.exp))+

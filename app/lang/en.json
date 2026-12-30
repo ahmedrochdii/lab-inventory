@@ -1236,5 +1236,6 @@
  "users.new_code": "New code",
  "users.issuing_code": "Creating code...",
  "users.new_code_note": "Shown once. Lasts 7 days and replaces any password.",
- "brands.any_date": "Any date"
+ "brands.any_date": "Any date",
+ "brands.f_product": "Our product"
 }
