@@ -1,5 +1,5 @@
-// BUILD:2026-12-30 17:40
-var C = 'labinv-shell-v159';
+// BUILD:2026-12-30 17:47
+var C = 'labinv-shell-v160';
 var ROOT = (function () {
   try { return new URL(self.registration.scope).pathname; } catch (e) { return '/lab-inventory/app/'; }
 })();
@@ -44,39 +44,33 @@ self.addEventListener('fetch', function (e) {
   if (!isDoc && !isLang) return;
   var cacheKey = isLang ? LANG_KEY : KEY;
 
+  // The version check reads the document directly; leave it alone.
+  if (u.searchParams.has('vcheck')) return;
+
   // A forced refresh (the update bar's reload, or an explicit ?v= link) must go to the
-  // network and take the cached copy with it, or the next open would serve the old build.
+  // network and take the fresh copy into the cache, or the next open would serve the old
+  // build. The cache write is awaited, so it cannot be cut off when the worker is stopped.
   if (u.searchParams.has('fresh') || u.searchParams.has('v')) {
-    var forced = fetch(req, { cache: 'no-store' }).then(function (fr) {
-      if (fr && fr.ok) {
-        caches.open(C).then(function (c) { return c.put(cacheKey, fr.clone()); }).catch(function () {});
-      }
-      return fr;
-    });
-    e.waitUntil(forced.catch(function () {}));
-    e.respondWith(forced.catch(function () {
+    e.respondWith(fetch(req, { cache: 'no-store' }).then(function (fr) {
+      if (!fr || !fr.ok) return fr;
+      var copy = fr.clone();
+      return caches.open(C).then(function (c) { return c.put(cacheKey, copy); })
+        .catch(function () {}).then(function () { return fr; });
+    }).catch(function () {
       return caches.match(cacheKey).then(function (h) { return h || fetch(req); });
     }));
     return;
   }
-  // The version check reads the document directly; leave it alone.
-  if (u.searchParams.has('vcheck')) return;
 
-  var cacheP = caches.open(C);
-  var netP = fetch(req, { cache: 'no-store' }).then(function (fr) {
-    if (fr && fr.ok) {
-      cacheP.then(function (c) { return c.put(cacheKey, fr.clone()); }).catch(function () {});
-    }
-    return fr;
-  });
-  netP.catch(function () {});
-  e.respondWith(cacheP.then(function (c) {
-    return c.match(cacheKey);
-  }).then(function (hit) {
-    if (hit) return hit;
-    return netP.catch(function () {
-      return cacheP.then(function (c) { return c.match(cacheKey); }).then(function (h) {
-        return h || fetch(req);
+  e.respondWith(caches.open(C).then(function (c) {
+    return c.match(cacheKey).then(function (hit) {
+      if (hit) return hit;
+      return fetch(req, { cache: 'no-store' }).then(function (fr) {
+        if (!fr || !fr.ok) return fr;
+        var copy = fr.clone();
+        return c.put(cacheKey, copy).catch(function () {}).then(function () { return fr; });
+      }).catch(function () {
+        return c.match(cacheKey).then(function (h) { return h || fetch(req); });
       });
     });
   }));
