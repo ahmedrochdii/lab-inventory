@@ -702,7 +702,7 @@ html.dk #sy .p,html.dk #aq .p{background:rgba(22,24,26,.94);border-color:rgba(25
 html.dk #sy.sy-err .p,#aq.sy-err .p{background:#e0564f!important;border-color:#e0564f!important;color:#fff!important}
 #sy .dot,#aq .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.75;animation:syB 1.05s ease-in-out infinite}
 @keyframes syB{0%{opacity:.2}50%{opacity:.95}100%{opacity:.2}}
-.cot{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--acs);color:var(--acx);vertical-align:middle}.ucd{cursor:pointer;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .2s}.ucd:active{transform:scale(.985)}.hRow .btn:active{transform:scale(.97)}#setPanel~div .bk{z-index:31!important}#setPanel~div .sh,#setPanel~div .cd{z-index:32!important}@media (pointer:coarse){*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}header,#cbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--sf)!important}@media (pointer:coarse){.sh,.cd,.atp,.dkb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.sh,.cd{background:var(--sf)!important}}@media (prefers-reduced-motion:reduce){.ucd{transition:none}.ucd:active{transform:none}}.finBox{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(217,69,69,.1);border:1px solid rgba(217,69,69,.3)}.finBox .hs{font-size:13px;margin-top:3px}b.fin{color:#d94545}.tkfin,.btn.alt.tkfin{color:#d94545!important;border-color:rgba(217,69,69,.45)!important;font-size:13px;padding:9px;margin-top:2px}
+.cot{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--acs);color:var(--acx);vertical-align:middle}.rlc{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;vertical-align:middle}.rlc.formulation{background:rgba(120,120,128,.13);color:var(--ink)}.rlc.methodology{background:rgba(29,172,199,.15);color:#147588}html.dk .rlc.formulation{background:rgba(255,255,255,.11);color:#e2e8e5}html.dk .rlc.methodology{background:rgba(29,172,199,.22);color:#8fe3f2}.uarole{margin:4px 0 12px}.uarole-lb{font-size:12.5px;font-weight:650;color:var(--sub);margin:0 2px 6px}.uarole .seg{margin:0}.uarole .seg button{font-size:14px;padding:9px 8px}.ucd{cursor:pointer;transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .2s}.ucd:active{transform:scale(.985)}.hRow .btn:active{transform:scale(.97)}#setPanel~div .bk{z-index:31!important}#setPanel~div .sh,#setPanel~div .cd{z-index:32!important}@media (pointer:coarse){*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}header,#cbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--sf)!important}@media (pointer:coarse){.sh,.cd,.atp,.dkb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.sh,.cd{background:var(--sf)!important}}@media (prefers-reduced-motion:reduce){.ucd{transition:none}.ucd:active{transform:none}}.finBox{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(217,69,69,.1);border:1px solid rgba(217,69,69,.3)}.finBox .hs{font-size:13px;margin-top:3px}b.fin{color:#d94545}.tkfin,.btn.alt.tkfin{color:#d94545!important;border-color:rgba(217,69,69,.45)!important;font-size:13px;padding:9px;margin-top:2px}
 .tkrow{display:flex;gap:8px}.tkrow input{flex:1;min-width:0}.tkrow select{width:84px;border-radius:12px;border:1px solid var(--bd,rgba(128,128,128,.35));background:var(--card,transparent);color:inherit;font:inherit;padding:0 10px}.hRow{padding:10px 0;border-top:1px solid rgba(128,128,128,.22)}.hRow:first-child{border-top:0}.hRow .hh{display:flex;justify-content:space-between;gap:8px}.hRow small,.hRow .hp{color:var(--sub,#7a8591);font-size:12px}.hRow .hs{font-size:13px;margin-top:2px}
 .tkb{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.2px;background:rgba(47,174,116,.14);color:#1f8f56;border:1px solid rgba(47,174,116,.28)}
 html.dk .tkb{background:rgba(47,174,116,.16);color:#5fd39a;border-color:rgba(47,174,116,.34)}
@@ -8039,17 +8039,79 @@ document.addEventListener('touchend',function(){end(true)},{passive:true});docum
   var MODE='off';
   function ak(){return(typeof ADMIN_KEY!=='undefined'&&ADMIN_KEY)||accKey()}
   function paintMode(){var sw=$('usrSw');if(!sw)return;sw.setAttribute('aria-checked',MODE==='on'?'true':'false');$('usrMode').textContent=MODE==='on'?t('users.mode_on'):t('users.mode_off')}
+  function normRole(r){return String(r||'').toLowerCase()==='methodology'?'methodology':'formulation'}
+  function roleLabel(r){return normRole(r)==='methodology'?t('users.role_methodology'):t('users.role_formulation')}
+  function roleChip(r,idAttr){var rl=normRole(r);return '<span class="rlc '+rl+'"'+(idAttr?' id="'+idAttr+'"':'')+'>'+E(roleLabel(rl))+'</span>'}
   function card(u){var b=u.status==='pending'?'<button class="go" onclick="event.stopPropagation();usrAct(\''+u.id+'\',\'approve\')">'+E(t('common.approve'))+'</button><button class="no" data-hold="'+E(t('users.hold_reject'))+'" onclick="event.stopPropagation();usrAct(\''+u.id+'\',\'remove\')">'+E(t('common.reject'))+'</button>':u.status==='removed'?'<button class="go" onclick="event.stopPropagation();usrAct(\''+u.id+'\',\'restore\')">'+E(t('users.restore'))+'</button>':'';
     var lab={pending:t('users.st_pending'),approved:t('users.st_approved'),removed:t('users.st_removed')}[u.status]||u.status;
-    return '<div class="ucd" role="button" tabindex="0" onclick="uaTap(\''+u.id+'\')"><div class="un">'+E(u.name)+(u.co?' <span class="cot">'+E(t('home.coadmin_badge'))+'</span>':'')+'</div><div class="ue">'+E(u.email)+'</div><div class="ut"><span class="us '+E(u.status)+'">'+E(lab)+'</span><span>'+E(u.at)+'</span></div>'+(u.note&&u.status==='pending'?'<div class="un2">'+E(u.note)+'</div>':'')+(b?'<div class="ub">'+b+'</div>':'')+'</div>'}
+    return '<div class="ucd" role="button" tabindex="0" onclick="uaTap(\''+u.id+'\')"><div class="un">'+E(u.name)+' '+roleChip(u.role)+(u.co?' <span class="cot">'+E(t('home.coadmin_badge'))+'</span>':'')+'</div><div class="ue">'+E(u.email)+'</div><div class="ut"><span class="us '+E(u.status)+'">'+E(lab)+'</span><span>'+E(u.at)+'</span></div>'+(u.note&&u.status==='pending'?'<div class="un2">'+E(u.note)+'</div>':'')+(b?'<div class="ub">'+b+'</div>':'')+'</div>'}
   window.usrLoad=function(){return load()};
   window.uaTap=function(id){var u=(window.USERS||[]).filter(function(x){return x.id===id})[0];if(!u)return;
+    var old=$('sheet');if(old)old.remove();var ox=$('sheetX');if(ox)ox.remove();
+    var rl=normRole(u.role), eid=E(id);
+    var roleHtml='<div class="uarole"><div class="uarole-lb">'+E(t('users.role_label'))+'</div>'
+      +'<div class="seg" id="uaRoleSeg" role="radiogroup" aria-label="'+E(t('users.role_label'))+'">'
+      +'<button type="button" role="radio" aria-checked="'+(rl==='formulation'?'true':'false')+'" class="'+(rl==='formulation'?'on':'')+'" data-rl="formulation" onclick="uaSetRole(\''+eid+'\',\'formulation\')">'+E(t('users.role_formulation'))+'</button>'
+      +'<button type="button" role="radio" aria-checked="'+(rl==='methodology'?'true':'false')+'" class="'+(rl==='methodology'?'on':'')+'" data-rl="methodology" onclick="uaSetRole(\''+eid+'\',\'methodology\')">'+E(t('users.role_methodology'))+'</button>'
+      +'</div><div id="uaRoleSt"></div></div>';
     var d=document.createElement('div');d.id='sheet';
-    d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>'+E(u.name)+(u.co?' <span class="cot">'+E(t('home.coadmin_badge'))+'</span>':'')+'</h3><p class="muted" style="margin:0 0 8px">'+E(u.email)+'</p>'
-     +(u.status==='approved'?(u.co?'<button class="btn" onclick="uaCo(\''+id+'\',0)">'+E(t('users.remove_coadmin'))+'</button>':'<button class="btn" onclick="uaCo(\''+id+'\',1)">'+E(t('users.make_coadmin'))+'</button><p class="muted" style="font-size:12px;margin:2px 0 8px">'+E(t('users.coadmin_desc'))+'</p>')+'<button class="btn alt" data-hold="'+E(t('contacts.hold_remove'))+'" onclick="closeSheet();usrAct(\''+id+'\',\'remove\')">'+E(t('users.remove_access'))+'</button>'
-       :u.status==='pending'?'<p class="muted">'+E(t('users.approve_first'))+'</p>':'<button class="btn" onclick="closeSheet();usrAct(\''+id+'\',\'restore\')">'+E(t('users.restore_access'))+'</button>')
+    d.innerHTML='<div class="bk" onclick="closeSheet()"></div><div class="sh"><h3>'+E(u.name)+' '+roleChip(rl,'uaRoleChip')+(u.co?' <span class="cot">'+E(t('home.coadmin_badge'))+'</span>':'')+'</h3><p class="muted" style="margin:0 0 8px">'+E(u.email)+'</p>'
+     +roleHtml
+     +(u.status==='approved'
+       ?'<button type="button" class="btn alt" id="uaCodeBtn" onclick="uaNewCode(\''+eid+'\')">'+E(t('users.new_code'))+'</button><div id="uaCodeOut" style="margin:8px 0 0"></div>'
+        +(u.co?'<button class="btn" onclick="uaCo(\''+eid+'\',0)">'+E(t('users.remove_coadmin'))+'</button>':'<button class="btn" onclick="uaCo(\''+eid+'\',1)">'+E(t('users.make_coadmin'))+'</button><p class="muted" style="font-size:12px;margin:2px 0 8px">'+E(t('users.coadmin_desc'))+'</p>')
+        +'<button class="btn alt" data-hold="'+E(t('contacts.hold_remove'))+'" onclick="closeSheet();usrAct(\''+eid+'\',\'remove\')">'+E(t('users.remove_access'))+'</button>'
+       :u.status==='pending'?'<p class="muted">'+E(t('users.approve_first'))+'</p>':'<button class="btn" onclick="closeSheet();usrAct(\''+eid+'\',\'restore\')">'+E(t('users.restore_access'))+'</button>')
      +'<button class="btn alt" onclick="closeSheet()">'+E(t('common.cancel'))+'</button></div>';
-    document.body.appendChild(d)};
+    document.body.appendChild(d);
+    if(window.pillGlide){var rs=d.querySelector('#uaRoleSeg');if(rs)setTimeout(function(){pillGlide(rs,true)},0)}};
+  window.uaNewCode=function(id){
+    var sh=$('sheet');if(!sh)return;
+    var u=(window.USERS||[]).filter(function(x){return x.id===id})[0];
+    var b=sh.querySelector('#uaCodeBtn'), out=sh.querySelector('#uaCodeOut');if(!b||!out)return;
+    out.innerHTML='';
+    if(window.btnBusy) btnBusy(b,true,t('users.issuing_code')); else { b.disabled=true; b.textContent=t('users.issuing_code'); }
+    apiCall('userIssueCode',[ak(),id]).then(function(r){
+      if(window.btnBusy) btnBusy(b,false); else { b.disabled=false; b.textContent=t('users.new_code'); }
+      if(!r||!r.code){ out.innerHTML='<div class="msg err" style="margin:0 0 8px">'+E(t('users.err_no_code'))+'</div>'; return }
+      out.innerHTML='<div class="msg info" style="margin:0 0 10px"><b>'+E(t('users.code_for',{name:(u&&u.name)||''}))+'</b><div style="font-size:24px;letter-spacing:2px;font-weight:700;margin:8px 0 4px" id="uaCodeVal">'+E(r.code)+'</div><div style="font-size:12.5px">'+E(t('users.new_code_note'))+'</div></div>';
+      load();
+    },function(e){
+      if(window.btnBusy) btnBusy(b,false); else { b.disabled=false; b.textContent=t('users.new_code'); }
+      out.innerHTML='<div class="msg err" style="margin:0 0 8px">'+E(String((e&&e.message)||e).replace(/^Error: /,''))+'</div>';
+    });
+  };
+  window.uaSetRole=function(id,role){
+    var sh=$('sheet');if(!sh)return;
+    var next=normRole(role);
+    var u=(window.USERS||[]).filter(function(x){return x.id===id})[0];
+    var seg=sh.querySelector('#uaRoleSeg'), st=sh.querySelector('#uaRoleSt');
+    if(!seg||seg.__busy)return;
+    if(u&&normRole(u.role)===next)return;
+    seg.__busy=true;
+    var btns=[].slice.call(seg.querySelectorAll('button'));
+    btns.forEach(function(b){b.disabled=true});
+    if(st)st.innerHTML='<div class="msg info" style="margin:6px 0 0"><span class="sp"></span>'+E(t('common.saving_dots'))+'</div>';
+    apiCall('userSetRole',[ak(),id,next]).then(function(){
+      seg.__busy=false;
+      if(u)u.role=next;
+      btns.forEach(function(b){
+        b.disabled=false;
+        var on=b.getAttribute('data-rl')===next;
+        b.classList.toggle('on',on);
+        b.setAttribute('aria-checked',on?'true':'false');
+      });
+      if(window.pillGlide)pillGlide(seg,false);
+      var ch=sh.querySelector('#uaRoleChip');
+      if(ch){ch.className='rlc '+next;ch.textContent=roleLabel(next)}
+      if(st)st.innerHTML='<div class="msg ok" style="margin:6px 0 0">'+E(t('users.role_saved',{role:roleLabel(next)}))+'</div>';
+      load();
+    },function(e){
+      seg.__busy=false;
+      btns.forEach(function(b){b.disabled=false});
+      if(st)st.innerHTML='<div class="msg err" style="margin:6px 0 0">'+E(String((e&&e.message)||e).replace(/^Error: /,''))+'</div>';
+    });
+  };
   window.uaCo=function(id,on){closeSheet();apiCall('accessSetCo',[ak(),id,!!on]).then(load,function(e){alert(e.message||e)})};
   function render(r){MODE=r.mode;paintMode();var l=r.users||[],pn=l.filter(function(u){return u.status==='pending'}).length,n=$('usrN');if(n){n.textContent=pn;n.classList.toggle('hide',!pn)}window.USERS=l;var coN=l.filter(function(u){return u.co}).length;window.UA_TXT=l.length?(t('users.count_n',{n:l.filter(function(u){return u.status==='approved'}).length})+(coN?t('users.coadmin_part',{n:coN}):'')+(pn?t('users.waiting_part',{n:pn}):'')):t('users.none_short');var su=$('stUa');if(su)su.textContent=window.UA_TXT+(typeof CODES!=='undefined'&&CODES.length?t(CODES.length===1?'users.code_one':'users.code_many',{n:CODES.length}):'');
     $('usrList').innerHTML=l.length?l.map(card).join(''):'<div class="muted" style="font-size:13px;padding:8px 2px">'+E(t('users.none_full'))+'</div>'}
