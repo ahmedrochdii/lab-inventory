@@ -1,5 +1,5 @@
-// BUILD:2026-12-30 12:59
-var C = 'labinv-shell-v158';
+// BUILD:2026-12-30 17:40
+var C = 'labinv-shell-v159';
 var ROOT = (function () {
   try { return new URL(self.registration.scope).pathname; } catch (e) { return '/lab-inventory/app/'; }
 })();
@@ -28,30 +28,56 @@ self.addEventListener('activate', function (e) {
   }));
 });
 
+// Speed: the shell is served straight from the cache once it is there, so the app opens
+// without waiting for the 226 KB document to come down the phone line. Freshness is kept
+// by the build-stamp check in the page (build.txt): it shows the update bar, and the
+// reload it triggers goes to the network and replaces the cached copy. Every deploy also
+// ships a new cache name, so the first open after a deploy starts from the network.
 self.addEventListener('fetch', function (e) {
   var req = e.request, u;
   try { u = new URL(req.url); } catch (err) { return; }
   if (req.method !== 'GET' || u.origin !== self.location.origin) return;
   if (u.pathname.indexOf(ROOT) !== 0) return;
-  var isDoc = req.mode === 'navigate' || /\.html?$/.test(u.pathname) || /\/$/.test(u.pathname);
+  var isDoc = (req.mode === 'navigate' || /\.html?$/.test(u.pathname) || /\/$/.test(u.pathname)) &&
+              (u.pathname === ROOT || u.pathname === ROOT + 'index.html');
   var isLang = u.pathname === ROOT + 'lang/en.json';
   if (!isDoc && !isLang) return;
-  if (isDoc && u.searchParams.has('vcheck')) return;
-
   var cacheKey = isLang ? LANG_KEY : KEY;
 
-  // Network-first for index.html, start URL, and lang/en.json; fall back to cache when the network fails
-  e.respondWith((async function () {
-    var c = await caches.open(C);
-    try {
-      var fr = await fetch(req, { cache: 'no-store' });
+  // A forced refresh (the update bar's reload, or an explicit ?v= link) must go to the
+  // network and take the cached copy with it, or the next open would serve the old build.
+  if (u.searchParams.has('fresh') || u.searchParams.has('v')) {
+    var forced = fetch(req, { cache: 'no-store' }).then(function (fr) {
       if (fr && fr.ok) {
-        c.put(cacheKey, fr.clone());
-        return fr;
+        caches.open(C).then(function (c) { return c.put(cacheKey, fr.clone()); }).catch(function () {});
       }
-    } catch (err) {}
-    var hit = await c.match(cacheKey);
+      return fr;
+    });
+    e.waitUntil(forced.catch(function () {}));
+    e.respondWith(forced.catch(function () {
+      return caches.match(cacheKey).then(function (h) { return h || fetch(req); });
+    }));
+    return;
+  }
+  // The version check reads the document directly; leave it alone.
+  if (u.searchParams.has('vcheck')) return;
+
+  var cacheP = caches.open(C);
+  var netP = fetch(req, { cache: 'no-store' }).then(function (fr) {
+    if (fr && fr.ok) {
+      cacheP.then(function (c) { return c.put(cacheKey, fr.clone()); }).catch(function () {});
+    }
+    return fr;
+  });
+  netP.catch(function () {});
+  e.respondWith(cacheP.then(function (c) {
+    return c.match(cacheKey);
+  }).then(function (hit) {
     if (hit) return hit;
-    return fetch(req);
-  })());
+    return netP.catch(function () {
+      return cacheP.then(function (c) { return c.match(cacheKey); }).then(function (h) {
+        return h || fetch(req);
+      });
+    });
+  }));
 });
