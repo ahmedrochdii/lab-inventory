@@ -1228,5 +1228,12 @@
   "brands.err_load_log": "Could not load brand log: {err}",
   "brands.log_empty": "No takes recorded yet.",
   "brands.took_val": "Took {val}",
-  "common.save_changes": "Save changes"
+  "common.save_changes": "Save changes",
+  "users.role_formulation": "Formulation",
+  "users.role_methodology": "Methodology",
+  "users.role_label": "Role",
+  "users.role_saved": "Role updated to {role}.",
+  "users.new_code": "New code",
+  "users.issuing_code": "Creating code...",
+  "users.new_code_note": "Shown once. Lasts 7 days and replaces any password."
 }
